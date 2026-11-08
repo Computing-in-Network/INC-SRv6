@@ -34,7 +34,8 @@ jobs:
 
       - name: Run 64 deterministic unit tests
         run: |
-          PYTHONPATH=src pytest -q tests/test_inc_srv6.py
+          export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+          PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Run SRH 4-stage pipeline CPU microbenchmark
         if: ${{ github.event_name == 'push' || inputs.mode == 'test_and_bench' || inputs.mode == 'full_campaign' }}
