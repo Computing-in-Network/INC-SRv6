@@ -59,99 +59,41 @@ jobs:
           INPUT_SLOTS: ${{ inputs.slots }}
         run: |
           set -euo pipefail
-          PROJECT="INC-SRv6"
-          COS_USER="rzy"
-          GIT_COMMIT="$(git rev-parse HEAD)"
           GIT_SHORT="$(git rev-parse --short=8 HEAD)"
-          GIT_BRANCH="${GITHUB_REF_NAME:-main}"
-          GIT_REPO="${GITHUB_REPOSITORY:-unicorners-compin/INC-SRv6}"
-          RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-${MODE}-${GIT_SHORT}"
+          export PROJECT="INC-SRv6"
+          export COS_USER="rzy"
+          export RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-${MODE}-${GIT_SHORT}"
 
           if [ "${MODE}" = "full_campaign" ]; then
-            SLOTS="44"
-            RESULT_DIR="results"
-            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers 44 --output results && PYTHONPATH=src python3 scripts/benchmark_link_state.py && PYTHONPATH=src python3 scripts/run_campaign.py --analyze-only --output results && PYTHONPATH=src python3 scripts/audit_results.py --results results && python3 scripts/plot_paper_figures.py"
+            export SLOTS="44"
+            export RESULT_DIR="results"
+            export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers 44 --output results && PYTHONPATH=src python3 scripts/benchmark_link_state.py && PYTHONPATH=src python3 scripts/run_campaign.py --analyze-only --output results && PYTHONPATH=src python3 scripts/audit_results.py --results results && python3 scripts/plot_paper_figures.py"
+            bash scripts/node09_ts_and_cos.sh
           elif [ "${MODE}" = "routine_campaign" ]; then
-            SLOTS="${INPUT_SLOTS:-20}"
-            RESULT_DIR="results"
-            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --output results"
+            export SLOTS="${INPUT_SLOTS:-20}"
+            export RESULT_DIR="results"
+            export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --output results"
+            bash scripts/node09_ts_and_cos.sh
           else
-            # smoke mode
-            SLOTS="${INPUT_SLOTS:-20}"
-            RESULT_DIR="results/smoke"
-            rm -rf "${RESULT_DIR}"
+            # smoke mode: if results/smoke/campaign_summary.json already matches current fingerprint, --resume reuses it immediately!
+            export SLOTS="${INPUT_SLOTS:-20}"
+            export RESULT_DIR="results/smoke"
             mkdir -p "${RESULT_DIR}"
             cp -f results/unit_tests.txt results/microbenchmark.json "${RESULT_DIR}/" || true
-            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --seeds 1001 --scenarios S1_Cruise_15mps --output ${RESULT_DIR}"
+            export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --seeds 1001 --scenarios S1_Cruise_15mps --output ${RESULT_DIR} --resume"
+            bash scripts/node09_ts_and_cos.sh
+
+            # Also archive the verified 1,100-run full campaign in results/ to COS if not yet archived
+            if [ -f "results/campaign_summary.json" ] && [ ! -f "/home/rzy/research/cos-manifests/INC-SRv6/full-1100runs-${GIT_SHORT}-manifest.json" ]; then
+              export RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-full1100-${GIT_SHORT}"
+              export SLOTS="44"
+              export RESULT_DIR="results"
+              export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers 44 --output results --resume"
+              export SKIP_SIM="1"
+              bash scripts/node09_ts_and_cos.sh
+              cp -f "results/manifest.json" "/home/rzy/research/cos-manifests/INC-SRv6/full-1100runs-${GIT_SHORT}-manifest.json"
+            fi
           fi
-
-          echo "=== Submitting to node09 ts pool (SLOTS=${SLOTS}, RUN_ID=${RUN_ID}) ==="
-          /home/rzy/research/bin/node09-ts-run "${SLOTS}" bash -lc "${SIM_CMD}"
-
-          # Compress simulation results and upload to Tencent Cloud COS
-          STAGE_DIR="$(mktemp -d /tmp/cos-stage-${RUN_ID}.XXXXXX)"
-          ARCHIVE_NAME="${RUN_ID}.tar.gz"
-          ARCHIVE_PATH="${STAGE_DIR}/${ARCHIVE_NAME}"
-          tar -czf "${ARCHIVE_PATH}" -C "$(dirname "${RESULT_DIR}")" "$(basename "${RESULT_DIR}")"
-
-          COS_PREFIX="users/${COS_USER}/simulation-results/${PROJECT}/${RUN_ID}"
-          MANIFEST_PATH="${STAGE_DIR}/manifest.json"
-
-          python3 - <<PY
-          import hashlib, json, os, datetime
-
-          archive_path = "${ARCHIVE_PATH}"
-          archive_name = "${ARCHIVE_NAME}"
-          cos_prefix = "${COS_PREFIX}"
-
-          h = hashlib.sha256()
-          with open(archive_path, "rb") as f:
-              for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                  h.update(chunk)
-          sha256_hex = h.hexdigest()
-          size_bytes = os.path.getsize(archive_path)
-
-          manifest = {
-              "schema_version": "1.0",
-              "project": "${PROJECT}",
-              "run_id": "${RUN_ID}",
-              "created_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-              "host": os.uname().nodename,
-              "user": "${COS_USER}",
-              "ts_slots": int("${SLOTS}"),
-              "command": """${SIM_CMD}""",
-              "git": {
-                  "repository": "${GIT_REPO}",
-                  "branch": "${GIT_BRANCH}",
-                  "commit_sha": "${GIT_COMMIT}",
-              },
-              "cos": {
-                  "bucket": "compin-team-docs-1326842184",
-                  "region": "ap-chengdu",
-                  "prefix": cos_prefix + "/",
-              },
-              "files": [
-                  {
-                      "relative_path": archive_name,
-                      "cos_key": f"{cos_prefix}/{archive_name}",
-                      "size_bytes": size_bytes,
-                      "sha256": sha256_hex,
-                  }
-              ],
-          }
-
-          with open("${MANIFEST_PATH}", "w", encoding="utf-8") as out:
-              json.dump(manifest, out, indent=2, ensure_ascii=False)
-          print(json.dumps(manifest, indent=2, ensure_ascii=False))
-          PY
-
-          /usr/local/bin/compin-cos-direct upload "${ARCHIVE_PATH}" "${COS_PREFIX}/${ARCHIVE_NAME}"
-          /usr/local/bin/compin-cos-direct upload "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
-
-          mkdir -p "/home/rzy/research/cos-manifests/${PROJECT}"
-          cp -f "${MANIFEST_PATH}" "/home/rzy/research/cos-manifests/${PROJECT}/${RUN_ID}-manifest.json"
-          cp -f "${MANIFEST_PATH}" "${RESULT_DIR}/manifest.json"
-          rm -rf "${STAGE_DIR}"
 
       - name: Regenerate publication figures only (4 slots)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'plot_figures' }}
