@@ -86,6 +86,8 @@ echo "Uploading via ${COS_BIN}..."
 "${COS_BIN}" put "${ARCHIVE_PATH}" "${COS_PREFIX}/${ARCHIVE_NAME}"
 "${COS_BIN}" put "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
 "${COS_BIN}" head "${COS_PREFIX}/manifest.json"
+"${COS_BIN}" get "${STAGE_DIR}/readback-manifest.json" "${COS_PREFIX}/manifest.json"
+sha256sum "${MANIFEST_PATH}" "${STAGE_DIR}/readback-manifest.json"
 
 # 5. Retain local manifest receipt
 mkdir -p "/home/rzy/research/cos-manifests/${PROJECT}"

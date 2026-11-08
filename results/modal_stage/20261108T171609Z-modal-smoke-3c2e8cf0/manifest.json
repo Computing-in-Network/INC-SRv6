@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "project": "INC-SRv6",
+  "run_id": "20261108T171609Z-modal-smoke-3c2e8cf0",
+  "created_at_utc": "2026-11-08T17:17:39Z",
+  "host": "modal",
+  "user": "rzy",
+  "slots": "modal-cpu-20",
+  "ts_slots": 20,
+  "command": "modal run scripts/modal_run_campaign.py --mode smoke --workers 20 --scenarios S1_Cruise_15mps --seeds 1001 --protocols INC-SRv6,INC-SRv6-uSID",
+  "git": {
+    "repository": "unicorners-compin/INC-SRv6",
+    "branch": "main",
+    "commit_sha": "3c2e8cf03f367a772295e7540996f452cb3cf2da"
+  },
+  "cos": {
+    "bucket": "compin-team-docs-1326842184",
+    "region": "ap-chengdu",
+    "prefix": "users/rzy/simulation-results/INC-SRv6/20261108T171609Z-modal-smoke-3c2e8cf0/"
+  },
+  "files": [
+    {
+      "relative_path": "20261108T171609Z-modal-smoke-3c2e8cf0.tar.gz",
+      "cos_key": "users/rzy/simulation-results/INC-SRv6/20261108T171609Z-modal-smoke-3c2e8cf0/20261108T171609Z-modal-smoke-3c2e8cf0.tar.gz",
+      "size_bytes": 8883,
+      "sha256": "dab46e37b6d70529fef41dd98a2129ff670b6ffcb475814c0f2523ef75e826e6"
+    }
+  ]
+}

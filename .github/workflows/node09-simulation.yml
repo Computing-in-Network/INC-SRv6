@@ -4,12 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution mode: smoke | test_and_bench | routine_campaign | full_campaign | plot_figures"
+        description: "Execution mode: smoke | modal_cos_sync | test_and_bench | routine_campaign | full_campaign | plot_figures"
         required: true
         default: "smoke"
         type: choice
         options:
           - smoke
+          - modal_cos_sync
           - test_and_bench
           - routine_campaign
           - full_campaign
@@ -43,6 +44,7 @@ jobs:
           TS_SOCKET=/home/rzy/research/node09.ts.socket /home/rzy/.local/bin/ts || true
 
       - name: Run 64 deterministic unit tests & SRH microbenchmark via node09-ts-run (4 slots)
+        if: ${{ inputs.mode != 'modal_cos_sync' }}
         run: |
           mkdir -p results
           /home/rzy/research/bin/node09-ts-run 4 bash -lc "
@@ -51,6 +53,29 @@ jobs:
             PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee results/unit_tests.txt
             PYTHONPATH=src python3 scripts/benchmark_srh_pipeline.py --output results/microbenchmark.json
           "
+
+      - name: Sync Modal simulation archives to Tencent Cloud COS with full-download-sha256 verification
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'modal_cos_sync' }}
+        run: |
+          set -euo pipefail
+          COS_BIN="/home/rzy/research/bin/compin-cos-direct"
+          [ -x "${COS_BIN}" ] || COS_BIN="/home/rzy/.local/bin/compin-cos-direct"
+          mkdir -p /home/rzy/research/cos-manifests/INC-SRv6
+          for dir in results/modal_stage/*; do
+            [ -d "${dir}" ] || continue
+            RUN_ID="$(basename "${dir}")"
+            ARCHIVE_PATH="${dir}/${RUN_ID}.tar.gz"
+            MANIFEST_PATH="${dir}/manifest.json"
+            COS_PREFIX="users/rzy/simulation-results/INC-SRv6/${RUN_ID}"
+            echo "=== Archiving Modal run ${RUN_ID} to Tencent Cloud COS ==="
+            "${COS_BIN}" put "${ARCHIVE_PATH}" "${COS_PREFIX}/${RUN_ID}.tar.gz"
+            "${COS_BIN}" put "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
+            "${COS_BIN}" head "${COS_PREFIX}/manifest.json"
+            "${COS_BIN}" get "/tmp/readback-${RUN_ID}-manifest.json" "${COS_PREFIX}/manifest.json"
+            sha256sum "${MANIFEST_PATH}" "/tmp/readback-${RUN_ID}-manifest.json"
+            cp -f "${MANIFEST_PATH}" "/home/rzy/research/cos-manifests/INC-SRv6/${RUN_ID}-manifest.json"
+            rm -f "/tmp/readback-${RUN_ID}-manifest.json"
+          done
 
       - name: Run simulation via node09-ts-run and archive to Tencent Cloud COS
         if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'smoke' || inputs.mode == 'routine_campaign' || inputs.mode == 'full_campaign') }}
@@ -113,6 +138,8 @@ jobs:
             results/smoke/*.json
             results/smoke/*.md
             results/smoke/*.txt
+            results/modal_stage/**/*.json
+            results/modal_stage/**/*.tar.gz
             paper/figures/*.png
             paper/figures/*.pdf
           if-no-files-found: warn
