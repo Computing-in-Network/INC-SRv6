@@ -1,0 +1,52 @@
+name: INC-SRv6 Simulation & Verification (node09)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode: test_and_bench | full_campaign | plot_figures"
+        required: true
+        default: "test_and_bench"
+        type: choice
+        options:
+          - test_and_bench
+          - plot_figures
+          - full_campaign
+      workers:
+        description: "Parallel worker processes on node09"
+        required: false
+        default: "44"
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+
+jobs:
+  inc-srv6-node09:
+    runs-on: [self-hosted, Linux, X64, node09]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run 64 deterministic unit tests
+        run: |
+          PYTHONPATH=src pytest -q tests/test_inc_srv6.py
+
+      - name: Run SRH 4-stage pipeline CPU microbenchmark
+        if: ${{ github.event_name == 'push' || inputs.mode == 'test_and_bench' || inputs.mode == 'full_campaign' }}
+        run: |
+          PYTHONPATH=src python3 scripts/benchmark_srh_pipeline.py --output results/microbenchmark.json
+
+      - name: Run full 1,100-run pure-L3 UAV campaign on node09
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full_campaign' }}
+        run: |
+          PYTHONPATH=src python3 scripts/run_campaign.py --workers ${{ inputs.workers || '44' }}
+
+      - name: Regenerate publication figures (Fig. 3-6)
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'plot_figures' || inputs.mode == 'full_campaign') }}
+        run: |
+          python3 scripts/plot_paper_figures.py
