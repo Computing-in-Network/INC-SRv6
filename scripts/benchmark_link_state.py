@@ -18,14 +18,14 @@ def main():
         started = time.perf_counter()
         result = Simulation(topology,protocol).run()
         elapsed = time.perf_counter()-started
-        rows.append({'protocol':protocol,'wall_seconds':elapsed,'under_2s':elapsed<2,
+        rows.append({'protocol':protocol,'wall_seconds':elapsed,'under_1_5s':elapsed<1.5,
                      'pdr':result['pdr'],'control_packets':result['control_packets'],
                      'spf_tree_builds':result['stats'].get('spf_tree_builds',0)})
     output = {'source_sha256':fingerprint(),'host':platform.node(),
               'python':platform.python_version(),'logical_cpus':os.cpu_count(),
               'scenario':topology.scenario,'seed':topology.seed,'simulated_horizon_s':50,
               'scope':'Full Simulation.run, excluding topology precomputation; sequential protocols after campaign workers exit.',
-              'results':rows,'under_2s_target_met':all(row['under_2s'] for row in rows)}
+              'results':rows,'under_1_5s_target_met':all(row['under_1_5s'] for row in rows)}
     path = Path('results/runtime_diagnostic.json')
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps(output,indent=2)+'\n')

@@ -1,0 +1,63 @@
+{
+  "commit": "e80e012618b6c056bbf7702978ec600e38388679",
+  "protocols": {
+    "INC-SRv6": {
+      "control_packets": 370020,
+      "delivered": 11076,
+      "drop_events": {
+        "failover_no_candidate": 80,
+        "inflight_link_down": 10,
+        "next_hop_unreachable": 18,
+        "no_candidate": 1039,
+        "srh_sl_exhausted": 5100
+      },
+      "generated": 11849,
+      "p95_delay_ms": 9.185439277082708,
+      "pdr": 0.9347624272090472,
+      "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+      "stats": {
+        "clone_operations": 35425,
+        "control_tx_bytes": 64981864,
+        "control_tx_packets": 370020,
+        "convergent_explorations": 32468,
+        "data_tx_bytes": 56782512,
+        "data_tx_packets": 84190,
+        "egress_unreachable": 10379,
+        "explorations_originated": 13952,
+        "fast_failovers": 10379,
+        "multicast_tx_packets": 9520
+      }
+    },
+    "INC-SRv6-SmallStep": {
+      "control_packets": 689156,
+      "delivered": 11108,
+      "drop_events": {
+        "failover_no_candidate": 124,
+        "inflight_link_down": 16,
+        "next_hop_unreachable": 40,
+        "no_candidate": 1488,
+        "pending_at_horizon": 415,
+        "queue_full": 51,
+        "srh_sl_exhausted": 6189
+      },
+      "generated": 11849,
+      "p95_delay_ms": 8020.819157620758,
+      "pdr": 0.9374630770529159,
+      "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+      "stats": {
+        "clone_operations": 70104,
+        "control_tx_bytes": 116517948,
+        "control_tx_packets": 689156,
+        "convergent_explorations": 58337,
+        "data_tx_bytes": 44784192,
+        "data_tx_packets": 67721,
+        "egress_unreachable": 14993,
+        "explorations_originated": 25865,
+        "fast_failovers": 14993,
+        "multicast_tx_packets": 9520
+      }
+    }
+  },
+  "scenario": "S10_HighSpeed_Churn_20pct",
+  "seed": 1001
+}

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "host": "SCIserver",
   "python": "3.10.13",
   "machine": "x86_64",
@@ -11,16 +11,16 @@
   "scope": "Production INCRouter.receive/forward/unreachable, including copy, learning, confidence/cloning, pointer mutation and immediate egress membership checks; excludes event heap, serialization, queues and NIC I/O. Link-down timing includes stale-route preparation.",
   "results": {
     "four_stage_forward": {
-      "median_ns_per_packet": 31204.9736,
-      "Mpps": 0.03204617356253748,
+      "median_ns_per_packet": 30048.94495,
+      "Mpps": 0.033279038637261706,
       "samples_ns_per_packet": [
-        31183.3287,
-        31509.7749,
-        31161.52665,
-        31181.01205,
-        31204.9736,
-        31799.46175,
-        31712.73295
+        29375.2015,
+        30108.2552,
+        30019.74425,
+        30486.903,
+        30301.39755,
+        29944.0128,
+        30048.94495
       ],
       "last_repeat_counters": {
         "clone_operations": 20000,
@@ -29,36 +29,34 @@
       }
     },
     "four_stage_link_down": {
-      "median_ns_per_packet": 85506.1734,
-      "Mpps": 0.011695062008236239,
+      "median_ns_per_packet": 51943.19875,
+      "Mpps": 0.019251798581233888,
       "samples_ns_per_packet": [
-        85523.9566,
-        85506.1734,
-        85577.40235,
-        85495.152,
-        85385.1958,
-        85425.8444,
-        87339.4761
+        52718.055,
+        51834.58465,
+        52292.10435,
+        51926.1493,
+        51943.19875,
+        51924.78065,
+        52066.0768
       ],
       "last_repeat_counters": {
-        "egress_checks": 100000,
+        "egress_checks": 40000,
         "fast_failovers": 20000,
-        "explorations_originated": 20000,
-        "clone_operations": 40000,
-        "successful_egress_checks": 80000
+        "successful_egress_checks": 20000
       }
     },
     "ack_suffix_and_pointer": {
-      "median_ns_per_packet": 11239.3998,
-      "Mpps": 0.08897272254698156,
+      "median_ns_per_packet": 10792.5482,
+      "Mpps": 0.09265652387820701,
       "samples_ns_per_packet": [
-        11313.179,
-        11249.30775,
-        11195.4226,
-        11313.69835,
-        11229.8144,
-        11145.0791,
-        11239.3998
+        10792.5482,
+        10851.05435,
+        11255.35,
+        11022.3697,
+        10744.94295,
+        10686.83085,
+        10715.3694
       ],
       "last_repeat_counters": {
         "egress_checks": 20000,

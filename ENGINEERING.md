@@ -72,7 +72,7 @@ computation has zero simulated time, except for the common per-transmission
 The baseline descriptions in SPEC.md leave timers and several algorithm details
 open. `results/ANALYSIS_REPORT.md` records the selected parameters and limits of
 the engineering baseline implementations. In particular, the OSPF comparison
-uses an LFA distance test, rather than a full production TI-LFA stack. The uSID
+uses a connected alternate with a local LS tail excluding the repair node, rather than a full production TI-LFA stack. The uSID
 variant is a wire-stride comparison rather than a compressed-SID interoperability
 implementation. Q estimates are learned through charged feedback messages.
 
@@ -101,13 +101,13 @@ LS advertisements pending at a router are batched for 10 ms into one multicast;
 all record bytes are charged. The model has no MTU/fragmentation layer. OLSR
 carries a common selected-relay set for a multicast, so every neighbor installs
 the records but only selected neighbors relay. Shortest-path parent trees, including
-LFA queries, share a 500 ms cache snapshot. These timers are simulated control
+LFA queries, share a 1 s cache snapshot. These timers are simulated control
 plane delays and are included in delivery results.
 
 The logical SRH pointer reserves 17 positions for a 16-hop limit. Wire size is
 40 + 8 + stride times the number of populated positions + payload for SRv6,
-while non-SRv6 DATA is 40 + payload. Non-SRv6 forwarding uses the same in-memory
-path bookkeeping for loop filtering and hop limits without charging an SRH.
+while non-SRv6 DATA is 40 + payload. AODV-L3 uses scalar next hops and IP hop limits; it does not inspect or update
+the logical SRH suffix. The other L3 comparison engines retain local path bookkeeping.
 Controls outside EXPLORE/ACK use IPv6 plus their explicit protocol body bytes.
 
 
@@ -115,4 +115,24 @@ Run `benchmark_link_state.py` after the campaign workers exit. It measures two
 full 50 s simulations without campaign contention, excluding shared topology
 precomputation. The artifact audit records this timing separately from correctness
 checks. `results/AUDIT_FIX_REPORT.md` maps the audit corrections to regression tests
-and states whether the less-than-two-second runtime target was met.
+and states whether the less-than-1.5-second runtime target was met.
+
+
+## Second audit corrections
+
+Failed EXPLORE branches retry the same generation without cloning. Only DATA
+failures bypass discovery cooldown. Unconfident DATA forwards only through a
+learned neighbor above the uniform prior; otherwise sources and relays buffer
+and probe. Pending queues evict oldest beyond 64 packets per destination and
+expire waits greater than 1 s on ticks and before release. ACK learning releases
+confident packets after checking each packet's own candidate set.
+
+AODV-L3 requests carry no path vector. First-arriving requests install scalar
+reverse hops; replies use those hops and drop if missing or down. DATA uses the
+scalar next hop and IPv6 hop limit, including when it would revisit an upstream
+node. Upstream precursor errors invalidate routes; only affected sources start
+rediscovery. Ant forwarding retains its separate path and pheromone behavior.
+
+Link-state trees refresh at most once per second. All forward destinations share
+a tree, and failover shares one reverse tree per destination across every
+alternate rather than performing separate neighbor searches.

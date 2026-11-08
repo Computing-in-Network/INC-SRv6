@@ -164,3 +164,29 @@ clauses above, following the implementation audit.
   Pending LS records batch for 10 ms; every carried record byte is charged. MTU
   fragmentation is outside this model. LS trees reuse a 500 ms local graph snapshot;
   LFA distance queries share reverse trees across alternate neighbors.
+
+
+## 6. Second code audit amendment (2026-11-08)
+
+This amendment supersedes conflicting forwarding and cache clauses above.
+
+- Failed EXPLORE branches restore the egress snapshot and retry the best remaining
+  candidate with zero split budget and the same generation; they never originate
+  another exploration. Only failed DATA may bypass the discovery cooldown.
+- All pending queues have a per-destination limit of 64 packets with oldest-first
+  overflow drops. Waits greater than 1 s expire on ticks and before release, using
+  the enqueue timestamp (packet birth as fallback). This applies at relays too.
+- Unconfident INC-SRv6 DATA may use only a candidate with learned hop history and
+  weight strictly above the current uniform neighbor prior; otherwise it buffers
+  and triggers discovery. ACK learning releases confident pending DATA.
+- AODV-L3 carries scalar request origin, destination and hop count, installs a
+  scalar reverse hop from the first RREQ per generation, returns RREP through
+  reverse hops, and forwards DATA using only its scalar route and IP hop limit.
+  Missing/down reverse hops drop replies. RERR follows upstream precursors;
+  only affected sources originate rediscovery. SRH suffix filtering and source
+  routing are not used by AODV-L3.
+- LS graph snapshots refresh at most once per second. All forward destinations
+  share one BFS tree per snapshot. Alternate repair tails share one reverse tree
+  per destination excluding the repair router; select a connected alternate with
+  a valid tail without separate BFS searches for each neighbor. This engineering
+  repair is not the strict distance-inequality LFA admission test.

@@ -185,9 +185,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertGreater(s.stats['fast_failovers'],0)
         self.assertGreater(s.stats['explorations_originated'],0)
         data=[pkt for q in s.queues.values() for pkt,rollback in q if pkt.srh.flags=='DATA']
-        self.assertTrue(data)
-        self.assertEqual(data[0].srh.suffix[-2:],[1,0])
-        self.assertEqual(data[0].hop_limit,14)
+        self.assertFalse(data)
+        self.assertEqual(r.pending[3], [p])
+        self.assertEqual(p.srh.suffix,[1,0])
+        self.assertEqual(p.hop_limit,15)
 
     def test_dequeue_link_check(self):
         s=fixture();r=s.routers[0]
@@ -315,6 +316,7 @@ class BaselineTests(unittest.TestCase):
     def test_aodv_failure_invalidates_route_and_sends_error(self):
         s=fixture('AODV-L3');r=s.routers[1]
         r.routes[3]=2;r.route_expiry[3]=10
+        r.precursors[3].add(0)
         s.geometry(False,1,2)
         p=Packet.originate(1,3,'DATA');r.data(p)
         self.assertNotIn(3,r.routes)
@@ -442,7 +444,8 @@ class AuditRegressionTests(unittest.TestCase):
             r.install({'origin':1,'seq':seq,'adj':(0,4),'born':0})
             r.path(4);r.path(3)
         self.assertEqual(s.stats['spf_tree_builds'],builds)
-        s.now=.5;self.assertEqual(r.path(3),[0,1,4,3])
+        s.now=.999;self.assertEqual(r.path(3),[0,1,2,3])
+        s.now=1.;self.assertEqual(r.path(3),[0,1,4,3])
         self.assertEqual(s.stats['spf_tree_builds'],builds+1)
 
     def test_faults_exclude_all_endpoints_and_preserve_counts(self):
@@ -500,5 +503,134 @@ class AuditRegressionTests(unittest.TestCase):
         t.remove(1,0)
         self.assertNotIn((9,1),t.hop_dist)
         self.assertEqual(t.hop_dist[9,2],3)
+
+class SecondAuditTests(unittest.TestCase):
+    def test_explore_failure_keeps_generation_and_disables_cloning(self):
+        s=fixture();r=s.routers[1];sent=[]
+        p=Packet.originate(0,3,gen=99);p.advance(1)
+        rollback=(p.srh.segment_list[:],p.srh.segments_left,p.dst,p.hop_limit)
+        p.advance(2)
+        s.send=lambda u,v,p,rollback=None:sent.append((v,p,rollback))
+        r.unreachable(2,p,rollback)
+        self.assertEqual(len(sent),1)
+        self.assertEqual(sent[0][0],4)
+        self.assertEqual(sent[0][1].srh.tag_gen_id,99)
+        self.assertEqual(sent[0][1].srh.tag_split_budget,0)
+        self.assertEqual(s.stats['explorations_originated'],0)
+        r.unreachable(4,p,sent[0][2])
+        self.assertEqual(len(sent),1)
+        self.assertEqual(s.stats['explorations_originated'],0)
+        self.assertEqual(s.drops['failover_no_candidate'],1)
+
+    def test_unlearned_relay_buffers_then_ack_releases(self):
+        s=fixture();r=s.routers[1]
+        p=Packet.originate(0,3,'DATA',gen=s.gen(),data_id=90);p.advance(1)
+        r.forward(p)
+        self.assertEqual(r.pending[3],[p])
+        self.assertEqual(p.srh.suffix,[1,0])
+        self.assertEqual(p.meta['enqueued_at'],0)
+        drain(s)
+        self.assertIn(90,s.delivered)
+        self.assertFalse(r.pending[3])
+
+    def test_backup_requires_history_and_above_prior_weight(self):
+        s=fixture();r=s.routers[1];sent=[]
+        s.send=lambda u,v,p,rollback=None:sent.append((v,p))
+        r.table.read(3,0).update({0:.3,2:.4,4:.3})
+        r.table.repair.add(3)
+        r.table.hop_dist[3,4]=2
+        p=Packet.originate(0,3,'DATA');p.advance(1);r.forward(p)
+        self.assertEqual(r.pending[3],[p])
+        r.table.hop_dist[3,2]=2
+        q=Packet.originate(0,3,'DATA');q.advance(1);r.forward(q)
+        self.assertEqual([(v,x) for v,x in sent if x.srh.flags=='DATA'],[(2,q)])
+
+    def test_all_pending_queues_bound_expire_on_tick_and_release(self):
+        for protocol in ('INC-SRv6','INC-SRv6-SmallStep','AODV-L3'):
+            for node in (0,1):
+                with self.subTest(protocol=protocol,node=node):
+                    s=fixture(protocol);r=s.routers[node];s.send=lambda *a:None
+                    for i in range(65):r.enqueue(Packet.originate(node,3,'DATA',data_id=i))
+                    self.assertEqual(len(r.pending[3]),64)
+                    self.assertEqual(r.pending[3][0].data_id,1)
+                    self.assertEqual(s.drops['pending_overflow'],1)
+                    s.now=1.;r.expire_pending(3)
+                    self.assertEqual(len(r.pending[3]),64)
+                    s.now=1.001;r.tick()
+                    self.assertFalse(r.pending[3])
+                    self.assertEqual(s.drops['pending_timeout'],64)
+                    # A late ACK/RREP must not resurrect an expired payload.
+                    r.pending[3]=[Packet.originate(node,3,'DATA',born=0)]
+                    if protocol.startswith('INC'):r.release()
+                    else:r.install(3,1 if node==0 else 2,2)
+                    self.assertFalse(r.pending[3])
+                    self.assertEqual(s.drops['pending_timeout'],65)
+
+    def test_aodv_data_ignores_suffix_and_uses_only_hop_limit(self):
+        s=fixture('AODV-L3');r=s.routers[1];sent=[]
+        r.routes[3]=0;r.route_expiry[3]=10
+        r.table.candidates=lambda *a: (_ for _ in ()).throw(AssertionError('SRH lookup'))
+        s.send=lambda u,v,p,rollback=None:sent.append((v,p))
+        p=Packet.originate(0,3,'DATA');p.advance(1)
+        segments=p.srh.segment_list[:];sl=p.srh.segments_left
+        r.data(p)
+        self.assertEqual(sent[0][0],0)
+        self.assertEqual(p.srh.segment_list,segments)
+        self.assertEqual(p.srh.segments_left,sl)
+        self.assertEqual(p.hop_limit,14)
+        p.hop_limit=0;r.data(p)
+        self.assertEqual(s.drops['hop_limit'],1)
+
+    def test_aodv_request_scalar_reverse_and_reply_drop(self):
+        s=fixture('AODV-L3');r=s.routers[1];sent=[]
+        s.multicast=lambda u,p:sent.append(p)
+        m={'origin':0,'target':3,'gen':90,'hops':0}
+        r.receive(0,r.control(1,'RREQ',m,90))
+        r.receive(4,r.control(1,'RREQ',m,90))
+        self.assertEqual(r.reverse_routes[0],0)
+        self.assertEqual(len(sent),1)
+        self.assertNotIn('path',sent[0].meta)
+        for broken in (None,0):
+            r.reverse_routes.clear()
+            if broken is not None:
+                r.reverse_routes[0]=0;s.geometry(False,1,0)
+            reply=r.control(1,'RREP',{'origin':0,'target':3,'hops':1})
+            r.receive(2,reply)
+        self.assertEqual(s.drops['rrep_reverse_unreachable'],2)
+        self.assertNotIn(3,r.routes)
+
+    def test_aodv_relay_error_reaches_source_without_relay_request(self):
+        s=fixture('AODV-L3');source=s.routers[0];relay=s.routers[1]
+        source.routes[3]=1;source.route_expiry[3]=10;source.local_destinations.add(3)
+        relay.routes[3]=2;relay.route_expiry[3]=10;relay.precursors[3].add(0)
+        requests=[]
+        source.request=lambda d:requests.append((0,d))
+        relay.request=lambda d:requests.append((1,d))
+        s.geometry(False,1,2)
+        relay.data(Packet.originate(0,3,'DATA'))
+        self.assertNotIn(3,relay.routes)
+        self.assertEqual(requests,[])
+        drain(s)
+        self.assertEqual(requests,[(0,3)])
+        self.assertNotIn(3,source.routes)
+
+    def test_aodv_reply_hop_limit_bounds_transient_reverse_loops(self):
+        s=fixture('AODV-L3');r=s.routers[1]
+        r.reverse_routes[0]=0
+        p=r.control(1,'RREP',{'origin':0,'target':3,'hops':1})
+        p.hop_limit=0
+        r.reply_forward(p)
+        self.assertEqual(s.drops['hop_limit'],1)
+        self.assertFalse(s.queues)
+
+    def test_lfa_build_count_independent_of_alternates(self):
+        s=fixture('OSPF-SRv6');r=s.routers[1]
+        for u in range(s.n):r.database[u]=(tuple(s.graph[u]),0.)
+        r.path(3)
+        s.geometry(False,1,2)
+        p=Packet.routed([0,1,2,3],'DATA');p.srh.segments_left=2;p.dst=1
+        r.source_forward(p)
+        self.assertEqual(s.stats['lfa_repairs'],1)
+        self.assertEqual(s.stats['spf_tree_builds'],2)
 
 if __name__=='__main__':unittest.main()

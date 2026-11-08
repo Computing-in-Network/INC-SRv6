@@ -1,0 +1,38 @@
+         78814159 function calls (78777905 primitive calls) in 80.529 seconds
+
+   Ordered by: cumulative time
+   List reduced from 77 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    2.587    2.587   81.876   81.876 engine.py:147(run)
+   731351    1.075    0.000   47.078    0.000 engine.py:125(arrive)
+   731296   16.453    0.000   45.511    0.000 protocols.py:307(receive)
+    45661    1.614    0.000   18.289    0.000 engine.py:62(dequeue_multicast)
+ 14848766   10.243    0.000   13.434    0.000 protocols.py:212(install)
+    31465    7.693    0.000   10.981    0.000 protocols.py:246(tree)
+   662981    4.866    0.000    8.591    0.000 packet.py:56(clone)
+88660/70533    0.232    0.000    7.721    0.000 protocols.py:300(source_forward)
+87986/69859    0.376    0.000    7.535    0.000 engine.py:86(send)
+   731351    1.231    0.000    7.336    0.000 topology.py:95(distance)
+    19616    0.377    0.000    6.962    0.000 protocols.py:327(unreachable)
+  1462702    4.736    0.000    5.865    0.000 topology.py:84(position)
+    11849    0.083    0.000    5.518    0.000 engine.py:140(generate)
+    11849    0.080    0.000    5.340    0.000 protocols.py:284(data)
+    11849    0.074    0.000    4.896    0.000 protocols.py:272(path)
+   731296    1.177    0.000    4.102    0.000 protocols.py:57(receive)
+ 18575549    4.034    0.000    4.034    0.000 {method 'get' of 'dict' objects}
+   997804    2.498    0.000    3.591    0.000 protocols.py:230(flood)
+   731296    2.551    0.000    2.711    0.000 learning.py:16(discover)
+    35661    0.315    0.000    2.386    0.000 protocols.py:237(flush_flood)
+  1057970    2.272    0.000    2.272    0.000 {built-in method _heapq.heappop}
+  1058170    1.223    0.000    2.209    0.000 engine.py:24(schedule)
+    68371    0.461    0.000    2.145    0.000 engine.py:101(dequeue)
+   720491    1.449    0.000    1.449    0.000 <string>:2(__init__)
+   104033    0.308    0.000    1.281    0.000 {built-in method builtins.sum}
+   662981    1.226    0.000    1.226    0.000 {method 'copy' of 'dict' objects}
+    40000    0.109    0.000    1.196    0.000 protocols.py:202(tick)
+  8655179    1.185    0.000    1.185    0.000 {method 'setdefault' of 'dict' objects}
+  8922738    1.162    0.000    1.162    0.000 {method 'append' of 'list' objects}
+    40000    0.108    0.000    1.022    0.000 protocols.py:52(tick)
+
+

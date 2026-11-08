@@ -1,192 +1,193 @@
 {
-  "control_bytes": 37580160,
-  "control_packets": 462530,
-  "data_tx_bytes": 53611164,
-  "data_tx_packets": 90833,
-  "delivered": 10812,
+  "control_bytes": 11827612,
+  "control_packets": 142035,
+  "data_tx_bytes": 48771336,
+  "data_tx_packets": 82658,
+  "delivered": 9539,
   "delivery_cohorts": {
     "2": [
       73,
-      73
+      56
     ],
     "3": [
       256,
-      249
+      201
     ],
     "4": [
       320,
-      306
+      271
     ],
     "5": [
       320,
-      298
+      251
     ],
     "6": [
       320,
-      299
+      264
     ],
     "7": [
       320,
-      296
+      249
     ],
     "8": [
       320,
-      298
+      244
     ],
     "9": [
       320,
-      287
+      259
     ],
     "10": [
       320,
-      284
+      252
     ],
     "11": [
       320,
-      285
+      251
     ],
     "12": [
       320,
-      283
+      262
     ],
     "13": [
       320,
-      294
+      266
     ],
     "14": [
       320,
-      304
+      272
     ],
     "15": [
       320,
-      304
+      266
     ],
     "16": [
       320,
-      302
+      279
     ],
     "17": [
       320,
-      295
+      285
     ],
     "18": [
       320,
-      297
+      269
     ],
     "19": [
       320,
-      306
+      262
     ],
     "20": [
       320,
-      309
+      276
     ],
     "21": [
       320,
-      307
+      273
     ],
     "22": [
       320,
-      302
+      262
     ],
     "23": [
       320,
-      301
+      261
     ],
     "24": [
       320,
-      308
+      268
     ],
     "25": [
       320,
-      294
+      258
     ],
     "26": [
       320,
-      291
+      258
     ],
     "27": [
       320,
-      284
+      281
     ],
     "28": [
       320,
-      290
+      264
     ],
     "29": [
       320,
-      279
+      240
     ],
     "30": [
       320,
-      300
+      252
     ],
     "31": [
       320,
-      273
+      255
     ],
     "32": [
       320,
-      262
+      232
     ],
     "33": [
       320,
-      272
+      244
     ],
     "34": [
       320,
-      273
+      239
     ],
     "35": [
       320,
-      282
+      220
     ],
     "36": [
       320,
-      282
+      246
     ],
     "37": [
       320,
-      283
+      246
     ],
     "38": [
       320,
-      285
+      251
     ],
     "39": [
       320,
-      275
+      254
     ]
   },
   "drop_events": {
-    "failover_no_candidate": 83,
-    "inflight_link_down": 22,
-    "next_hop_unreachable": 10,
-    "no_candidate": 845,
-    "srh_sl_exhausted": 6865
+    "failover_no_candidate": 67,
+    "inflight_link_down": 18,
+    "next_hop_unreachable": 2,
+    "no_candidate": 323,
+    "pending_timeout": 1818,
+    "srh_sl_exhausted": 2764
   },
   "fault_recovery": [],
   "generated": 11849,
-  "mean_delay_ms": 37.34514336167624,
-  "p95_delay_ms": 8.030242477630622,
-  "pdr": 0.9124820659971306,
+  "mean_delay_ms": 46.06044899230053,
+  "p95_delay_ms": 382.6954430437546,
+  "pdr": 0.8050468393957296,
   "protocol": "INC-SRv6-uSID",
   "scenario": "S4_Extreme_45mps",
   "schema_version": 1,
   "seed": 1001,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "clone_operations": 43102,
-    "control_tx_bytes": 37580160,
-    "control_tx_packets": 462530,
-    "convergent_explorations": 39115,
-    "data_tx_bytes": 53611164,
-    "data_tx_packets": 90833,
-    "egress_unreachable": 12964,
-    "explorations_originated": 17087,
-    "fast_failovers": 12964,
+    "clone_operations": 12099,
+    "control_tx_bytes": 11827612,
+    "control_tx_packets": 142035,
+    "convergent_explorations": 11422,
+    "data_tx_bytes": 48771336,
+    "data_tx_packets": 82658,
+    "egress_unreachable": 9412,
+    "explorations_originated": 5670,
+    "fast_failovers": 9412,
     "multicast_tx_packets": 10000
   },
   "time_average_geometric_degree": 14.610911463421376,
-  "wall_seconds": 245.55275867972523
+  "wall_seconds": 112.24162181187421
 }

@@ -1,5 +1,5 @@
 {
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "host": "SCIserver",
   "python": "3.10.13",
   "logical_cpus": 48,
@@ -10,20 +10,20 @@
   "results": [
     {
       "protocol": "OSPF-SRv6",
-      "wall_seconds": 19.318669258616865,
-      "under_2s": false,
-      "pdr": 0.873913410414381,
-      "control_packets": 45638,
-      "spf_tree_builds": 11572
+      "wall_seconds": 17.48332538502291,
+      "under_1_5s": false,
+      "pdr": 0.8173685543083804,
+      "control_packets": 45661,
+      "spf_tree_builds": 4315
     },
     {
       "protocol": "OLSR-L3",
-      "wall_seconds": 20.676618618890643,
-      "under_2s": false,
-      "pdr": 0.6347371086167609,
-      "control_packets": 38051,
-      "spf_tree_builds": 6763
+      "wall_seconds": 18.586034599225968,
+      "under_1_5s": false,
+      "pdr": 0.5149801671027091,
+      "control_packets": 38069,
+      "spf_tree_builds": 3347
     }
   ],
-  "under_2s_target_met": false
+  "under_1_5s_target_met": false
 }

@@ -3,6 +3,10 @@ from collections import defaultdict, deque
 from .packet import Packet, SRH
 from .learning import LearningTable
 
+MAX_PENDING_PER_DEST = 64
+MAX_PENDING_WAIT_S = 1.0
+
+
 class Router:
     def __init__(self,sim,node):
         self.sim,self.node = sim,node
@@ -13,6 +17,23 @@ class Router:
 
     @property
     def now(self): return self.sim.now
+
+    def expire_pending(self, d):
+        live = []
+        for p in self.pending[d]:
+            if self.now - p.meta.get('enqueued_at', p.born) > MAX_PENDING_WAIT_S:
+                self.sim.drop(p, 'pending_timeout')
+            else:
+                live.append(p)
+        self.pending[d] = live
+
+    def enqueue(self, p):
+        d = p.srh.target
+        self.expire_pending(d)
+        p.meta['enqueued_at'] = self.now
+        self.pending[d].append(p)
+        if len(self.pending[d]) > MAX_PENDING_PER_DEST:
+            self.sim.drop(self.pending[d].pop(0), 'pending_overflow')
 
     def control(self,v,mode,meta=None,gen=None):
         return Packet(self.node,v,SRH([v,self.node],0,mode,gen or self.sim.gen(),0),meta=meta or {})
@@ -30,6 +51,7 @@ class Router:
 
     def tick(self):
         self.sim.schedule(self.now+.25,self.tick)
+        for d in list(self.pending): self.expire_pending(d)
         if self.sim.up[self.node]: self.housekeeping()
 
     def receive(self,u,p):
@@ -63,20 +85,18 @@ class INCRouter(Router):
         self.forward(p)
 
     def data(self,p):
-        candidates = self.table.candidates(p,self.now)
-        if not self.table.confident(p.srh.target,candidates,self.now):
-            self.pending[p.srh.target].append(p)
-            self.explore(p.srh.target)
-        else: self.forward(p)
+        self.forward(p)
 
     def release(self):
         for d in list(self.pending):
-            if not self.pending[d]: continue
-            probe = self.pending[d][0]
-            c = self.table.candidates(probe,self.now)
-            if self.table.confident(d,c,self.now):
-                waiting,self.pending[d] = self.pending[d],[]
-                for p in waiting: self.forward(p)
+            self.expire_pending(d)
+            waiting, self.pending[d] = self.pending[d], []
+            for p in waiting:
+                c = self.table.candidates(p, self.now)
+                if self.table.confident(d, c, self.now):
+                    self.forward(p)
+                else:
+                    self.pending[d].append(p)
 
     def receive(self,u,p):
         super().receive(u,p)
@@ -109,16 +129,23 @@ class INCRouter(Router):
                 return
             self.forwarded.add(p.srh.tag_gen_id)
         candidates = self.table.candidates(p,self.now)
-        if not candidates:
+        if not candidates and mode != 'DATA':
             self.sim.drop(p,'no_candidate'); return
         confident = self.table.confident(d,candidates,self.now)
         if mode == 'DATA':
-            choices = candidates[:1]
             if confident:
+                choices = candidates[:1]
                 self.table.last[d] = self.now
                 self.table.active[d] = self.now
-            elif self.now-self.cooldown.get(d,-10) >= (.05 if self.node == p.src else .25):
-                self.explore(d)
+            else:
+                backup = self.table.learned_backup(d, candidates, self.now)
+                if backup is None:
+                    self.enqueue(p)
+                interval = .05 if self.node == p.src else .25
+                if retry or self.now-self.cooldown.get(d,-10) >= interval:
+                    self.explore(d, bypass=retry)
+                if backup is None: return
+                choices = [backup]
         elif confident: choices = candidates[:1]
         else:
             first = self.choose(candidates)
@@ -145,11 +172,17 @@ class INCRouter(Router):
             self.sim.drop(p,'next_hop_unreachable'); return
         segments,sl,da,hl = rollback
         p.srh.segment_list,p.srh.segments_left,p.dst,p.hop_limit = segments,sl,da,hl
-        self.explore(p.srh.target,bypass=True)
-        if self.table.candidates(p,self.now): self.forward(p,retry=True)
-        elif p.srh.flags == 'DATA' and self.node == p.src:
-            self.pending[p.srh.target].append(p)
-        else: self.sim.drop(p,'failover_no_candidate')
+        if p.srh.flags == 'EXPLORE':
+            p.srh.tag_split_budget = 0
+            candidates = self.table.candidates(p, self.now)
+            if not candidates:
+                self.sim.drop(p, 'failover_no_candidate'); return
+            snapshot = (segments[:], sl, da, hl)
+            try: p.advance(candidates[0])
+            except ValueError as e: self.sim.drop(p, str(e)); return
+            self.sim.send(self.node, candidates[0], p, snapshot)
+        else:
+            self.forward(p, retry=True)
 
 class LinkStateRouter(Router):
     """Distributed LS databases; OLSR uses greedy two-hop MPR flooding."""
@@ -212,7 +245,7 @@ class LinkStateRouter(Router):
 
     def tree(self, start, avoid=None, reverse=False):
         # Reuse one graph snapshot and one tree for all destinations/LFA neighbors.
-        if self.now-self.cache_at >= .5:
+        if self.now-self.cache_at >= 1.0:
             self.tree_cache.clear()
             self.cache_at = self.now
             self.adjacency = {u:adj for u,(adj,born) in self.database.items()
@@ -295,21 +328,23 @@ class LinkStateRouter(Router):
         self.table.remove(v,self.now)
         if self.olsr or p.srh.flags!='DATA' or rollback is None:
             self.sim.drop(p,'next_hop_unreachable'); return
-        # One-hop LFA: neighbor distance to D < neighbor distance to repair node
-        # plus repair node distance to D, evaluated using the local LS database.
+        # A single reverse tree supplies every alternate tail without returning
+        # through this repair router. No per-neighbor SPF searches are needed.
         target = p.srh.target
-        primary=self.path(target)
+        parent = self.tree(target, self.node, reverse=True)
         for alt in sorted(self.table.neighbors):
-            if not self.sim.link(self.node,alt): continue
-            tail,back=self.path(target,alt,self.node),self.path(self.node,alt)
-            if tail and primary and (not back or len(tail)-1 < len(back)+len(primary)-2):
-                # Repair source-route at the current router with one LFA neighbor.
-                if len(tail)+1 > p.hop_limit+2: continue
-                path=[self.node]+tail
-                p.srh=SRH(list(reversed(path)),len(path)-1,'DATA',p.srh.tag_gen_id,0)
-                p.dst=self.node
-                self.sim.stats['lfa_repairs'] += 1
-                self.source_forward(p); return
+            if alt == v or alt not in parent or not self.sim.link(self.node, alt):
+                continue
+            tail, cur = [], alt
+            while cur is not None:
+                tail.append(cur)
+                cur = parent[cur]
+            if len(tail) > p.hop_limit + 1: continue
+            path = [self.node] + tail
+            p.srh = SRH(list(reversed(path)), len(path)-1, 'DATA', p.srh.tag_gen_id, 0)
+            p.dst = self.node
+            self.sim.stats['lfa_repairs'] += 1
+            self.source_forward(p); return
         self.sim.drop(p,'lfa_unavailable')
 
 class ReactiveRouter(Router):
@@ -318,6 +353,9 @@ class ReactiveRouter(Router):
         super().__init__(sim,node)
         self.ant=ant
         self.routes,self.route_expiry={},{}
+        self.reverse_routes = {}
+        self.precursors = defaultdict(set)
+        self.local_destinations = set()
         self.seen=set()
         self.pheromone=defaultdict(dict)
         self.last_proactive=-10.
@@ -341,19 +379,20 @@ class ReactiveRouter(Router):
         if self.now-self.cooldown.get(d,-10)<.5: return
         self.cooldown[d]=self.now
         gen=self.sim.gen()
-        meta={'origin':self.node,'target':d,'path':[self.node],'gen':gen,'proactive':proactive}
+        meta={'origin':self.node,'target':d,'gen':gen,'proactive':proactive,'hops':0}
+        if self.ant: meta['path'] = [self.node]
         self.seen.add(gen)
         self.flood_request(meta,None)
 
     def flood_request(self,meta,sender):
-        neighbors=[v for v in sorted(self.table.neighbors) if v not in meta['path']]
+        neighbors=[v for v in sorted(self.table.neighbors) if v not in meta.get('path',())]
         if self.ant:
             weights=self.pheromone[meta['target']]
             neighbors.sort(key=lambda v:(-weights.get(v,0),v))
             if meta['proactive']:
                 neighbors=([self.sim.rng.choice(neighbors)] if neighbors and self.sim.rng.random()<.1 else neighbors[:1])
             else: neighbors=neighbors[:2] if self.sim.rng.random()>=.1 else self.sim.rng.sample(neighbors,min(2,len(neighbors)))
-        body=dict(meta,body_bytes=16+4*len(meta['path']))
+        body=dict(meta,body_bytes=16+4*len(meta.get('path',())))
         if not self.ant:
             self.sim.multicast(self.node,self.control(self.node,'RREQ',body,meta['gen']))
         else:
@@ -366,21 +405,33 @@ class ReactiveRouter(Router):
             w=self.pheromone[d]
             for v in w: w[v]*=.7
             w[next_hop]=w.get(next_hop,0)+.3/max(1,hops)
+        self.expire_pending(d)
         waiting,self.pending[d]=self.pending[d],[]
         for data in waiting: self.data(data)
 
     def data(self,p):
         d=p.srh.target
+        if p.src == self.node: self.local_destinations.add(d)
         if self.route_expiry.get(d,0)<=self.now or self.routes.get(d) not in self.table.neighbors:
-            self.pending[d].append(p);self.request(d);return
-        candidates=self.table.candidates(p,self.now)
+            if not self.ant and p.src != self.node:
+                self.notify_error(d, None, self.sim.gen())
+                self.sim.drop(p, 'no_route'); return
+            self.enqueue(p);self.request(d);return
         if self.ant:
+            candidates=self.table.candidates(p,self.now)
             w=self.pheromone[d]
             candidates.sort(key=lambda v:(-w.get(v,0),v))
             v=(self.sim.rng.choice(candidates) if candidates and self.sim.rng.random()<.1 else candidates[0] if candidates else None)
-        else: v=self.routes[d]
-        if v not in candidates:
-            self.sim.drop(p,'route_loop');return
+            if v not in candidates:
+                self.sim.drop(p,'route_loop');return
+        else:
+            v=self.routes[d]
+            if p.hop_limit <= 0:
+                self.sim.drop(p, 'hop_limit'); return
+            p.dst = v
+            p.hop_limit -= 1
+            self.sim.send(self.node, v, p)
+            return
         snapshot=(p.srh.segment_list[:],p.srh.segments_left,p.dst,p.hop_limit)
         try: p.advance(v)
         except ValueError as e:self.sim.drop(p,str(e));return
@@ -392,11 +443,23 @@ class ReactiveRouter(Router):
         if mode=='HELLO':return
         if mode=='DATA':
             if p.srh.target==self.node:self.sim.deliver(p)
-            else:self.data(p)
+            else:
+                if not self.ant: self.precursors[p.srh.target].add(u)
+                self.data(p)
         elif mode in ('RREQ','FANT'):
             m=p.meta
             if m['gen'] in self.seen:return
             self.seen.add(m['gen'])
+            if not self.ant:
+                self.reverse_routes[m['origin']] = u
+                hops = m.get('hops', 0) + 1
+                if hops > 16: return
+                if self.node == m['target']:
+                    reply = self.control(u, 'RREP', {'origin':m['origin'], 'target':self.node, 'hops':0, 'body_bytes':16}, m['gen'])
+                    self.reply_forward(reply)
+                else:
+                    self.flood_request(dict(m, hops=hops), u)
+                return
             path=m['path']+[self.node]
             if len(path)>17:return
             if self.node==m['target']:
@@ -404,6 +467,16 @@ class ReactiveRouter(Router):
                 self.reply_forward(r)
             else:self.flood_request(dict(m,path=path),u)
         elif mode in ('RREP','BANT'):
+            if not self.ant:
+                origin = p.meta['origin']
+                back = self.reverse_routes.get(origin)
+                if origin != self.node and (back is None or not self.sim.link(self.node, back)):
+                    self.sim.drop(p, 'rrep_reverse_unreachable'); return
+                p.meta['hops'] += 1
+                if origin != self.node: self.precursors[p.meta['target']].add(back)
+                self.install(p.meta['target'], u, p.meta['hops'])
+                if origin != self.node: self.reply_forward(p)
+                return
             self.install(p.meta['target'],u,p.srh.last_entry-p.srh.segments_left)
             if p.srh.segments_left>0:self.reply_forward(p)
         elif mode=='RERR':
@@ -411,17 +484,29 @@ class ReactiveRouter(Router):
             if self.routes.get(d)==u:
                 self.routes.pop(d,None);self.route_expiry.pop(d,None)
                 self.notify_error(d,u,p.meta['gen'])
+                if not self.ant and d in self.local_destinations: self.request(d)
         elif mode=='DIFFUSE':
             for d,value in p.meta['hints'].items():
                 w=self.pheromone[d];w[u]=max(w.get(u,0),.05*value)
 
     def reply_forward(self,p):
+        if not self.ant:
+            if p.hop_limit <= 0:
+                self.sim.drop(p, 'hop_limit'); return
+            p.hop_limit -= 1
+            v = self.reverse_routes.get(p.meta['origin'])
+            if v is None or not self.sim.link(self.node, v):
+                self.sim.drop(p, 'rrep_reverse_unreachable'); return
+            p.dst = v
+            self.sim.send(self.node, v, p)
+            return
         p.srh.segments_left-=1
         p.dst=p.srh.segment_list[p.srh.segments_left]
         self.sim.send(self.node,p.dst,p)
 
     def notify_error(self,d,exclude,gen):
-        for v in sorted(self.table.neighbors):
+        recipients = self.table.neighbors if self.ant else self.precursors[d]
+        for v in sorted(recipients):
             if v!=exclude:self.sim.send(self.node,v,self.control(v,'RERR',{'target':d,'gen':gen,'body_bytes':12},gen))
 
     def unreachable(self,v,p,rollback):
@@ -430,7 +515,7 @@ class ReactiveRouter(Router):
             d=p.srh.target
             self.routes.pop(d,None);self.route_expiry.pop(d,None)
             self.notify_error(d,v,self.sim.gen())
-            self.request(d)
+            if self.ant or self.node == p.src: self.request(d)
         self.sim.drop(p,'next_hop_unreachable')
 
 class QRouter(Router):

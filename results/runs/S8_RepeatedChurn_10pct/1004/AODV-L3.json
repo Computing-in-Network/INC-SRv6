@@ -1,25 +1,25 @@
 {
-  "control_bytes": 25342580,
-  "control_packets": 346404,
-  "data_tx_bytes": 26010240,
-  "data_tx_packets": 47120,
-  "delivered": 11132,
+  "control_bytes": 11612748,
+  "control_packets": 197514,
+  "data_tx_bytes": 25240200,
+  "data_tx_packets": 45725,
+  "delivered": 10879,
   "delivery_cohorts": {
     "2": [
       110,
-      105
+      103
     ],
     "3": [
       273,
-      261
+      256
     ],
     "4": [
       320,
-      308
+      301
     ],
     "5": [
       320,
-      303
+      300
     ],
     "6": [
       320,
@@ -27,15 +27,15 @@
     ],
     "7": [
       320,
-      299
+      294
     ],
     "8": [
       320,
-      303
+      301
     ],
     "9": [
       320,
-      298
+      292
     ],
     "10": [
       320,
@@ -43,79 +43,79 @@
     ],
     "11": [
       320,
-      296
+      293
     ],
     "12": [
       320,
-      295
+      285
     ],
     "13": [
       320,
-      305
+      300
     ],
     "14": [
       320,
-      302
+      288
     ],
     "15": [
       320,
-      298
+      290
     ],
     "16": [
       320,
-      302
+      289
     ],
     "17": [
       320,
-      307
+      298
     ],
     "18": [
       320,
-      302
+      292
     ],
     "19": [
       320,
-      295
+      287
     ],
     "20": [
       320,
-      300
+      293
     ],
     "21": [
       320,
-      293
+      290
     ],
     "22": [
       320,
-      297
+      287
     ],
     "23": [
       320,
-      303
+      292
     ],
     "24": [
       320,
-      303
+      294
     ],
     "25": [
       320,
-      302
+      299
     ],
     "26": [
       320,
-      290
+      289
     ],
     "27": [
       320,
-      301
+      295
     ],
     "28": [
       320,
-      300
+      298
     ],
     "29": [
       320,
-      297
+      294
     ],
     "30": [
       320,
@@ -127,76 +127,77 @@
     ],
     "32": [
       320,
-      294
+      270
     ],
     "33": [
       320,
-      296
+      290
     ],
     "34": [
       320,
-      301
+      290
     ],
     "35": [
       320,
-      287
+      280
     ],
     "36": [
       320,
-      297
+      291
     ],
     "37": [
       320,
-      299
+      287
     ],
     "38": [
       320,
-      294
+      280
     ],
     "39": [
       320,
-      303
+      295
     ]
   },
   "drop_events": {
-    "inflight_link_down": 24,
-    "next_hop_unreachable": 6519,
-    "route_loop": 5
+    "inflight_link_down": 18,
+    "next_hop_unreachable": 1449,
+    "no_route": 63,
+    "pending_timeout": 147
   },
   "fault_recovery": [
     {
-      "baseline_pdr": 0.9359375,
+      "baseline_pdr": 0.92734375,
       "fault_time_s": 12.0,
       "recovery_s": 2.0
     },
     {
-      "baseline_pdr": 0.9296875,
+      "baseline_pdr": 0.9078125,
       "fault_time_s": 22.0,
       "recovery_s": 2.0
     },
     {
-      "baseline_pdr": 0.928125,
+      "baseline_pdr": 0.92421875,
       "fault_time_s": 32.0,
       "recovery_s": 2.0
     }
   ],
   "generated": 11903,
-  "mean_delay_ms": 59.51855567512076,
-  "p95_delay_ms": 4.622024226992316,
-  "pdr": 0.9352264135091993,
+  "mean_delay_ms": 10.422893603565027,
+  "p95_delay_ms": 4.621480892239571,
+  "pdr": 0.9139712677476266,
   "protocol": "AODV-L3",
   "scenario": "S8_RepeatedChurn_10pct",
   "schema_version": 1,
   "seed": 1004,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "control_tx_bytes": 25342580,
-    "control_tx_packets": 346404,
-    "data_tx_bytes": 26010240,
-    "data_tx_packets": 47120,
-    "egress_unreachable": 6519,
-    "multicast_tx_packets": 296637
+    "control_tx_bytes": 11612748,
+    "control_tx_packets": 197514,
+    "data_tx_bytes": 25240200,
+    "data_tx_packets": 45725,
+    "egress_unreachable": 1449,
+    "multicast_tx_packets": 190800
   },
   "time_average_geometric_degree": 15.225702502778365,
-  "wall_seconds": 71.07765021501109
+  "wall_seconds": 69.2056503710337
 }

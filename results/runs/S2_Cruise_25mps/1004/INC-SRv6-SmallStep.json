@@ -1,194 +1,193 @@
 {
-  "control_bytes": 88494072,
-  "control_packets": 524000,
-  "data_tx_bytes": 47257616,
-  "data_tx_packets": 71120,
-  "delivered": 11273,
+  "control_bytes": 67184316,
+  "control_packets": 398589,
+  "data_tx_bytes": 44851376,
+  "data_tx_packets": 67432,
+  "delivered": 10109,
   "delivery_cohorts": {
     "2": [
       110,
-      110
+      28
     ],
     "3": [
       273,
-      273
+      104
     ],
     "4": [
       320,
-      320
+      195
     ],
     "5": [
       320,
-      319
+      242
     ],
     "6": [
       320,
-      320
+      262
     ],
     "7": [
       320,
-      319
+      281
     ],
     "8": [
       320,
-      319
+      279
     ],
     "9": [
       320,
-      318
+      264
     ],
     "10": [
       320,
-      320
+      287
     ],
     "11": [
       320,
-      319
+      304
     ],
     "12": [
       320,
-      318
+      307
     ],
     "13": [
       320,
-      319
+      277
     ],
     "14": [
       320,
-      314
+      275
     ],
     "15": [
       320,
-      303
+      282
     ],
     "16": [
       320,
-      313
+      270
     ],
     "17": [
       320,
-      319
+      285
     ],
     "18": [
       320,
-      292
+      275
     ],
     "19": [
       320,
-      279
+      292
     ],
     "20": [
       320,
-      285
+      282
     ],
     "21": [
       320,
-      293
+      298
     ],
     "22": [
       320,
-      293
+      290
     ],
     "23": [
       320,
-      299
+      294
     ],
     "24": [
       320,
-      299
+      296
     ],
     "25": [
       320,
-      287
+      281
     ],
     "26": [
       320,
-      280
+      261
     ],
     "27": [
       320,
-      298
+      268
     ],
     "28": [
       320,
-      305
+      281
     ],
     "29": [
       320,
-      307
+      280
     ],
     "30": [
       320,
-      315
+      278
     ],
     "31": [
       320,
-      312
+      268
     ],
     "32": [
       320,
-      296
+      274
     ],
     "33": [
       320,
-      298
+      266
     ],
     "34": [
       320,
-      302
+      271
     ],
     "35": [
       320,
-      293
+      276
     ],
     "36": [
       320,
-      281
+      267
     ],
     "37": [
       320,
-      286
+      289
     ],
     "38": [
       320,
-      276
+      297
     ],
     "39": [
       320,
-      274
+      283
     ]
   },
   "drop_events": {
-    "failover_no_candidate": 47,
-    "inflight_link_down": 7,
-    "next_hop_unreachable": 23,
-    "no_candidate": 603,
-    "pending_at_horizon": 107,
-    "queue_full": 225,
-    "srh_sl_exhausted": 4948
+    "failover_no_candidate": 55,
+    "inflight_link_down": 6,
+    "next_hop_unreachable": 13,
+    "no_candidate": 522,
+    "pending_timeout": 1697,
+    "srh_sl_exhausted": 3672
   },
   "fault_recovery": [],
   "generated": 11903,
-  "mean_delay_ms": 1457.4436519936078,
-  "p95_delay_ms": 10452.667360149962,
-  "pdr": 0.9470721666806687,
+  "mean_delay_ms": 13.473978077920982,
+  "p95_delay_ms": 8.350267890165242,
+  "pdr": 0.8492816936906662,
   "protocol": "INC-SRv6-SmallStep",
   "scenario": "S2_Cruise_25mps",
   "schema_version": 1,
   "seed": 1004,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "clone_operations": 52336,
-    "control_tx_bytes": 88494072,
-    "control_tx_packets": 524000,
-    "convergent_explorations": 41861,
-    "data_tx_bytes": 47257616,
-    "data_tx_packets": 71120,
-    "egress_unreachable": 9629,
-    "explorations_originated": 19269,
-    "fast_failovers": 9629,
+    "clone_operations": 38006,
+    "control_tx_bytes": 67184316,
+    "control_tx_packets": 398589,
+    "convergent_explorations": 29864,
+    "data_tx_bytes": 44851376,
+    "data_tx_packets": 67432,
+    "egress_unreachable": 7533,
+    "explorations_originated": 14641,
+    "fast_failovers": 7533,
     "multicast_tx_packets": 10000
   },
   "time_average_geometric_degree": 15.225702502778365,
-  "wall_seconds": 226.75535626523197
+  "wall_seconds": 200.31997904879972
 }

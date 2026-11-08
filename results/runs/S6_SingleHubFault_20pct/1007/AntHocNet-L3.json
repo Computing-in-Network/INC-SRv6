@@ -1,153 +1,153 @@
 {
-  "control_bytes": 198593616,
-  "control_packets": 2175941,
-  "data_tx_bytes": 51461856,
-  "data_tx_packets": 93228,
-  "delivered": 9965,
+  "control_bytes": 175537772,
+  "control_packets": 1919439,
+  "data_tx_bytes": 44954880,
+  "data_tx_packets": 81440,
+  "delivered": 8970,
   "delivery_cohorts": {
     "2": [
       58,
-      41
+      24
     ],
     "3": [
       235,
-      188
+      109
     ],
     "4": [
       320,
-      263
+      192
     ],
     "5": [
       320,
-      272
+      205
     ],
     "6": [
       320,
-      266
+      210
     ],
     "7": [
       320,
-      267
+      212
     ],
     "8": [
       320,
-      273
+      225
     ],
     "9": [
       320,
-      276
+      221
     ],
     "10": [
       320,
-      270
+      239
     ],
     "11": [
       320,
-      284
+      259
     ],
     "12": [
       320,
-      276
+      254
     ],
     "13": [
       320,
-      275
+      261
     ],
     "14": [
       320,
-      254
+      257
     ],
     "15": [
       320,
-      260
+      229
     ],
     "16": [
       320,
-      280
+      266
     ],
     "17": [
       320,
-      280
+      253
     ],
     "18": [
       320,
-      274
+      249
     ],
     "19": [
       320,
-      279
+      238
     ],
     "20": [
       320,
-      276
+      241
     ],
     "21": [
       320,
-      278
+      226
     ],
     "22": [
       320,
-      268
+      245
     ],
     "23": [
       320,
-      273
+      232
     ],
     "24": [
       320,
-      278
+      242
     ],
     "25": [
       320,
-      285
+      227
     ],
     "26": [
       320,
-      284
+      257
     ],
     "27": [
       320,
-      267
+      268
     ],
     "28": [
       320,
-      275
+      248
     ],
     "29": [
       320,
-      250
+      256
     ],
     "30": [
       320,
-      276
+      253
     ],
     "31": [
       320,
-      261
+      264
     ],
     "32": [
       320,
-      265
+      258
     ],
     "33": [
       320,
-      264
+      267
     ],
     "34": [
       320,
-      270
+      273
     ],
     "35": [
       320,
-      264
+      270
     ],
     "36": [
       320,
-      269
+      254
     ],
     "37": [
       320,
-      252
+      264
     ],
     "38": [
       320,
@@ -155,40 +155,40 @@
     ],
     "39": [
       320,
-      271
+      261
     ]
   },
   "drop_events": {
-    "inflight_link_down": 38,
-    "next_hop_unreachable": 9325,
-    "pending_at_horizon": 3,
-    "route_loop": 87,
-    "srh_sl_exhausted": 1192
+    "inflight_link_down": 32,
+    "next_hop_unreachable": 9281,
+    "pending_timeout": 1258,
+    "route_loop": 67,
+    "srh_sl_exhausted": 983
   },
   "fault_recovery": [
     {
-      "baseline_pdr": 0.85078125,
+      "baseline_pdr": 0.80546875,
       "fault_time_s": 15.0,
-      "recovery_s": 2.0
+      "recovery_s": 3.0
     }
   ],
   "generated": 11813,
-  "mean_delay_ms": 369.5038818759092,
-  "p95_delay_ms": 2450.4823436784236,
-  "pdr": 0.8435621772623381,
+  "mean_delay_ms": 34.256615859218684,
+  "p95_delay_ms": 225.63268711884277,
+  "pdr": 0.7593329382883264,
   "protocol": "AntHocNet-L3",
   "scenario": "S6_SingleHubFault_20pct",
   "schema_version": 1,
   "seed": 1007,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "control_tx_bytes": 198593616,
-    "control_tx_packets": 2175941,
-    "data_tx_bytes": 51461856,
-    "data_tx_packets": 93228,
-    "egress_unreachable": 9325,
+    "control_tx_bytes": 175537772,
+    "control_tx_packets": 1919439,
+    "data_tx_bytes": 44954880,
+    "data_tx_packets": 81440,
+    "egress_unreachable": 9281,
     "multicast_tx_packets": 8600
   },
   "time_average_geometric_degree": 15.130953803002036,
-  "wall_seconds": 128.64684852398932
+  "wall_seconds": 114.71195380901918
 }

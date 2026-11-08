@@ -1,192 +1,193 @@
 {
-  "control_bytes": 30488832,
-  "control_packets": 175707,
-  "data_tx_bytes": 65573712,
-  "data_tx_packets": 96014,
-  "delivered": 10856,
+  "control_bytes": 22265508,
+  "control_packets": 129099,
+  "data_tx_bytes": 51782448,
+  "data_tx_packets": 75730,
+  "delivered": 7515,
   "delivery_cohorts": {
     "2": [
       76,
-      68
+      14
     ],
     "3": [
       217,
-      205
+      78
     ],
     "4": [
       320,
-      294
+      149
     ],
     "5": [
       320,
-      293
+      154
     ],
     "6": [
       320,
-      295
+      165
     ],
     "7": [
       320,
-      297
+      152
     ],
     "8": [
       320,
-      311
+      174
     ],
     "9": [
       320,
-      307
+      186
     ],
     "10": [
       320,
-      307
+      181
     ],
     "11": [
       320,
-      282
+      163
     ],
     "12": [
       320,
-      273
+      162
     ],
     "13": [
       320,
-      265
+      190
     ],
     "14": [
       320,
-      273
+      184
     ],
     "15": [
       320,
-      294
+      192
     ],
     "16": [
       320,
-      282
+      194
     ],
     "17": [
       320,
-      284
+      202
     ],
     "18": [
       320,
-      301
+      224
     ],
     "19": [
       320,
-      293
+      217
     ],
     "20": [
       320,
-      282
+      218
     ],
     "21": [
       320,
-      287
+      215
     ],
     "22": [
       320,
-      292
+      216
     ],
     "23": [
       320,
-      282
+      219
     ],
     "24": [
       320,
-      285
+      186
     ],
     "25": [
       320,
-      294
+      207
     ],
     "26": [
       320,
-      299
+      225
     ],
     "27": [
       320,
-      307
+      230
     ],
     "28": [
       320,
-      297
+      225
     ],
     "29": [
       320,
-      306
+      249
     ],
     "30": [
       320,
-      299
+      234
     ],
     "31": [
       320,
-      298
+      240
     ],
     "32": [
       320,
-      306
+      230
     ],
     "33": [
       320,
-      305
+      209
     ],
     "34": [
       320,
-      295
+      242
     ],
     "35": [
       320,
-      304
+      237
     ],
     "36": [
       320,
-      302
+      233
     ],
     "37": [
       320,
-      294
+      227
     ],
     "38": [
       320,
-      295
+      245
     ],
     "39": [
       320,
-      303
+      247
     ]
   },
   "drop_events": {
-    "failover_no_candidate": 24,
-    "inflight_link_down": 8,
-    "next_hop_unreachable": 5,
-    "no_candidate": 365,
-    "srh_sl_exhausted": 3295
+    "failover_no_candidate": 13,
+    "inflight_link_down": 4,
+    "next_hop_unreachable": 2,
+    "no_candidate": 319,
+    "pending_timeout": 3744,
+    "srh_sl_exhausted": 3627
   },
   "fault_recovery": [],
   "generated": 11813,
-  "mean_delay_ms": 242.18910007846088,
-  "p95_delay_ms": 1234.9139295434468,
-  "pdr": 0.9189875560822822,
+  "mean_delay_ms": 36.634723733000364,
+  "p95_delay_ms": 259.19116087734295,
+  "pdr": 0.6361635486328621,
   "protocol": "INC-SRv6-OriginOnly",
   "scenario": "S1_Cruise_15mps",
   "schema_version": 1,
   "seed": 1006,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "clone_operations": 16618,
-    "control_tx_bytes": 30488832,
-    "control_tx_packets": 175707,
-    "convergent_explorations": 15536,
-    "data_tx_bytes": 65573712,
-    "data_tx_packets": 96014,
-    "egress_unreachable": 2793,
-    "explorations_originated": 6201,
-    "fast_failovers": 2793,
+    "clone_operations": 12961,
+    "control_tx_bytes": 22265508,
+    "control_tx_packets": 129099,
+    "convergent_explorations": 13320,
+    "data_tx_bytes": 51782448,
+    "data_tx_packets": 75730,
+    "egress_unreachable": 2453,
+    "explorations_originated": 4888,
+    "fast_failovers": 2453,
     "multicast_tx_packets": 10000
   },
   "time_average_geometric_degree": 15.540454684813282,
-  "wall_seconds": 71.93472833698615
+  "wall_seconds": 31.67128378804773
 }

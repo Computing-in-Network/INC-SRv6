@@ -1,206 +1,207 @@
 {
-  "control_bytes": 33845368,
-  "control_packets": 168999,
-  "data_tx_bytes": 63272304,
-  "data_tx_packets": 92718,
-  "delivered": 10884,
+  "control_bytes": 16862088,
+  "control_packets": 87157,
+  "data_tx_bytes": 52388528,
+  "data_tx_packets": 77392,
+  "delivered": 8734,
   "delivery_cohorts": {
     "2": [
       93,
-      93
+      56
     ],
     "3": [
       258,
-      253
+      173
     ],
     "4": [
       320,
-      313
+      219
     ],
     "5": [
       320,
-      290
+      184
     ],
     "6": [
       320,
-      274
+      171
     ],
     "7": [
       320,
-      299
+      179
     ],
     "8": [
       320,
-      307
+      208
     ],
     "9": [
       320,
-      273
+      218
     ],
     "10": [
       320,
-      269
+      221
     ],
     "11": [
       320,
-      275
+      237
     ],
     "12": [
       320,
-      289
+      218
     ],
     "13": [
       320,
-      300
+      235
     ],
     "14": [
       320,
-      288
+      245
     ],
     "15": [
       320,
-      290
+      264
     ],
     "16": [
       320,
-      284
+      266
     ],
     "17": [
       320,
-      287
+      253
     ],
     "18": [
       320,
-      292
+      234
     ],
     "19": [
       320,
-      283
+      222
     ],
     "20": [
       320,
-      284
+      227
     ],
     "21": [
       320,
-      301
+      249
     ],
     "22": [
       320,
-      305
+      239
     ],
     "23": [
       320,
-      310
+      262
     ],
     "24": [
       320,
-      302
+      257
     ],
     "25": [
       320,
-      302
+      239
     ],
     "26": [
       320,
-      300
+      233
     ],
     "27": [
       320,
-      308
+      270
     ],
     "28": [
       320,
-      299
+      282
     ],
     "29": [
       320,
-      299
+      263
     ],
     "30": [
       320,
-      305
+      237
     ],
     "31": [
       320,
-      296
+      263
     ],
     "32": [
       320,
-      298
+      215
     ],
     "33": [
       320,
-      298
+      243
     ],
     "34": [
       320,
-      285
+      223
     ],
     "35": [
       320,
-      275
+      236
     ],
     "36": [
       320,
-      286
+      243
     ],
     "37": [
       320,
-      283
+      249
     ],
     "38": [
       320,
-      290
+      257
     ],
     "39": [
       320,
-      299
+      244
     ]
   },
   "drop_events": {
-    "failover_no_candidate": 61,
-    "inflight_link_down": 13,
-    "next_hop_unreachable": 8,
-    "no_candidate": 496,
-    "srh_sl_exhausted": 6622
+    "failover_no_candidate": 27,
+    "inflight_link_down": 11,
+    "next_hop_unreachable": 4,
+    "no_candidate": 195,
+    "pending_timeout": 2728,
+    "srh_sl_exhausted": 3072
   },
   "fault_recovery": [
     {
-      "baseline_pdr": 0.878125,
+      "baseline_pdr": 0.690625,
       "fault_time_s": 12.0,
       "recovery_s": 2.0
     },
     {
-      "baseline_pdr": 0.90625,
+      "baseline_pdr": 0.728125,
       "fault_time_s": 22.0,
       "recovery_s": 2.0
     },
     {
-      "baseline_pdr": 0.93671875,
+      "baseline_pdr": 0.81640625,
       "fault_time_s": 32.0,
-      "recovery_s": 2.0
+      "recovery_s": 5.0
     }
   ],
   "generated": 11871,
-  "mean_delay_ms": 251.21058677412856,
-  "p95_delay_ms": 1499.751771720164,
-  "pdr": 0.9168562041950973,
+  "mean_delay_ms": 40.282489217003686,
+  "p95_delay_ms": 319.97003877191685,
+  "pdr": 0.7357425659169404,
   "protocol": "INC-SRv6-NoClone",
   "scenario": "S8_RepeatedChurn_10pct",
   "schema_version": 1,
   "seed": 1002,
-  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
   "stats": {
-    "control_tx_bytes": 33845368,
-    "control_tx_packets": 168999,
-    "data_tx_bytes": 63272304,
-    "data_tx_packets": 92718,
-    "egress_unreachable": 5410,
-    "explorations_originated": 9961,
-    "fast_failovers": 5410,
+    "control_tx_bytes": 16862088,
+    "control_tx_packets": 87157,
+    "data_tx_bytes": 52388528,
+    "data_tx_packets": 77392,
+    "egress_unreachable": 3705,
+    "explorations_originated": 4897,
+    "fast_failovers": 3705,
     "multicast_tx_packets": 9760
   },
   "time_average_geometric_degree": 15.56893204162521,
-  "wall_seconds": 96.65071714902297
+  "wall_seconds": 115.17758454708382
 }
