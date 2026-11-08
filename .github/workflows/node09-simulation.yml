@@ -35,7 +35,8 @@ jobs:
       - name: Run 64 deterministic unit tests
         run: |
           export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
-          PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
+          mkdir -p results
+          PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v 2>&1 | tee results/unit_tests.txt
 
       - name: Run SRH 4-stage pipeline CPU microbenchmark
         if: ${{ github.event_name == 'push' || inputs.mode == 'test_and_bench' || inputs.mode == 'full_campaign' }}
@@ -47,7 +48,28 @@ jobs:
         run: |
           PYTHONPATH=src python3 scripts/run_campaign.py --workers ${{ inputs.workers || '44' }}
 
+      - name: Run isolated link-state runtime diagnostic and full artifact audit
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full_campaign' }}
+        run: |
+          PYTHONPATH=src python3 scripts/benchmark_link_state.py
+          PYTHONPATH=src python3 scripts/run_campaign.py --analyze-only
+          PYTHONPATH=src python3 scripts/audit_results.py --results results
+
       - name: Regenerate publication figures (Fig. 3-6)
         if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'plot_figures' || inputs.mode == 'full_campaign') }}
         run: |
           python3 scripts/plot_paper_figures.py
+
+      - name: Upload node09 simulation results and figures artifact
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: inc-srv6-node09-${{ inputs.mode }}
+          path: |
+            results/*.json
+            results/*.md
+            results/*.txt
+            paper/figures/*.png
+            paper/figures/*.pdf
+          if-no-files-found: warn
+
