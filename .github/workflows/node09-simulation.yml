@@ -4,19 +4,25 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Execution mode: test_and_bench | full_campaign | plot_figures"
+        description: "Execution mode: smoke | test_and_bench | routine_campaign | full_campaign | plot_figures"
         required: true
-        default: "test_and_bench"
+        default: "smoke"
         type: choice
         options:
+          - smoke
           - test_and_bench
-          - plot_figures
+          - routine_campaign
           - full_campaign
-      workers:
-        description: "Parallel worker processes on node09"
+          - plot_figures
+      slots:
+        description: "node09 ts slot tier (4 = test/build, 20 = routine/smoke sim, 44 = formal full campaign)"
         required: false
-        default: "44"
-        type: string
+        default: "20"
+        type: choice
+        options:
+          - "4"
+          - "20"
+          - "44"
   push:
     branches:
       - main
@@ -32,35 +38,127 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run 64 deterministic unit tests
+      - name: Inspect node09 Task Spooler (ts) queue status
         run: |
-          export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+          TS_SOCKET=/home/rzy/research/node09.ts.socket /home/rzy/.local/bin/ts || true
+
+      - name: Run 64 deterministic unit tests & SRH microbenchmark via node09-ts-run (4 slots)
+        run: |
           mkdir -p results
-          PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v 2>&1 | tee results/unit_tests.txt
+          /home/rzy/research/bin/node09-ts-run 4 bash -lc "
+            set -euo pipefail
+            export PATH=\"\$HOME/.local/bin:/usr/local/bin:\$PATH\"
+            PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee results/unit_tests.txt
+            PYTHONPATH=src python3 scripts/benchmark_srh_pipeline.py --output results/microbenchmark.json
+          "
 
-      - name: Run SRH 4-stage pipeline CPU microbenchmark
-        if: ${{ github.event_name == 'push' || inputs.mode == 'test_and_bench' || inputs.mode == 'full_campaign' }}
+      - name: Run simulation via node09-ts-run and archive to Tencent Cloud COS
+        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'smoke' || inputs.mode == 'routine_campaign' || inputs.mode == 'full_campaign') }}
+        env:
+          MODE: ${{ inputs.mode }}
+          INPUT_SLOTS: ${{ inputs.slots }}
         run: |
-          PYTHONPATH=src python3 scripts/benchmark_srh_pipeline.py --output results/microbenchmark.json
+          set -euo pipefail
+          PROJECT="INC-SRv6"
+          COS_USER="rzy"
+          GIT_COMMIT="$(git rev-parse HEAD)"
+          GIT_SHORT="$(git rev-parse --short=8 HEAD)"
+          GIT_BRANCH="${GITHUB_REF_NAME:-main}"
+          GIT_REPO="${GITHUB_REPOSITORY:-unicorners-compin/INC-SRv6}"
+          RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-${MODE}-${GIT_SHORT}"
 
-      - name: Run full 1,100-run pure-L3 UAV campaign on node09
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full_campaign' }}
+          if [ "${MODE}" = "full_campaign" ]; then
+            SLOTS="44"
+            RESULT_DIR="results"
+            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers 44 --output results && PYTHONPATH=src python3 scripts/benchmark_link_state.py && PYTHONPATH=src python3 scripts/run_campaign.py --analyze-only --output results && PYTHONPATH=src python3 scripts/audit_results.py --results results && python3 scripts/plot_paper_figures.py"
+          elif [ "${MODE}" = "routine_campaign" ]; then
+            SLOTS="${INPUT_SLOTS:-20}"
+            RESULT_DIR="results"
+            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --output results"
+          else
+            # smoke mode
+            SLOTS="${INPUT_SLOTS:-20}"
+            RESULT_DIR="results/smoke"
+            rm -rf "${RESULT_DIR}"
+            mkdir -p "${RESULT_DIR}"
+            cp -f results/unit_tests.txt results/microbenchmark.json "${RESULT_DIR}/" || true
+            SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --seeds 1001 --scenarios S1_Cruise_15mps --output ${RESULT_DIR}"
+          fi
+
+          echo "=== Submitting to node09 ts pool (SLOTS=${SLOTS}, RUN_ID=${RUN_ID}) ==="
+          /home/rzy/research/bin/node09-ts-run "${SLOTS}" bash -lc "${SIM_CMD}"
+
+          # Compress simulation results and upload to Tencent Cloud COS
+          STAGE_DIR="$(mktemp -d /tmp/cos-stage-${RUN_ID}.XXXXXX)"
+          ARCHIVE_NAME="${RUN_ID}.tar.gz"
+          ARCHIVE_PATH="${STAGE_DIR}/${ARCHIVE_NAME}"
+          tar -czf "${ARCHIVE_PATH}" -C "$(dirname "${RESULT_DIR}")" "$(basename "${RESULT_DIR}")"
+
+          COS_PREFIX="users/${COS_USER}/simulation-results/${PROJECT}/${RUN_ID}"
+          MANIFEST_PATH="${STAGE_DIR}/manifest.json"
+
+          python3 - <<PY
+          import hashlib, json, os, datetime
+
+          archive_path = "${ARCHIVE_PATH}"
+          archive_name = "${ARCHIVE_NAME}"
+          cos_prefix = "${COS_PREFIX}"
+
+          h = hashlib.sha256()
+          with open(archive_path, "rb") as f:
+              for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                  h.update(chunk)
+          sha256_hex = h.hexdigest()
+          size_bytes = os.path.getsize(archive_path)
+
+          manifest = {
+              "schema_version": "1.0",
+              "project": "${PROJECT}",
+              "run_id": "${RUN_ID}",
+              "created_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "host": os.uname().nodename,
+              "user": "${COS_USER}",
+              "ts_slots": int("${SLOTS}"),
+              "command": """${SIM_CMD}""",
+              "git": {
+                  "repository": "${GIT_REPO}",
+                  "branch": "${GIT_BRANCH}",
+                  "commit_sha": "${GIT_COMMIT}",
+              },
+              "cos": {
+                  "bucket": "compin-team-docs-1326842184",
+                  "region": "ap-chengdu",
+                  "prefix": cos_prefix + "/",
+              },
+              "files": [
+                  {
+                      "relative_path": archive_name,
+                      "cos_key": f"{cos_prefix}/{archive_name}",
+                      "size_bytes": size_bytes,
+                      "sha256": sha256_hex,
+                  }
+              ],
+          }
+
+          with open("${MANIFEST_PATH}", "w", encoding="utf-8") as out:
+              json.dump(manifest, out, indent=2, ensure_ascii=False)
+          print(json.dumps(manifest, indent=2, ensure_ascii=False))
+          PY
+
+          /usr/local/bin/compin-cos-direct upload "${ARCHIVE_PATH}" "${COS_PREFIX}/${ARCHIVE_NAME}"
+          /usr/local/bin/compin-cos-direct upload "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
+
+          mkdir -p "/home/rzy/research/cos-manifests/${PROJECT}"
+          cp -f "${MANIFEST_PATH}" "/home/rzy/research/cos-manifests/${PROJECT}/${RUN_ID}-manifest.json"
+          cp -f "${MANIFEST_PATH}" "${RESULT_DIR}/manifest.json"
+          rm -rf "${STAGE_DIR}"
+
+      - name: Regenerate publication figures only (4 slots)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'plot_figures' }}
         run: |
-          PYTHONPATH=src python3 scripts/run_campaign.py --workers ${{ inputs.workers || '44' }}
+          /home/rzy/research/bin/node09-ts-run 4 bash -lc "python3 scripts/plot_paper_figures.py"
 
-      - name: Run isolated link-state runtime diagnostic and full artifact audit
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'full_campaign' }}
-        run: |
-          PYTHONPATH=src python3 scripts/benchmark_link_state.py
-          PYTHONPATH=src python3 scripts/run_campaign.py --analyze-only
-          PYTHONPATH=src python3 scripts/audit_results.py --results results
-
-      - name: Regenerate publication figures (Fig. 3-6)
-        if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'plot_figures' || inputs.mode == 'full_campaign') }}
-        run: |
-          python3 scripts/plot_paper_figures.py
-
-      - name: Upload node09 simulation results and figures artifact
+      - name: Upload GitHub Actions artifact receipt
         if: ${{ github.event_name == 'workflow_dispatch' }}
         uses: actions/upload-artifact@v4
         with:
@@ -69,7 +167,9 @@ jobs:
             results/*.json
             results/*.md
             results/*.txt
+            results/smoke/*.json
+            results/smoke/*.md
+            results/smoke/*.txt
             paper/figures/*.png
             paper/figures/*.pdf
           if-no-files-found: warn
-
