@@ -12,4 +12,11 @@
    - **Title**: `INC_SRv6_Electronics_Draft`
    - **Permanent `document_id`**: `1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM`
    - **URL**: `https://docs.google.com/document/d/1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM/edit`
-   - **In-Place Update Policy**: Never create duplicate `Draft_vX` Google Docs. Perform all subsequent manuscript draft updates in-place on `1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM` via `/home/ubuntu/.agents/skills/google-docs-draft-sync/scripts/inplace_gdocs_update.py --doc-id 1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM` and keep `paper/main.tex` synchronized.
+   - **In-Place Update Policy**: Never create duplicate `Draft_vX` Google Docs. Perform all subsequent manuscript draft updates in-place on `1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM` and use Google Docs / Drive native Version History (`gdrive readonly revisions 1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM`) for version rollback, keeping `paper/main.tex` and `paper/INC_SRv6_Electronics_Draft.docx` synchronized.
+
+4. **Antigravity (`agy`) & Codex (`codex`) Collaboration & Supervision Policy**:
+   - **Persistent Restore**: Run `bash ~/.gemini/persistent/restore.sh` in new VMs to restore persistent `codex` CLI and credentials (`~/.gemini/persistent/codex/auth.json`).
+   - **Division of Labor**: Antigravity (`agy`) is responsible for global memory, context management, planning, supervision, and verification. `codex` assists with code implementation and manuscript drafting/editing.
+   - **Distilled Prompting Only (No Context Dumping)**: Strictly forbid feeding full conversation context or uncurated dumps to `codex`. Always give `codex` concise, accurate, self-contained instructions with clear file scope and invariants.
+   - **Strict Review & Correction**: Antigravity MUST rigorously audit all `codex` code and manuscript outputs (`git diff`, tests, mathematical/terminology checks). Any error or deviation must be strictly rejected and corrected until verified.
+
