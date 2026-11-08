@@ -102,10 +102,3 @@ class LearningTable:
     def confident(self, dest, candidates, now):
         w = self.read(dest, now)
         return bool(candidates) and dest not in self.repair and max(w[v] for v in candidates) > self.theta
-
-    def learned_backup(self, dest, candidates, now):
-        """Only reinforced, above-prior neighbors may carry unconfident DATA."""
-        w = self.read(dest, now)
-        prior = 1.0 / max(1, len(self.neighbors))
-        return next((v for v in candidates
-                     if (dest, v) in self.hop_dist and w[v] > prior), None)

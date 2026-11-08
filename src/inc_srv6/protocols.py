@@ -67,6 +67,7 @@ class INCRouter(Router):
         self.table = LearningTable(origin_only=variant.endswith('OriginOnly'),small_step=variant.endswith('SmallStep'))
         self.budget = 0 if variant.endswith('NoClone') else 2
         self.fast = not variant.endswith('NoFastFailover')
+        self.probe_counts = defaultdict(int)
         self.forwarded = set()
         self.answered_generations = set()
 
@@ -84,8 +85,13 @@ class INCRouter(Router):
         p = Packet.originate(self.node,d,'EXPLORE',self.sim.gen(),self.budget)
         self.forward(p)
 
-    def data(self,p):
-        self.forward(p)
+    def data(self, p):
+        candidates = self.table.candidates(p, self.now)
+        if not self.table.confident(p.srh.target, candidates, self.now):
+            self.enqueue(p)
+            self.explore(p.srh.target)
+        else:
+            self.forward(p)
 
     def release(self):
         for d in list(self.pending):
@@ -118,49 +124,58 @@ class INCRouter(Router):
             self.sim.send(self.node,p.dst,p)
         else: self.forward(p)
 
-    def choose(self,c):
-        return self.sim.rng.choice(c) if self.sim.rng.random()<.10 else c[0]
+    def choose_explore(self, candidates, d):
+        w = self.table.read(d, self.now)
+        return sorted(candidates, key=lambda v: (self.probe_counts[d, v], -round(w.get(v, 0.), 6), self.sim.rng.random()))
 
-    def forward(self,p,retry=False):
-        mode,d = p.srh.flags,p.srh.target
+    def forward(self, p, retry=False):
+        mode, d = p.srh.flags, p.srh.target
         if mode == 'EXPLORE' and not retry:
             if p.srh.tag_gen_id in self.forwarded:
                 self.sim.stats['convergent_explorations'] += 1
                 return
             self.forwarded.add(p.srh.tag_gen_id)
-        candidates = self.table.candidates(p,self.now)
-        if not candidates and mode != 'DATA':
-            self.sim.drop(p,'no_candidate'); return
-        confident = self.table.confident(d,candidates,self.now)
+        candidates = self.table.candidates(p, self.now)
+        if not candidates:
+            if mode == 'DATA' and self.node == p.src:
+                self.enqueue(p)
+            else:
+                self.sim.drop(p, 'no_candidate')
+            return
+        confident = self.table.confident(d, candidates, self.now)
         if mode == 'DATA':
+            if self.node == p.src and not confident:
+                self.enqueue(p)
+                self.explore(d, bypass=retry)
+                return
+            choices = candidates[:1]
             if confident:
-                choices = candidates[:1]
                 self.table.last[d] = self.now
                 self.table.active[d] = self.now
-            else:
-                backup = self.table.learned_backup(d, candidates, self.now)
-                if backup is None:
-                    self.enqueue(p)
-                interval = .05 if self.node == p.src else .25
-                if retry or self.now-self.cooldown.get(d,-10) >= interval:
-                    self.explore(d, bypass=retry)
-                if backup is None: return
-                choices = [backup]
-        elif confident: choices = candidates[:1]
+            elif retry or self.now - self.cooldown.get(d, -10) >= (.05 if self.node == p.src else .25):
+                self.explore(d, bypass=retry)
+        elif confident and self.node != p.src:
+            choices = candidates[:1]
         else:
-            first = self.choose(candidates)
-            choices = [first]
-            if p.srh.tag_split_budget > 0 and len(candidates)>=2:
-                choices.append(self.choose([v for v in candidates if v!=first]))
+            ranked = self.choose_explore(candidates, d)
+            choices = [ranked[0]]
+            if p.srh.tag_split_budget > 0 and len(ranked) >= 2:
+                choices.append(ranked[1])
                 self.sim.stats['clone_operations'] += 1
-        split = len(choices)==2
+            for v in choices:
+                self.probe_counts[d, v] += 1
+        split = len(choices) == 2
         for v in choices:
             branch = p.clone() if split else p
-            if split: branch.srh.tag_split_budget -= 1
-            snapshot = (branch.srh.segment_list[:],branch.srh.segments_left,branch.dst,branch.hop_limit)
-            try: branch.advance(v)
-            except ValueError as e: self.sim.drop(branch,str(e)); continue
-            self.sim.send(self.node,v,branch,snapshot)
+            if split:
+                branch.srh.tag_split_budget -= 1
+            snapshot = (branch.srh.segment_list[:], branch.srh.segments_left, branch.dst, branch.hop_limit)
+            try:
+                branch.advance(v)
+            except ValueError as e:
+                self.sim.drop(branch, str(e))
+                continue
+            self.sim.send(self.node, v, branch, snapshot)
 
     def unreachable(self,v,p,rollback):
         if not self.fast:

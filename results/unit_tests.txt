@@ -43,10 +43,13 @@ test_aodv_data_ignores_suffix_and_uses_only_hop_limit (test_inc_srv6.SecondAudit
 test_aodv_relay_error_reaches_source_without_relay_request (test_inc_srv6.SecondAuditTests) ... ok
 test_aodv_reply_hop_limit_bounds_transient_reverse_loops (test_inc_srv6.SecondAuditTests) ... ok
 test_aodv_request_scalar_reverse_and_reply_drop (test_inc_srv6.SecondAuditTests) ... ok
-test_backup_requires_history_and_above_prior_weight (test_inc_srv6.SecondAuditTests) ... ok
+test_explore_equal_weights_use_seeded_random_ties (test_inc_srv6.SecondAuditTests) ... ok
 test_explore_failure_keeps_generation_and_disables_cloning (test_inc_srv6.SecondAuditTests) ... ok
+test_explore_round_robin_covers_neighbors (test_inc_srv6.SecondAuditTests) ... ok
 test_lfa_build_count_independent_of_alternates (test_inc_srv6.SecondAuditTests) ... ok
-test_unlearned_relay_buffers_then_ack_releases (test_inc_srv6.SecondAuditTests) ... ok
+test_no_candidate_buffers_only_source_data (test_inc_srv6.SecondAuditTests) ... ok
+test_source_retry_preserves_gate_and_bypasses_cooldown (test_inc_srv6.SecondAuditTests) ... ok
+test_source_strict_gate_and_relay_best_effort (test_inc_srv6.SecondAuditTests) ... ok
 test_clone_budget_and_distinct_branches (test_inc_srv6.WorkflowTests) ... ok
 test_confident_explore_preserves_budget (test_inc_srv6.WorkflowTests) ... ok
 test_convergence_learns_before_suppression (test_inc_srv6.WorkflowTests) ... ok
@@ -61,6 +64,6 @@ test_queue_bound (test_inc_srv6.WorkflowTests) ... ok
 test_source_buffer_ack_release_and_delivery (test_inc_srv6.WorkflowTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 2.049s
+Ran 64 tests in 4.936s
 
 OK

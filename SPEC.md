@@ -190,3 +190,21 @@ This amendment supersedes conflicting forwarding and cache clauses above.
   per destination excluding the repair router; select a connected alternate with
   a valid tail without separate BFS searches for each neighbor. This engineering
   repair is not the strict distance-inequality LFA admission test.
+
+
+## 7. Final confidence and exploration correction (2026-11-08)
+
+This correction supersedes the above-prior DATA backup and epsilon-greedy
+EXPLORE selection clauses above.
+
+- Stage 2: Confidence-Gated Next-Hop Selection & Bounded Cloning requires source
+  DATA confidence strictly above 0.51, including SmallStep and DATA retries.
+  Unconfident sources buffer and explore; no learned-backup exception applies.
+- Relays forward DATA through their best loop-free candidate even without
+  confidence and trigger discovery with the 250 ms cooldown (bypassed on retry).
+  With no candidates, source DATA buffers; relay DATA and EXPLORE drop.
+- Source EXPLORE and unconfident relay EXPLORE rank neighbors by ascending
+  destination/neighbor probe count, descending weight rounded to six decimals,
+  then a seeded random tie break. Select one neighbor, or two when split budget
+  permits, and increment each selected neighbor's probe count. Confident relay
+  EXPLORE retains one best candidate without consuming split budget.

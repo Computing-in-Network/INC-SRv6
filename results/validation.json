@@ -3,28 +3,28 @@
   "scope": "Artifact integrity, pairing, accounting and microbenchmark checks; runtime target reported separately.",
   "protocol_runs_checked": 1100,
   "generated_payloads_across_all_runs": 13042590,
-  "delivered_payloads_across_all_runs": 8126662,
-  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
+  "delivered_payloads_across_all_runs": 8214601,
+  "source_sha256": "eddfbaba3876af417eb8af6c0d53fb98689665f08ae6a62a5f452b5adf582331",
   "link_state_runtime_diagnostics": {
     "OSPF-SRv6": {
-      "min_s": 21.904877001419663,
-      "median_s": 46.593772541265935,
-      "max_s": 57.65242206910625,
+      "min_s": 22.10623743198812,
+      "median_s": 47.574565436458215,
+      "max_s": 57.881311159115285,
       "runs_under_1_5s": 0,
       "runs": 100
     },
     "OLSR-L3": {
-      "min_s": 21.033747621811926,
-      "median_s": 44.475289679830894,
-      "max_s": 57.93327509891242,
+      "min_s": 19.625515227671713,
+      "median_s": 45.18055942747742,
+      "max_s": 57.43087757891044,
       "runs_under_1_5s": 0,
       "runs": 100
     }
   },
   "link_state_under_1_5s_target_met": false,
-  "unit_tests_passed": 61,
+  "unit_tests_passed": 64,
   "isolated_link_state_runtime_diagnostic": {
-    "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
+    "source_sha256": "eddfbaba3876af417eb8af6c0d53fb98689665f08ae6a62a5f452b5adf582331",
     "host": "SCIserver",
     "python": "3.10.13",
     "logical_cpus": 48,
@@ -35,7 +35,7 @@
     "results": [
       {
         "protocol": "OSPF-SRv6",
-        "wall_seconds": 17.48332538502291,
+        "wall_seconds": 17.817951088305563,
         "under_1_5s": false,
         "pdr": 0.8173685543083804,
         "control_packets": 45661,
@@ -43,7 +43,7 @@
       },
       {
         "protocol": "OLSR-L3",
-        "wall_seconds": 18.586034599225968,
+        "wall_seconds": 18.856728489045054,
         "under_1_5s": false,
         "pdr": 0.5149801671027091,
         "control_packets": 38069,

@@ -144,7 +144,7 @@ class WorkflowTests(unittest.TestCase):
     def test_confident_explore_preserves_budget(self):
         s=fixture();r=s.routers[1];w=r.table.read(3,0)
         for v in w:w[v]=1. if v==2 else 0.
-        r.forward(Packet.originate(1,3,budget=2))
+        p=Packet.originate(0,3,budget=2);p.advance(1);r.forward(p)
         self.assertEqual(s.queues[1,2][0][0].srh.tag_split_budget,2)
         self.assertEqual(s.stats['clone_operations'],0)
 
@@ -185,10 +185,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertGreater(s.stats['fast_failovers'],0)
         self.assertGreater(s.stats['explorations_originated'],0)
         data=[pkt for q in s.queues.values() for pkt,rollback in q if pkt.srh.flags=='DATA']
-        self.assertFalse(data)
-        self.assertEqual(r.pending[3], [p])
-        self.assertEqual(p.srh.suffix,[1,0])
-        self.assertEqual(p.hop_limit,15)
+        self.assertEqual(data, [p])
+        self.assertEqual(r.pending[3], [])
+        self.assertEqual(p.srh.suffix,[4,1,0])
+        self.assertEqual(p.hop_limit,14)
 
     def test_dequeue_link_check(self):
         s=fixture();r=s.routers[0]
@@ -522,28 +522,86 @@ class SecondAuditTests(unittest.TestCase):
         self.assertEqual(s.stats['explorations_originated'],0)
         self.assertEqual(s.drops['failover_no_candidate'],1)
 
-    def test_unlearned_relay_buffers_then_ack_releases(self):
-        s=fixture();r=s.routers[1]
-        p=Packet.originate(0,3,'DATA',gen=s.gen(),data_id=90);p.advance(1)
-        r.forward(p)
-        self.assertEqual(r.pending[3],[p])
-        self.assertEqual(p.srh.suffix,[1,0])
-        self.assertEqual(p.meta['enqueued_at'],0)
-        drain(s)
-        self.assertIn(90,s.delivered)
-        self.assertFalse(r.pending[3])
+    def test_explore_round_robin_covers_neighbors(self):
+        for confident in (False, True):
+            for budget in (0, 2):
+                with self.subTest(confident=confident,budget=budget):
+                    s=fixture();r=s.routers[1];sent=[]
+                    s.send=lambda u,v,p,rollback=None:sent.append(v)
+                    # Sources explore every direction, with the
+                    # least-probed count taking priority over learned weight.
+                    r.table.read(3,0).update({0:.8,2:.1,4:.1} if confident else {0:1/3,2:1/3,4:1/3})
+                    for _ in range(6):
+                        p=Packet.originate(1,3,gen=s.gen(),budget=budget)
+                        candidates=r.table.candidates(p,0)
+                        ranked=r.choose_explore(candidates,3)
+                        self.assertEqual(set(ranked),set(candidates))
+                        self.assertEqual(r.probe_counts[3,ranked[0]],
+                                         min(r.probe_counts[3,v] for v in candidates))
+                        r.forward(p)
+                    width=2 if budget else 1
+                    self.assertEqual(len(sent),6*width)
+                    self.assertEqual(set(sent[:3*width]),{0,2,4})
+                    self.assertEqual([r.probe_counts[3,v] for v in (0,2,4)], [2*width]*3)
+                    self.assertEqual(s.stats['clone_operations'],6 if budget else 0)
 
-    def test_backup_requires_history_and_above_prior_weight(self):
-        s=fixture();r=s.routers[1];sent=[]
+    def test_explore_equal_weights_use_seeded_random_ties(self):
+        orders=[]
+        for _ in range(2):
+            s=fixture();r=s.routers[1]
+            orders.append([r.choose_explore([0,2,4],3) for _ in range(12)])
+        self.assertEqual(orders[0],orders[1])
+        self.assertGreater(len({tuple(order) for order in orders[0]}),1)
+
+    def test_source_strict_gate_and_relay_best_effort(self):
+        for protocol in ('INC-SRv6','INC-SRv6-SmallStep'):
+            for entry in ('data','forward'):
+                for weight in (.4,.51,.52):
+                    with self.subTest(protocol=protocol,entry=entry,weight=weight):
+                        s=fixture(protocol);r=s.routers[1];sent=[]
+                        s.send=lambda u,v,p,rollback=None:sent.append((v,p))
+                        r.table.read(3,0).update({0:(1-weight)/2,2:weight,4:(1-weight)/2})
+                        r.table.hop_dist[3,2]=2
+                        p=Packet.originate(1,3,'DATA',gen=s.gen())
+                        getattr(r,entry)(p)
+                        data=[(v,q) for v,q in sent if q.srh.flags=='DATA']
+                        self.assertEqual(data,[(2,p)] if weight>.51 else [])
+                        self.assertEqual(r.pending[3],[] if weight>.51 else [p])
+                        self.assertEqual(s.stats['explorations_originated'],0 if weight>.51 else 1)
+            s=fixture(protocol);r=s.routers[1];sent=[]
+            s.send=lambda u,v,p,rollback=None:sent.append((v,p))
+            r.table.read(3,0).update({0:.3,2:.4,4:.3})
+            r.table.repair.add(3)
+            for i in range(2):
+                p=Packet.originate(0,3,'DATA',gen=s.gen());p.advance(1);r.forward(p)
+                self.assertIn((2,p),sent)
+            self.assertFalse(r.pending[3])
+            self.assertEqual(s.stats['explorations_originated'],1)
+            self.assertNotIn(3,r.table.active)
+
+    def test_source_retry_preserves_gate_and_bypasses_cooldown(self):
+        s=fixture('INC-SRv6-SmallStep');r=s.routers[1];sent=[]
         s.send=lambda u,v,p,rollback=None:sent.append((v,p))
         r.table.read(3,0).update({0:.3,2:.4,4:.3})
-        r.table.repair.add(3)
-        r.table.hop_dist[3,4]=2
-        p=Packet.originate(0,3,'DATA');p.advance(1);r.forward(p)
-        self.assertEqual(r.pending[3],[p])
         r.table.hop_dist[3,2]=2
-        q=Packet.originate(0,3,'DATA');q.advance(1);r.forward(q)
-        self.assertEqual([(v,x) for v,x in sent if x.srh.flags=='DATA'],[(2,q)])
+        r.cooldown[3]=s.now
+        p=Packet.originate(1,3,'DATA',gen=s.gen())
+        r.forward(p,retry=True)
+        self.assertEqual(r.pending[3],[p])
+        self.assertFalse([q for _,q in sent if q.srh.flags=='DATA'])
+        self.assertEqual(s.stats['explorations_originated'],1)
+        self.assertEqual(p.srh.suffix,[1])
+
+    def test_no_candidate_buffers_only_source_data(self):
+        for mode in ('DATA','EXPLORE'):
+            for source in (0,1):
+                s=fixture();r=s.routers[1];r.table.neighbors.clear()
+                p=Packet.originate(source,3,mode,gen=s.gen())
+                if source==0:p.advance(1)
+                r.forward(p)
+                buffered=mode=='DATA' and source==1
+                self.assertEqual(r.pending[3],[p] if buffered else [])
+                self.assertEqual(s.drops['no_candidate'],0 if buffered else 1)
 
     def test_all_pending_queues_bound_expire_on_tick_and_release(self):
         for protocol in ('INC-SRv6','INC-SRv6-SmallStep','AODV-L3'):

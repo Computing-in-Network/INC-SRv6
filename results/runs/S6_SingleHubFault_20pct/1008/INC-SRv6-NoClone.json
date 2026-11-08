@@ -1,197 +1,197 @@
 {
-  "control_bytes": 17932992,
-  "control_packets": 92063,
-  "data_tx_bytes": 55276720,
-  "data_tx_packets": 81248,
-  "delivered": 8319,
+  "control_bytes": 17080752,
+  "control_packets": 88027,
+  "data_tx_bytes": 66591808,
+  "data_tx_packets": 97319,
+  "delivered": 10509,
   "delivery_cohorts": {
     "2": [
       106,
-      39
+      74
     ],
     "3": [
       267,
-      115
+      209
     ],
     "4": [
       320,
-      199
+      267
     ],
     "5": [
       320,
-      202
+      278
     ],
     "6": [
       320,
-      211
+      269
     ],
     "7": [
       320,
-      218
+      288
     ],
     "8": [
       320,
-      233
+      292
     ],
     "9": [
       320,
-      227
+      281
     ],
     "10": [
       320,
-      228
+      290
     ],
     "11": [
       320,
-      207
+      304
     ],
     "12": [
       320,
-      216
+      297
     ],
     "13": [
       320,
-      216
+      304
     ],
     "14": [
       320,
-      246
+      278
     ],
     "15": [
       320,
-      226
+      285
     ],
     "16": [
       320,
-      246
+      308
     ],
     "17": [
       320,
-      204
+      288
     ],
     "18": [
       320,
-      243
+      285
     ],
     "19": [
       320,
-      225
+      283
     ],
     "20": [
       320,
-      231
+      288
     ],
     "21": [
       320,
-      238
+      272
     ],
     "22": [
       320,
-      250
+      284
     ],
     "23": [
       320,
-      247
+      283
     ],
     "24": [
       320,
-      227
+      284
     ],
     "25": [
       320,
-      239
+      281
     ],
     "26": [
       320,
-      236
+      275
     ],
     "27": [
       320,
-      230
+      280
     ],
     "28": [
       320,
-      244
+      291
     ],
     "29": [
       320,
-      227
+      299
     ],
     "30": [
       320,
-      237
+      291
     ],
     "31": [
       320,
-      223
+      284
     ],
     "32": [
       320,
-      245
+      275
     ],
     "33": [
       320,
-      246
+      288
     ],
     "34": [
       320,
-      229
+      281
     ],
     "35": [
       320,
-      207
+      280
     ],
     "36": [
       320,
-      234
+      274
     ],
     "37": [
       320,
-      219
+      283
     ],
     "38": [
       320,
-      211
+      266
     ],
     "39": [
       320,
-      198
+      270
     ]
   },
   "drop_events": {
-    "failover_no_candidate": 41,
-    "inflight_link_down": 14,
+    "failover_no_candidate": 33,
+    "inflight_link_down": 13,
     "next_hop_unreachable": 4,
-    "no_candidate": 328,
-    "pending_timeout": 3083,
-    "srh_sl_exhausted": 3370
+    "no_candidate": 390,
+    "pending_timeout": 274,
+    "srh_sl_exhausted": 2640
   },
   "fault_recovery": [
     {
-      "baseline_pdr": 0.69140625,
+      "baseline_pdr": 0.92421875,
       "fault_time_s": 15.0,
       "recovery_s": 2.0
     }
   ],
   "generated": 11893,
-  "mean_delay_ms": 46.61777539018913,
-  "p95_delay_ms": 386.6197684842163,
-  "pdr": 0.6994870932481292,
+  "mean_delay_ms": 13.146367225213188,
+  "p95_delay_ms": 9.633647262024425,
+  "pdr": 0.8836290254771715,
   "protocol": "INC-SRv6-NoClone",
   "scenario": "S6_SingleHubFault_20pct",
   "schema_version": 1,
   "seed": 1008,
-  "source_sha256": "ee090b853c4ec2e3a71ed17264b65454b18487db4468fb4452df3ca44ebb801d",
+  "source_sha256": "eddfbaba3876af417eb8af6c0d53fb98689665f08ae6a62a5f452b5adf582331",
   "stats": {
-    "control_tx_bytes": 17932992,
-    "control_tx_packets": 92063,
-    "data_tx_bytes": 55276720,
-    "data_tx_packets": 81248,
-    "egress_unreachable": 3337,
-    "explorations_originated": 5339,
-    "fast_failovers": 3337,
+    "control_tx_bytes": 17080752,
+    "control_tx_packets": 88027,
+    "data_tx_bytes": 66591808,
+    "data_tx_packets": 97319,
+    "egress_unreachable": 4562,
+    "explorations_originated": 4831,
+    "fast_failovers": 4562,
     "multicast_tx_packets": 8600
   },
   "time_average_geometric_degree": 15.842628502618297,
-  "wall_seconds": 77.739995457232
+  "wall_seconds": 97.9619147228077
 }

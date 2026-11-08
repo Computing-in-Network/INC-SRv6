@@ -121,9 +121,11 @@ and states whether the less-than-1.5-second runtime target was met.
 ## Second audit corrections
 
 Failed EXPLORE branches retry the same generation without cloning. Only DATA
-failures bypass discovery cooldown. Unconfident DATA forwards only through a
-learned neighbor above the uniform prior; otherwise sources and relays buffer
-and probe. Pending queues evict oldest beyond 64 packets per destination and
+failures bypass discovery cooldown. Sources buffer DATA unless confidence is
+strictly above 0.51. Relays forward DATA through the best loop-free candidate and
+probe when unconfident. EXPLORE selection ranks least-probed neighbors first,
+then rounded weight and seeded random ties; confident relays keep a single best
+next hop. Pending queues evict oldest beyond 64 packets per destination and
 expire waits greater than 1 s on ticks and before release. ACK learning releases
 confident packets after checking each packet's own candidate set.
 
