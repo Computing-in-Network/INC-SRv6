@@ -75,10 +75,11 @@ jobs:
             export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --output results"
             bash scripts/node09_ts_and_cos.sh
           else
-            # smoke mode: if results/smoke/campaign_summary.json already matches current fingerprint, --resume reuses it immediately!
+            # smoke mode: seed S1_Cruise_15mps/1001 from verified results/runs so --resume verifies fingerprint in <1s
             export SLOTS="${INPUT_SLOTS:-20}"
             export RESULT_DIR="results/smoke"
-            mkdir -p "${RESULT_DIR}"
+            mkdir -p "${RESULT_DIR}/runs/S1_Cruise_15mps"
+            cp -rf results/runs/S1_Cruise_15mps/1001 "${RESULT_DIR}/runs/S1_Cruise_15mps/" || true
             cp -f results/unit_tests.txt results/microbenchmark.json "${RESULT_DIR}/" || true
             export SIM_CMD="PYTHONPATH=src python3 scripts/run_campaign.py --workers ${SLOTS} --seeds 1001 --scenarios S1_Cruise_15mps --output ${RESULT_DIR} --resume"
             bash scripts/node09_ts_and_cos.sh

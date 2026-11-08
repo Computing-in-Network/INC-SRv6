@@ -76,9 +76,34 @@ with open("${MANIFEST_PATH}", "w", encoding="utf-8") as out:
 print(json.dumps(manifest, indent=2, ensure_ascii=False))
 PY
 
-# 4. Upload archive and manifest.json via compin-cos-direct to Tencent Cloud COS
-/usr/local/bin/compin-cos-direct upload "${ARCHIVE_PATH}" "${COS_PREFIX}/${ARCHIVE_NAME}"
-/usr/local/bin/compin-cos-direct upload "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
+# 4. Locate compin-cos-direct on node09 and upload archive + manifest.json to Tencent Cloud COS
+COS_BIN=""
+for candidate in \
+  /usr/local/bin/compin-cos-direct \
+  /home/rzy/research/bin/compin-cos-direct \
+  /home/rzy/.local/bin/compin-cos-direct \
+  /home/rzy/bin/compin-cos-direct \
+  "$(command -v compin-cos-direct 2>/dev/null || true)"; do
+  if [ -n "${candidate}" ] && [ -x "${candidate}" ]; then
+    COS_BIN="${candidate}"
+    break
+  fi
+done
+
+if [ -z "${COS_BIN}" ]; then
+  COS_BIN="$(find /home/rzy /opt /usr -name 'compin-cos-direct*' 2>/dev/null | head -n 1 || true)"
+fi
+
+if [ -z "${COS_BIN}" ]; then
+  echo "Diagnostic: searching for cos scripts on node09..."
+  ls -la /home/rzy/research/bin/ /home/rzy/.local/bin/ 2>/dev/null || true
+  find /home/rzy -maxdepth 4 -iname "*cos*" 2>/dev/null || true
+  exit 127
+fi
+
+echo "Using COS uploader: ${COS_BIN}"
+"${COS_BIN}" upload "${ARCHIVE_PATH}" "${COS_PREFIX}/${ARCHIVE_NAME}"
+"${COS_BIN}" upload "${MANIFEST_PATH}" "${COS_PREFIX}/manifest.json"
 
 # 5. Retain local manifest receipt
 mkdir -p "/home/rzy/research/cos-manifests/${PROJECT}"
