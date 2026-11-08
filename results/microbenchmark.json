@@ -1,0 +1,69 @@
+{
+  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "host": "SCIserver",
+  "python": "3.10.13",
+  "machine": "x86_64",
+  "logical_cpus": 48,
+  "clock": "process_time_ns",
+  "iterations": 20000,
+  "repeats": 7,
+  "warmup_repeats": 1,
+  "scope": "Production INCRouter.receive/forward/unreachable, including copy, learning, confidence/cloning, pointer mutation and immediate egress membership checks; excludes event heap, serialization, queues and NIC I/O. Link-down timing includes stale-route preparation.",
+  "results": {
+    "four_stage_forward": {
+      "median_ns_per_packet": 31204.9736,
+      "Mpps": 0.03204617356253748,
+      "samples_ns_per_packet": [
+        31183.3287,
+        31509.7749,
+        31161.52665,
+        31181.01205,
+        31204.9736,
+        31799.46175,
+        31712.73295
+      ],
+      "last_repeat_counters": {
+        "clone_operations": 20000,
+        "egress_checks": 40000,
+        "successful_egress_checks": 40000
+      }
+    },
+    "four_stage_link_down": {
+      "median_ns_per_packet": 85506.1734,
+      "Mpps": 0.011695062008236239,
+      "samples_ns_per_packet": [
+        85523.9566,
+        85506.1734,
+        85577.40235,
+        85495.152,
+        85385.1958,
+        85425.8444,
+        87339.4761
+      ],
+      "last_repeat_counters": {
+        "egress_checks": 100000,
+        "fast_failovers": 20000,
+        "explorations_originated": 20000,
+        "clone_operations": 40000,
+        "successful_egress_checks": 80000
+      }
+    },
+    "ack_suffix_and_pointer": {
+      "median_ns_per_packet": 11239.3998,
+      "Mpps": 0.08897272254698156,
+      "samples_ns_per_packet": [
+        11313.179,
+        11249.30775,
+        11195.4226,
+        11313.69835,
+        11229.8144,
+        11145.0791,
+        11239.3998
+      ],
+      "last_repeat_counters": {
+        "egress_checks": 20000,
+        "successful_egress_checks": 20000
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "status": "passed",
+  "scope": "Artifact integrity, pairing, accounting and microbenchmark checks; runtime target reported separately.",
+  "protocol_runs_checked": 1100,
+  "generated_payloads_across_all_runs": 13042590,
+  "delivered_payloads_across_all_runs": 9520599,
+  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "link_state_runtime_diagnostics": {
+    "OSPF-SRv6": {
+      "min_s": 25.648699895013124,
+      "median_s": 53.56672326452099,
+      "max_s": 68.7817526650615,
+      "runs_under_2s": 0,
+      "runs": 100
+    },
+    "OLSR-L3": {
+      "min_s": 21.924661771859974,
+      "median_s": 47.3425842684228,
+      "max_s": 61.93977360334247,
+      "runs_under_2s": 0,
+      "runs": 100
+    }
+  },
+  "link_state_under_2s_target_met": false,
+  "unit_tests_passed": 52,
+  "isolated_link_state_runtime_diagnostic": {
+    "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+    "host": "SCIserver",
+    "python": "3.10.13",
+    "logical_cpus": 48,
+    "scenario": "S1_Cruise_15mps",
+    "seed": 1001,
+    "simulated_horizon_s": 50,
+    "scope": "Full Simulation.run, excluding topology precomputation; sequential protocols after campaign workers exit.",
+    "results": [
+      {
+        "protocol": "OSPF-SRv6",
+        "wall_seconds": 19.318669258616865,
+        "under_2s": false,
+        "pdr": 0.873913410414381,
+        "control_packets": 45638,
+        "spf_tree_builds": 11572
+      },
+      {
+        "protocol": "OLSR-L3",
+        "wall_seconds": 20.676618618890643,
+        "under_2s": false,
+        "pdr": 0.6347371086167609,
+        "control_packets": 38051,
+        "spf_tree_builds": 6763
+      }
+    ],
+    "under_2s_target_met": false
+  },
+  "checks": [
+    "full scenario/seed/protocol coverage",
+    "source fingerprint consistency",
+    "paired traffic and topology",
+    "delivery cohort conservation",
+    "PDR and delay bounds",
+    "protocol-specific DATA wire bytes and control lower bounds",
+    "disabled clone/failover ablations",
+    "production microbenchmark counters and reciprocal rates",
+    "analysis report present",
+    "unit-test pass log",
+    "isolated link-state timing and deterministic campaign agreement"
+  ]
+}

@@ -12,8 +12,8 @@ We evaluate **INC-SRv6** in a **pure Network-Layer (L3) Discrete-Event Simulator
   - Each active directed link `(u -> v)` has L3 data rate `C_link = 10 Mbps`, propagation delay `dist(u, v) / 3e8`, per-hop L3 SRH processing delay `d_proc = 20 us`, and a per-interface L3 FIFO transmit queue (`max_queue_pkts = 128`).
   - **Packet Wire Size**:
     - IPv6 Base Header: `40 bytes`.
-    - RFC 8754 SRH Header: `8 bytes` fixed header + `stride_bytes * len(segment_list)` (default `stride_bytes = 16` for standard 128-bit SIDs; also support `stride_bytes = 4` for RFC 9602 32-bit uSID compression comparison).
-    - UDP/Payload: `512 bytes` for data packets (`40` concurrent CBR flows at `32 kbps` each = `8 pkts/s/flow`, staggered start in `[2.0, 4.0] s`), `0 bytes` payload for pure SRv6 control packets (`EXPLORE`, `ACK`, `HELLO`).
+    - RFC 8754 SRH Header: `8 bytes` fixed header + `stride_bytes * populated_segment_count` (empty reserved slots are local capacity) (default `stride_bytes = 16` for standard 128-bit SIDs; also support `stride_bytes = 4` for RFC 9602 32-bit uSID compression comparison).
+    - UDP/Payload: `512 bytes` for data packets (`40` concurrent CBR flows at `32 kbps` each = `8 pkts/s/flow`, staggered start in `[2.0, 4.0] s`), `0 bytes` payload for pure SRv6 control packets (`EXPLORE`, `ACK`); HELLO and baseline controls carry IPv6 plus their explicit protocol bodies. Non-SRv6 DATA uses IPv6 plus payload without an SRH.
   - **L3 Egress Link-State Check**:
     - When node `u` dequeues or transmits an L3 packet to next-hop `v` (where `IPv6.DA == SID(v)`), it checks L3 link availability `(u, v)` at current time `t` (both nodes up and distance $\le R$).
     - If `(u, v)` is down at transmission time, the L3 egress check immediately reports `L3_NEXT_HOP_UNREACHABLE(v)` to the L3 routing engine on node `u`.
@@ -35,13 +35,13 @@ Every INC-SRv6 packet carries an IPv6 header (`src`, `dst` = active `IPv6.DA`, `
 Each node `i` maintains:
 1. Active neighbor set $\mathcal{N}_i(t)$ refreshed by periodic L3 `HELLO` beacons (`hello_interval = 1.0 s`, `neighbor_timeout = 3.2 s`) and incoming L3 packets.
 2. Normalized next-hop weight table $P_i(D, j)$ for destination $D$ and neighbor $j \in \mathcal{N}_i(t)$ ($\sum_{j \in \mathcal{N}_i} P_i(D, j) = 1$).
-   - **New Neighbor Initialization**: When $m_{\text{new}}$ newly discovered neighbors join $\mathcal{N}_i$ (total active neighbors $m = |\mathcal{N}_i|$), each new neighbor receives uniform prior $1/m$, while existing neighbors scale proportionally by $(m - m_{\text{new}})/m$.
+   - **New Neighbor Initialization**: Without a confident non-repair route, new neighbors receive exact uniform prior $1/m$ and existing weights scale proportionally by $(m-m_{\text{new}})/m$. With a confident non-repair route, cap total new share at $\min(m_{\text{new}}/m, 0.08)$ and reduce it further to preserve the $\theta+0.02$ margin where available; split that share equally and scale existing weights by one minus that share.
    - **Lazy Exponential Aging**: Before reading or updating $P_i(D, \cdot)$ at time $t$, decay weights toward uniform $1/m$ over elapsed $\Delta t = t - t_{\text{last}}(D)$:
      $$P_i(D, j) \leftarrow \frac{1}{m} + \left(P_i(D, j) - \frac{1}{m}\right)\exp\left(-\frac{\Delta t}{\tau}\right), \quad \tau = 8.0\,\text{s}$$
 3. **In-Packet Suffix Learning from `segment_list[SL + 1 .. LE]`**:
-   - When an `EXPLORE` or `ACK` packet arrives at node `i` (where `segment_list[SL] == i`), the traversed upstream path is stored in the slice **`segment_list[SL + 1 .. LE]`**, and the immediate upstream sender is $u = \text{segment\_list}[\text{SL} + 1]$.
+   - When an `EXPLORE`, `ACK`, or `DATA` packet arrives at node `i` (where `segment_list[SL] == i`), the traversed upstream path is stored in the slice **`segment_list[SL + 1 .. LE]`**, and the immediate upstream sender is $u = \text{segment\_list}[\text{SL} + 1]$.
    - For every index $m \in [\text{SL} + 1, \text{LE}]$, let target node be $V = \text{segment\_list}[m]$ and hop distance be $h = m - \text{SL} \ge 1$.
-   - Node `i` updates its weight table for target $V$ via neighbor $u$ (deduplicated per `(tag_gen_id, direction, V, u)`):
+   - Node `i` updates its weight table for target $V$ via neighbor $u$ (deduplicated per `(tag_gen_id, direction, V)`):
      $$\alpha(h) = \min\left(\alpha_0,\; \theta_{\text{floor}} + \frac{\max(0, \alpha_0 - \theta_{\text{floor}})}{h}\right), \quad \theta = 0.51,\; \theta_{\text{floor}} = 0.52,\; \alpha_0 = 0.85$$
      $$P_i(V, j) \leftarrow (1 - \alpha(h)) P_i(V, j) + \alpha(h)\mathbf{1}[j = u], \quad \forall j \in \mathcal{N}_i(t)$$
    - If $P_i(V, u) > \theta$, clear any `needs_repair[V]` flag on node `i`.
@@ -53,7 +53,7 @@ Let final destination of the packet be $D = \text{segment\_list}[0]$.
   - Node `i` is **confident** for $D$ iff `not needs_repair[D]` and $\max_{j \in \mathcal{C}_i(D)} P_i(D, j) > \theta$.
   - **For `DATA` packets**:
     - At source `S`: if confident, send `DATA` immediately; if not confident, enqueue `DATA` in `pending_buffer[D]` and trigger an `EXPLORE` packet (subject to per-destination cooldown `50 ms`).
-    - At intermediate relay `i`: select best candidate $j^* = \arg\max_{j \in \mathcal{C}_i(D)} P_i(D, j)$ to forward `DATA`; if not confident, also trigger an on-demand `EXPLORE` probe (cooldown `50 ms`).
+    - At intermediate relay `i`: select best candidate $j^* = \arg\max_{j \in \mathcal{C}_i(D)} P_i(D, j)$ to forward `DATA`; if not confident, also trigger an on-demand `EXPLORE` probe (cooldown `250 ms`). Confident DATA forwarding refreshes the destination timestamp and activity freshness.
   - **For `EXPLORE` packets**:
     - If `tag_gen_id` was already forwarded by node `i` (convergent branch), stop after Stage 1 learning (do not re-forward).
     - If node `i` is **confident** for $D$: forward a single `EXPLORE` copy to $j^* = \arg\max_{j \in \mathcal{C}_i(D)} P_i(D, j)$ **without decrementing `tag_split_budget`**.
@@ -74,7 +74,7 @@ All forwarding operations manipulate `segment_list` and `SL`:
     - Otherwise, decrement **`SL <- SL - 1`**, write **`segment_list[SL] = v`**, and update **`IPv6.DA = segment_list[SL] = v`**. Transmit to $v$.
 - **Target Endpoint Action (`SL == 0` at Destination $D$)**:
   - If `flags == "DATA"`: deliver payload to upper layer and record end-to-end latency.
-  - If `flags == "EXPLORE"`: after Stage 1 learning, construct a reverse **`SRH-ACK`** directly from the received `segment_list = [D, v_{H-1}, ..., v_1, S]`:
+  - If `flags == "EXPLORE"`: after Stage 1 learning, acknowledge only the first arriving branch of each generation; construct a reverse **`SRH-ACK`** directly from the received `segment_list = [D, v_{H-1}, ..., v_1, S]`:
     - Reverse the array into `ack_segment_list = [S, v_1, ..., v_{H-1}, D]` so `ack_segment_list[0] = S` (return destination) and `ack_segment_list[LE] = D` (`LE = H`).
     - Set **`SL = H - 1`** and **`IPv6.DA = ack_segment_list[SL] = v_{H-1}`**, `flags = "ACK"`, and transmit to $v_{H-1}$.
 - **Deterministic `SL` Decrement on `SRH-ACK` (`flags == "ACK"`)**:
@@ -123,7 +123,44 @@ Run on `node09` with `multiprocessing` across **10 scenarios x 10 seeds (seeds `
 9. `S9_RepeatedChurn_20pct`: `20–30 m/s` + 20% UAVs go down at `t = 12, 22, 32 s` for `4 s` each.
 10. `S10_HighSpeed_Churn_20pct`: `30–40 m/s` + 20% repeated churn at `t = 12, 22, 32 s`.
 
+Generate the fixed flows before selecting failures. All failure victims must be non-endpoint relays; no source or destination may be selected.
+
 ### Deliverables to Commit & Push to `unicorners-compin/INC-SRv6`:
 1. Clean modular Python code in `src/inc_srv6/` and unit tests in `tests/test_inc_srv6.py` verifying every `SL` pointer transition, full-prefix SRH slice learning, bounded cloning, and L3 fast failover.
 2. Microbenchmark script `scripts/benchmark_srh_pipeline.py` measuring per-packet CPU execution time (ns / Mpps) of the 4-stage SRH + `SL` pipeline on `node09`.
 3. Full campaign runner `scripts/run_campaign.py` and aggregated summary `results/campaign_summary.json` + human-readable engineering report `results/ANALYSIS_REPORT.md` (with tables of PDR, mean/$p_{95}$ delay, control overhead bytes/packets, post-fault recovery time, and ablation comparisons).
+
+
+## 5. Engineering audit amendment (2026-11-08)
+
+This amendment supersedes conflicting learning, flood, failure-victim and wire-size
+clauses above, following the implementation audit.
+
+- Stage 1: Ingress SRH Suffix Learning includes DATA. Reinforcement deduplicates
+  by `(tag_gen_id, flags, target)`, across all upstream branches. Record hop distance
+  per target/neighbor, and reject a longer detour when a strictly shorter confident
+  route exists outside repair. A destination answers only the first arriving
+  EXPLORE of each generation, while inspecting every branch for suffix learning.
+- Stage 2: Confidence-Gated Next-Hop Selection & Bounded Cloning refreshes active
+  DATA destinations. Preserve freshness during repeated forwarding within 250 ms;
+  resume lazy aging after inactivity. New-neighbor priors cap total new share at
+  `min(k_new/total, 0.08)` for confident non-repair destinations and preserve the
+  `theta+0.02` margin where available. Otherwise use exact `1/total` new priors.
+  Source discovery cooldown is 50 ms; intermediate DATA relays use 250 ms.
+- Stage 3: SL Pointer Advancement & Dynamic SID Write retains the 16-hop logical
+  capacity. Empty reserved slots do not consume wire bytes: SRv6 charges
+  `40 + 8 + stride * populated_segment_count + payload`. Non-SRv6 DATA charges
+  `40 + payload`; other L3 controls charge IPv6 plus explicit protocol body bytes.
+  The in-memory SRH is a logical path representation; the model does not serialize
+  or claim interoperability of an RFC wire encoder with omitted reserved slots.
+- Stage 4: L3 Link-Down Fast Failover & Table Aging retains egress checks. Generate
+  flows before selecting failures; all sources and destinations are protected.
+  Failure cohorts contain only relays (cap the requested count if too few relays
+  exist in reduced test topologies).
+- HELLO, LSA/TC and RREQ use one L3 link-local multicast packet per transmission,
+  one wire-size/serialization charge, and delivery to all currently connected
+  neighbors with independent packet copies and propagation delays. Each sender
+  has a multicast FIFO with the same rate, processing delay and bound as unicast.
+  Pending LS records batch for 10 ms; every carried record byte is charged. MTU
+  fragmentation is outside this model. LS trees reuse a 500 ms local graph snapshot;
+  LFA distance queries share reverse trees across alternate neighbors.

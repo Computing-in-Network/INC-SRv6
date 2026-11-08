@@ -1,0 +1,29 @@
+{
+  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "host": "SCIserver",
+  "python": "3.10.13",
+  "logical_cpus": 48,
+  "scenario": "S1_Cruise_15mps",
+  "seed": 1001,
+  "simulated_horizon_s": 50,
+  "scope": "Full Simulation.run, excluding topology precomputation; sequential protocols after campaign workers exit.",
+  "results": [
+    {
+      "protocol": "OSPF-SRv6",
+      "wall_seconds": 19.318669258616865,
+      "under_2s": false,
+      "pdr": 0.873913410414381,
+      "control_packets": 45638,
+      "spf_tree_builds": 11572
+    },
+    {
+      "protocol": "OLSR-L3",
+      "wall_seconds": 20.676618618890643,
+      "under_2s": false,
+      "pdr": 0.6347371086167609,
+      "control_packets": 38051,
+      "spf_tree_builds": 6763
+    }
+  ],
+  "under_2s_target_met": false
+}

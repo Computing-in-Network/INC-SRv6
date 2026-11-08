@@ -1,0 +1,198 @@
+{
+  "control_bytes": 7163956,
+  "control_packets": 52916,
+  "data_tx_bytes": 26133200,
+  "data_tx_packets": 39869,
+  "delivered": 4790,
+  "delivery_cohorts": {
+    "2": [
+      73,
+      69
+    ],
+    "3": [
+      256,
+      218
+    ],
+    "4": [
+      320,
+      206
+    ],
+    "5": [
+      320,
+      173
+    ],
+    "6": [
+      320,
+      179
+    ],
+    "7": [
+      320,
+      206
+    ],
+    "8": [
+      320,
+      189
+    ],
+    "9": [
+      320,
+      134
+    ],
+    "10": [
+      320,
+      88
+    ],
+    "11": [
+      320,
+      111
+    ],
+    "12": [
+      320,
+      135
+    ],
+    "13": [
+      320,
+      108
+    ],
+    "14": [
+      320,
+      112
+    ],
+    "15": [
+      320,
+      112
+    ],
+    "16": [
+      320,
+      168
+    ],
+    "17": [
+      320,
+      181
+    ],
+    "18": [
+      320,
+      178
+    ],
+    "19": [
+      320,
+      120
+    ],
+    "20": [
+      320,
+      79
+    ],
+    "21": [
+      320,
+      70
+    ],
+    "22": [
+      320,
+      88
+    ],
+    "23": [
+      320,
+      88
+    ],
+    "24": [
+      320,
+      132
+    ],
+    "25": [
+      320,
+      138
+    ],
+    "26": [
+      320,
+      165
+    ],
+    "27": [
+      320,
+      111
+    ],
+    "28": [
+      320,
+      76
+    ],
+    "29": [
+      320,
+      94
+    ],
+    "30": [
+      320,
+      101
+    ],
+    "31": [
+      320,
+      96
+    ],
+    "32": [
+      320,
+      112
+    ],
+    "33": [
+      320,
+      106
+    ],
+    "34": [
+      320,
+      97
+    ],
+    "35": [
+      320,
+      102
+    ],
+    "36": [
+      320,
+      86
+    ],
+    "37": [
+      320,
+      102
+    ],
+    "38": [
+      320,
+      138
+    ],
+    "39": [
+      320,
+      122
+    ]
+  },
+  "drop_events": {
+    "inflight_link_down": 7,
+    "next_hop_unreachable_no_fast_failover": 16782,
+    "no_candidate": 52,
+    "pending_at_horizon": 586,
+    "queue_full": 139,
+    "srh_sl_exhausted": 271
+  },
+  "fault_recovery": [
+    {
+      "baseline_pdr": 0.3640625,
+      "fault_time_s": 15.0,
+      "recovery_s": 2.0
+    }
+  ],
+  "generated": 11849,
+  "mean_delay_ms": 1357.2042486496903,
+  "p95_delay_ms": 9954.987056288075,
+  "pdr": 0.40425352350409316,
+  "protocol": "INC-SRv6-NoFastFailover",
+  "scenario": "S5_SingleHubFault_10pct",
+  "schema_version": 1,
+  "seed": 1001,
+  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "stats": {
+    "clone_operations": 11319,
+    "control_tx_bytes": 7163956,
+    "control_tx_packets": 52916,
+    "convergent_explorations": 4753,
+    "data_tx_bytes": 26133200,
+    "data_tx_packets": 39869,
+    "egress_unreachable": 16782,
+    "explorations_originated": 4506,
+    "multicast_tx_packets": 9300
+  },
+  "time_average_geometric_degree": 15.58403428218674,
+  "wall_seconds": 55.72389389714226
+}

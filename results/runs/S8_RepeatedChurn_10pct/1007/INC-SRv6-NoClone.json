@@ -1,0 +1,207 @@
+{
+  "control_bytes": 37179680,
+  "control_packets": 184269,
+  "data_tx_bytes": 66177440,
+  "data_tx_packets": 96582,
+  "delivered": 10460,
+  "delivery_cohorts": {
+    "2": [
+      58,
+      58
+    ],
+    "3": [
+      235,
+      227
+    ],
+    "4": [
+      320,
+      297
+    ],
+    "5": [
+      320,
+      276
+    ],
+    "6": [
+      320,
+      285
+    ],
+    "7": [
+      320,
+      295
+    ],
+    "8": [
+      320,
+      289
+    ],
+    "9": [
+      320,
+      278
+    ],
+    "10": [
+      320,
+      277
+    ],
+    "11": [
+      320,
+      287
+    ],
+    "12": [
+      320,
+      296
+    ],
+    "13": [
+      320,
+      292
+    ],
+    "14": [
+      320,
+      293
+    ],
+    "15": [
+      320,
+      286
+    ],
+    "16": [
+      320,
+      283
+    ],
+    "17": [
+      320,
+      281
+    ],
+    "18": [
+      320,
+      272
+    ],
+    "19": [
+      320,
+      265
+    ],
+    "20": [
+      320,
+      266
+    ],
+    "21": [
+      320,
+      277
+    ],
+    "22": [
+      320,
+      287
+    ],
+    "23": [
+      320,
+      284
+    ],
+    "24": [
+      320,
+      294
+    ],
+    "25": [
+      320,
+      304
+    ],
+    "26": [
+      320,
+      290
+    ],
+    "27": [
+      320,
+      272
+    ],
+    "28": [
+      320,
+      270
+    ],
+    "29": [
+      320,
+      268
+    ],
+    "30": [
+      320,
+      281
+    ],
+    "31": [
+      320,
+      290
+    ],
+    "32": [
+      320,
+      276
+    ],
+    "33": [
+      320,
+      282
+    ],
+    "34": [
+      320,
+      295
+    ],
+    "35": [
+      320,
+      283
+    ],
+    "36": [
+      320,
+      284
+    ],
+    "37": [
+      320,
+      279
+    ],
+    "38": [
+      320,
+      266
+    ],
+    "39": [
+      320,
+      275
+    ]
+  },
+  "drop_events": {
+    "failover_no_candidate": 54,
+    "inflight_link_down": 19,
+    "next_hop_unreachable": 8,
+    "no_candidate": 541,
+    "pending_at_horizon": 8,
+    "srh_sl_exhausted": 7546
+  },
+  "fault_recovery": [
+    {
+      "baseline_pdr": 0.88359375,
+      "fault_time_s": 12.0,
+      "recovery_s": 2.0
+    },
+    {
+      "baseline_pdr": 0.84375,
+      "fault_time_s": 22.0,
+      "recovery_s": 2.0
+    },
+    {
+      "baseline_pdr": 0.86640625,
+      "fault_time_s": 32.0,
+      "recovery_s": 2.0
+    }
+  ],
+  "generated": 11813,
+  "mean_delay_ms": 247.64271642497656,
+  "p95_delay_ms": 1279.4730051172342,
+  "pdr": 0.8854651654956404,
+  "protocol": "INC-SRv6-NoClone",
+  "scenario": "S8_RepeatedChurn_10pct",
+  "schema_version": 1,
+  "seed": 1007,
+  "source_sha256": "da12d21122c9a38c21ea59a4fd63fbf9fa354ff53ad5d9e5bb62c64851ccbf6c",
+  "stats": {
+    "control_tx_bytes": 37179680,
+    "control_tx_packets": 184269,
+    "data_tx_bytes": 66177440,
+    "data_tx_packets": 96582,
+    "egress_unreachable": 5695,
+    "explorations_originated": 10843,
+    "fast_failovers": 5695,
+    "multicast_tx_packets": 9760
+  },
+  "time_average_geometric_degree": 15.130953803002036,
+  "wall_seconds": 93.45681974291801
+}
