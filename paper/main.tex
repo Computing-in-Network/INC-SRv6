@@ -1,6 +1,6 @@
 %  LaTeX support: latex@mdpi.com
 %=================================================================
-\documentclass[electronics,article,submit,pdftex,oneauthor]{Definitions/mdpi}
+\documentclass[electronics,article,submit,pdftex,moreauthors]{Definitions/mdpi}
 
 %=================================================================
 % MDPI internal commands - do not modify
@@ -26,16 +26,17 @@
 \newcommand{\rheadcell}[1]{\begin{tabular}[c]{@{}r@{}}#1\end{tabular}}
 
 %=================================================================
-\newcommand{\orcidauthorA}{0000-0000-0000-000X}
+% ORCID omitted until a verified identifier is supplied.
 
 \Title{INC-SRv6: An In-Network Computing Mechanism for Distributed Route Exploration and Fast Failover Using Segment Routing Headers in Large-Scale Dynamic UAV Networks}
 
-\Author{Zhiyuan Ren $^{1}$\orcidA{}}
+\Author{Zhiyuan Ren $^{1,*}$ and Zhao Li $^{2}$}
 
-\AuthorNames{Zhiyuan Ren}
+\AuthorNames{Zhiyuan Ren and Zhao Li}
 
 \address[1]{%
-$^{1}$ \quad School of Telecommunications Engineering, Xidian University, Xi'an 710071, China; zyren@xidian.edu.cn}
+$^{1}$ \quad School of Telecommunications Engineering, Xidian University, Xi'an 710071, China; zyren@xidian.edu.cn\\
+$^{2}$ \quad Shaanxi Academy of Aerospace Technology Application Co., Ltd., No. 150 Weiqu West Street, Chang'an District, Xi'an 710100, Shaanxi, China; lizhao\_829@qq.com}
 
 \corres{Correspondence: zyren@xidian.edu.cn}
 
@@ -49,7 +50,7 @@ $^{1}$ \quad School of Telecommunications Engineering, Xidian University, Xi'an 
   \textbf{Algorithm \thealgorithm. #1}\par\smallskip\hrule\smallskip
 }{\smallskip\hrule\end{minipage}\par\medskip}
 
-\abstract{Dynamic unmanned aerial vehicle (UAV) networks require routing mechanisms that learn and repair paths as links change. This paper presents INC-SRv6, an in-network computing mechanism for distributed route exploration and fast failover using IPv6 Segment Routing Headers (SRHs). Packets record traversed paths, and routers reuse each path suffix to learn multiple destinations. A four-stage workflow combines suffix learning, confidence-gated forwarding with bounded exploration cloning, dynamic segment-pointer updates, and pre-transmission header restoration for local failover. We evaluate the mechanism in a network-layer discrete-event simulator through $1,100$ runs spanning $10$ scenarios, $10$ paired seeds, and $11$ protocols or variants. At $15$~m/s, the 4-byte identifier-width variant achieves delivery comparable to AODV-L3 ($94.70\%$ versus $94.63\%$) with $41.9\%$ fewer control packets; AODV-L3 has lower delivered-packet $p_{95}$ delay ($3.68$ versus $7.29$~ms). At $35$~m/s with repeated $20\%$ relay outages, standard 128-bit INC-SRv6 increases delivery from $89.12\%$ to $92.12\%$ and reduces $p_{95}$ delay from $121.26$ to $8.84$~ms, with comparable cohort recovery time. The 4-byte variant reduces modeled control bytes by $53.4\%$ relative to 128-bit INC-SRv6 in this scenario.}
+\abstract{Dynamic unmanned aerial vehicle (UAV) networks require routing mechanisms that learn and repair paths as links change. This paper presents INC-SRv6, an in-network computing mechanism for distributed route exploration and fast failover using IPv6 Segment Routing Headers (SRHs). Packets record traversed paths, and routers reuse each path suffix to learn multiple destinations. A four-stage workflow combines suffix learning, confidence-gated forwarding with bounded exploration cloning, dynamic segment-pointer updates, and pre-transmission header restoration for local failover. We evaluate the mechanism in a network-layer discrete-event simulator through $1,100$ runs spanning $10$ scenarios, $10$ paired seeds, and $11$ protocols or variants. At $15$~m/s, the 4-byte identifier-width variant achieves delivery comparable to the layer-3 Ad hoc On-Demand Distance Vector baseline (AODV-L3) ($94.70\%$ versus $94.63\%$) with $41.9\%$ fewer control packets; AODV-L3 has lower delivered-packet $p_{95}$ delay ($3.68$ versus $7.29$~ms). At $35$~m/s with repeated $20\%$ relay outages, standard 128-bit INC-SRv6 increases delivery from $89.12\%$ to $92.12\%$ and reduces $p_{95}$ delay from $121.26$ to $8.84$~ms, with comparable cohort recovery time. The 4-byte variant reduces modeled control bytes by $53.4\%$ relative to 128-bit INC-SRv6 in this scenario.}
 
 \keyword{Segment Routing over IPv6 (SRv6); Segment Routing Header (SRH); Segments Left (\texttt{SL}) pointer; in-network computing (INC); unmanned aerial vehicle (UAV) networks; distributed route exploration; fast failover; compressed SRv6 SID (\texttt{uSID})}
 
@@ -296,7 +297,7 @@ For $1\le h\le16$, $\alpha(h)>0.52>\theta=0.51$. An accepted observation therefo
 
 \subsection{Stage 2: Confidence-Gated Next-Hop Selection and Bounded Cloning}
 \label{sec:stage2}
-Figure~\ref{fig:stage2} illustrates the confidence gate and bounded cloning. After Stage~1 suffix learning, if router $u$ is not the final target of the packet ($\texttt{SL} > 0$ and $\texttt{SRH.segment\_list}[0] = d \neq u$), Stage~2 selects the outbound next hop(s) by filtering out all already-visited nodes present in the traversed suffix $V_{\text{visited}} = \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$ to exclude previously visited nodes:
+Figure~\ref{fig:stage2} illustrates the confidence gate and bounded cloning. After Stage~1 suffix learning, if router $u$ is not the final target of the packet ($\texttt{SL} > 0$ and $\texttt{SRH.segment\_list}[0] = d \neq u$), Stage~2 selects the outbound next hop(s) by excluding all visited nodes recorded in the traversed suffix $V_{\text{visited}} = \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$:
 \begin{equation}
     \mathcal{C}_u(d) = \left\{ v \in \mathcal{N}_u(t) \;\middle|\; \text{SID}(v) \notin V_{\text{visited}} \right\}.
     \label{eq:candidates}
@@ -490,17 +491,17 @@ Figure~\ref{fig:mobility} and Table~\ref{tab:mobility_results} present the deliv
 
 \end{table}
 
-At $15$~m/s, INC-SRv6-uSID and AODV-L3 have comparable delivery ($94.70\%$ and $94.63\%$). Suffix reuse and bounded discovery reduce INC-SRv6-uSID control transmissions by $41.9\%$, while AODV-L3's scalar forwarding yields lower $p_{95}$ delay ($3.68$ versus $7.29$~ms).
+At $15$~m/s, INC-SRv6-uSID and AODV-L3 have comparable delivery ($94.70\%$ and $94.63\%$). Suffix reuse and bounded discovery reduce INC-SRv6-uSID control transmissions by $41.9\%$, while AODV-L3 has lower $p_{95}$ delay ($3.68$ versus $7.29$~ms).
 
 At $35$--$45$~m/s, standard INC-SRv6 maintains $90.63\%$--$92.28\%$ delivery and $8.85$--$9.08$~ms $p_{95}$ delay. AODV-L3 delivery falls to $87.81\%$--$89.59\%$, and its $p_{95}$ delay rises to $113.07$--$129.37$~ms as source rediscovery stalls affect more packets. The proactive baselines lose delivery as topology views age. AntHocNet-L3 delivers $71.95\%$--$81.25\%$ with $1.72$--$2.78$ million control transmissions. Delay values for the lower-delivery protocols describe their surviving packet subsets.
 
 \subsection{Resilience Under Relay Hub Faults, Spatial Blackouts, and Repeated Churn ($\texttt{S5}$--$\texttt{S10}$)}
-Figure~\ref{fig:faults} and Table~\ref{tab:fault_results} evaluate protocol resilience across the relay failure scenarios ($\texttt{S5}$--$\texttt{S10}$). For each outage event, cohort recovery time measures the time required for two consecutive $1$-s payload generation cohorts to recover at least $90\%$ of the pre-fault $4$-s baseline PDR (minimum window $2.00$~s; outages that fail to recover within $10$~s are recorded as censored/unrecovered).
+Figure~\ref{fig:faults} and Table~\ref{tab:fault_results} evaluate protocol resilience across the relay failure scenarios ($\texttt{S5}$--$\texttt{S10}$). For each outage event, cohort recovery time measures the time required for two consecutive $1$-s payload generation cohorts to recover at least $90\%$ of the pre-fault $4$-s baseline PDR (minimum window $2.00$~s; events not meeting this criterion within $10$~s are right-censored at the observation limit; the censoring count denotes non-recovery within that window).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig4_fault_resilience.pdf}
-    \caption{\textbf{Fault resilience and post-outage recovery across $\texttt{S5}$--$\texttt{S10}$.} (\textbf{a})~Mean packet delivery ratio (PDR, $\%$) with $95\%$ confidence intervals under single hub faults ($\texttt{S5}$--$\texttt{S6}$), spatial area blackout ($\texttt{S7}$), repeated relay churn ($\texttt{S8}$--$\texttt{S9}$), and high-speed churn ($\texttt{S10}$). (\textbf{b})~Post-outage cohort recovery time (s) and unrecovered event censoring ratios across the 30 outage events in $\texttt{S10}$.}
+    \caption{\textbf{Fault resilience and post-outage recovery across $\texttt{S5}$--$\texttt{S10}$.} (\textbf{a})~Mean packet delivery ratio (PDR, $\%$) with $95\%$ confidence intervals under single hub faults ($\texttt{S5}$--$\texttt{S6}$), spatial area blackout ($\texttt{S7}$), repeated relay churn ($\texttt{S8}$--$\texttt{S9}$), and high-speed churn ($\texttt{S10}$). (\textbf{b})~Post-outage cohort recovery time (s) and fractions of events right-censored at the observation limit across the 30 outage events in $\texttt{S10}$.}
     \label{fig:faults}
 \end{figure}
 
@@ -557,6 +558,8 @@ A well-known engineering concern with SRv6 in wireless mesh networks is the $16$
 \end{figure}
 
 In S10, standard INC-SRv6 sends $35.8\%$ fewer control packets than AODV-L3 but more control bytes ($26.87$ versus $14.40$~MB), reflecting the cost of its path records. The 4-byte stride reduces INC-SRv6 control bytes to $12.51$~MB, a $53.4\%$ reduction from the 128-bit variant. Across all scenarios the reduction is $52.1\%$--$54.7\%$. The S1 comparison is $6.44$~MB for INC-SRv6-uSID and $8.02$~MB for AODV-L3.
+
+DATA packets also carry path records. Relative to the non-SRv6 DATA size of $40+512=552$ bytes in this model, a packet with $N_{\mathrm{pop}}$ populated entries adds $8+16N_{\mathrm{pop}}$ bytes for standard INC-SRv6 or $8+4N_{\mathrm{pop}}$ bytes for the compact-identifier variant. For the four-entry path in Table~\ref{tab:srh_example}, these increments are $72$ and $24$ bytes, respectively, corresponding to $13.0\%$ and $4.35\%$ of the baseline packet size. These are per-transmission modeled increments, not measured average path overheads. Populated history grows during forwarding, so aggregate DATA byte volume depends on the entries carried at each transmission, route length, and retransmitted branches. The outer IPv6 header is already included in both modeled packet sizes; additional deployment encapsulation and compact-SID padding are outside this accounting. The reported control-byte reductions therefore do not establish a reduction in total network byte volume.
 
 \subsection{Ablation Study of the Four-Stage Workflow}
 \label{sec:ablation}
@@ -618,10 +621,10 @@ Full-suffix learning raises S10 delivery by $6.40\pm0.82$ percentage points rela
 SmallStep reaches $29.16\%$ delivery and $675.39$~ms $p_{95}$ delay in S10. Its weaker updates require repeated observations to open the source gate, increasing waiting and discovery traffic. NoFastFailover reaches $25.80\%$ delivery and $627.01$~ms $p_{95}$ delay: failed next hops remain usable in local state until neighbor expiry. These ablations show how reinforcement, source gating, and immediate failure handling interact under the selected timing parameters.
 
 \subsection{SRH Processing Pipeline CPU Microbenchmark}
-Table~\ref{tab:microbench} reports Python~3.10.13 CPU measurements on SCIserver, using seven repeats of $20,000$ operations after warm-up. Median times are $10.84~\mu\text{s}$ for ACK suffix learning and pointer advancement, $33.87~\mu\text{s}$ for normal forwarding, and $52.24~\mu\text{s}$ for the failure branch including fixture setup. These measurements characterize software execution; link-loss detection and radio transmission have separate timing costs.
+Table~\ref{tab:microbench} reports CPU measurements on an x86-64 server with $48$ logical CPUs running Python~3.10.13, using seven repeats of $20,000$ operations after warm-up. Timing uses the process CPU clock, \texttt{process\_time\_ns}. Median times are $10.84~\mu\text{s}$ for ACK suffix learning and pointer advancement, $33.87~\mu\text{s}$ for normal forwarding, and $52.24~\mu\text{s}$ for the failure branch including fixture setup. These measurements characterize host-specific reference-software execution costs and should not be interpreted as hardware-independent processing rates. Link-loss detection and radio transmission have separate timing costs.
 
 \begin{table}[H]
-\caption{Per-packet CPU execution microbenchmark of the INC-SRv6 processing pipeline on \texttt{SCIserver} (pure Python~3.10 reference implementation, 7 repeats $\times$ 20,000 packets).}
+\caption{Per-packet CPU execution microbenchmark of the INC-SRv6 processing pipeline on the benchmark host (pure Python~3.10 reference implementation, 7 repeats $\times$ 20,000 packets).}
 \label{tab:microbench}
 \centering
 \footnotesize
@@ -645,7 +648,7 @@ INC-SRv6 uses packet-carried path history to support distributed routing in dyna
 
 Across $1,100$ L3 simulation runs, the mechanism shows two operating regimes. At moderate mobility, the compact-identifier variant maintains delivery comparable to AODV-L3 with fewer control transmissions, while AODV-L3 has lower tail delay. Under high-speed repeated churn, standard 128-bit INC-SRv6 improves delivery and reduces delivered-packet tail delay with comparable cohort recovery time. Full-suffix learning and immediate egress-failure handling account for substantial delivery gains in the ablations.
 
-The evaluation uses geometric connectivity and independent L3 queues. The 4-byte variant measures identifier-width savings, and the CPU benchmark measures reference-software cost. Future work will implement header serialization, integrate radio link notifications, and evaluate the workflow on a programmable SRv6 testbed.
+The evaluation uses geometric connectivity and independent L3 queues. It does not model MAC contention or physical-layer interference. Fewer control transmissions reduce one component of offered load, but the effect on channel occupancy, collisions, and relative protocol performance also depends on packet sizes, transmission timing, and spatial reuse and remains unverified here. The 4-byte variant measures identifier-width savings, and the CPU benchmark measures reference-software cost. Future work will implement header serialization, integrate radio link notifications, and evaluate the workflow on a programmable SRv6 testbed.
 
 \vspace{6pt}
 

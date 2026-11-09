@@ -89,9 +89,10 @@ def unwrap_table_macros(text: str) -> str:
 def parse_bib(bib_path: Path) -> dict[str, str]:
     bib_text = bib_path.read_text(encoding="utf-8")
     entries: dict[str, str] = {}
-    for m in re.finditer(r"@\w+\{([^,]+),([\s\S]*?)(?:\n\}|\}\s*\n)", bib_text + "\n"):
+    for m in re.finditer(r"@\w+\{([^,]+),", bib_text):
         key = m.group(1).strip()
-        body = m.group(2)
+        entry, _ = braced(bib_text, bib_text.index("{", m.start()))
+        body = entry.split(",", 1)[1]
 
         def get_field(f: str) -> str:
             fm = re.search(rf"{f}\s*=\s*\{{([\s\S]*?)\}}\s*(?:,|\n|$)", body, re.I)
@@ -104,7 +105,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
             val = fm.group(1).replace("{", "").replace("}", "").replace("\\", "")
             return re.sub(r"\s+", " ", val).strip()
 
-        author = get_field("author")
+        author = get_field("author").replace(" and ", "; ")
         title = get_field("title")
         venue = (
             get_field("journal")
@@ -113,7 +114,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
         )
         year = get_field("year")
         vol = get_field("volume")
-        num = get_field("number")
+        num = get_field("number") if get_field("journal") or get_field("booktitle") else ""
         pages = get_field("pages").replace("--", "–")
         parts = [
             p
@@ -133,6 +134,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
 
 
 def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = True) -> str:
+    s = s.replace(r"\&", "«AMPERSAND»")
     s = s.replace(r"\begin{aligned}", "").replace(r"\end{aligned}", "").replace("&", " ")
     s = re.sub(r"\\label\{[^}]+\}", "", s)
     s = re.sub(r"\\eqref\{([^}]+)\}", lambda m: f"({LABEL_MAP.get(m.group(1), m.group(1))})", s)
@@ -211,6 +213,10 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
         r"\mu": "μ",
         r"\star": "*",
         r"\dots": "…",
+        r"\ldots": "…",
+        r"\cdots": "⋯",
+        r"\cdot": "·",
+        r"\sigma": "σ",
         r"\middle|": "|",
         r"\|": "||",
         "---": "—",
@@ -225,7 +231,7 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
     s = re.sub(r"\\[a-zA-Z]+\*?", "", s)
     s = s.replace("{", "").replace("}", "").replace("\\", "")
     s = s.replace("«LBRACE»", "{").replace("«RBRACE»", "}")
-    return re.sub(r"\s+", " ", s).strip()
+    return re.sub(r"\s+", " ", s).strip().replace("«AMPERSAND»", "&")
 
 
 def add_formatted_text(p, text: str) -> None:
@@ -282,6 +288,10 @@ def build_docx() -> None:
         level=0,
     )
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph("Zhiyuan Ren¹,* and Zhao Li²").alignment = WD_ALIGN_PARAGRAPH.CENTER
+    doc.add_paragraph("¹ School of Telecommunications Engineering, Xidian University, Xi'an 710071, China; zyren@xidian.edu.cn")
+    doc.add_paragraph("² Shaanxi Academy of Aerospace Technology Application Co., Ltd., No. 150 Weiqu West Street, Chang'an District, Xi'an 710100, Shaanxi, China; lizhao_829@qq.com")
+    doc.add_paragraph("* Correspondence: zyren@xidian.edu.cn")
 
     if r"\maketitle" in tex:
         body = tex.split(r"\maketitle", 1)[1].split(r"\bibliographystyle", 1)[0]
@@ -316,12 +326,13 @@ def build_docx() -> None:
                 clean_latex_text(r"\textbf{Keywords:} " + tex.split(r"\keyword{", 1)[1].split("\n\n", 1)[0].rstrip("}") + ".", cite_num),
             )
 
-    # Convert MDPI backmatter macros into standard sections/paragraphs for DOCX
-    body = re.sub(
-        r"\\(?:authorcontributions|funding|institutionalreview|informedconsent|conflictsofinterest)\{[\s\S]*?\}\s*",
-        "",
-        body,
-    )
+    # Preserve all existing MDPI declarations during Word/native conversion.
+    backmatter = {"authorcontributions": "Author Contributions", "funding": "Funding",
+                  "institutionalreview": "Institutional Review Board Statement",
+                  "informedconsent": "Informed Consent Statement", "conflictsofinterest": "Conflicts of Interest"}
+    for macro, heading in backmatter.items():
+        body = re.sub(r"\\" + macro + r"\{([\s\S]*?)\}",
+                      lambda m: "\\section*{" + heading + "}\n" + m.group(1), body)
     body = re.sub(
         r"\\dataavailability\{([\s\S]*?)\}",
         r"\\section*{Data Availability Statement}\n\1",
