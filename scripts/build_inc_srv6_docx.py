@@ -19,18 +19,19 @@ OUT_DOCX = PAPER_DIR / "INC_SRv6_Electronics_Draft.docx"
 
 LABEL_MAP = {
     "alg:inc_srv6": "1",
-    "sec:intro": "Section 1",
-    "sec:related": "Section 2",
-    "sec:model": "Section 3",
-    "sec:srh_wire": "Section 3.2",
-    "sec:workflow": "Section 4",
-    "sec:stage1": "Section 4.2",
-    "sec:stage2": "Section 4.3",
-    "sec:stage3": "Section 4.4",
-    "sec:stage4": "Section 4.5",
-    "sec:evaluation": "Section 5",
-    "sec:ablation": "Section 5.5",
-    "sec:conclusion": "Section 6",
+    "alg:failover": "2",
+    "sec:intro": "1",
+    "sec:related": "2",
+    "sec:model": "3",
+    "sec:srh_wire": "3.2",
+    "sec:workflow": "4",
+    "sec:stage1": "4.2",
+    "sec:stage2": "4.3",
+    "sec:stage3": "4.4",
+    "sec:stage4": "4.5",
+    "sec:evaluation": "5",
+    "sec:ablation": "5.5",
+    "sec:conclusion": "6",
     "fig:scenario": "1",
     "fig:mechanism": "2",
     "fig:stage2": "3",
@@ -61,6 +62,28 @@ LABEL_MAP = {
     "eq:ack_step": "12",
     "eq:failover_norm": "13",
 }
+
+
+def braced(text: str, start: int) -> tuple[str, int]:
+    depth=1; i=start+1
+    while depth:
+        if i>=len(text): raise ValueError("Unbalanced TeX group")
+        if text[i] in "{}" and (i==0 or text[i-1]!="\\"):
+            depth += 1 if text[i]=="{" else -1
+        i+=1
+    return text[start+1:i-1],i
+
+def unwrap_table_macros(text: str) -> str:
+    pattern=re.compile(r"\\(thead|lheadcell|rheadcell|multirow)\b")
+    while match:=pattern.search(text):
+        pos=match.end()
+        args=[]
+        for _ in range(3 if match.group(1)=="multirow" else 1):
+            while pos<len(text) and text[pos].isspace(): pos+=1
+            value,pos=braced(text,pos); args.append(value)
+        replacement=args[-1].replace(r"\\"," ")
+        text=text[:match.start()]+replacement+text[pos:]
+    return text
 
 
 def parse_bib(bib_path: Path) -> dict[str, str]:
@@ -110,6 +133,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
 
 
 def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = True) -> str:
+    s = s.replace(r"\begin{aligned}", "").replace(r"\end{aligned}", "").replace("&", " ")
     s = re.sub(r"\\label\{[^}]+\}", "", s)
     s = re.sub(r"\\eqref\{([^}]+)\}", lambda m: f"({LABEL_MAP.get(m.group(1), m.group(1))})", s)
     s = re.sub(r"\\ref\{([^}]+)\}", lambda m: LABEL_MAP.get(m.group(1), m.group(1)), s)
@@ -149,7 +173,7 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
 
     # Repeatedly unwrap nested macros like \texttt{...}, \text{...}, \mathrm{...}
     for _ in range(4):
-        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline)\{([^{}]*)\}", r"\1", s)
+        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline|operatorname)\{([^{}]*)\}", r"\1", s)
         s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
 
     replacements = {
@@ -270,6 +294,9 @@ def build_docx() -> None:
     body = re.sub(r"\\begin\{adjustwidth\}\{[^}]*\}\{[^}]*\}|\\end\{adjustwidth\}", "", body)
     body = re.sub(r"\\paragraph\{([^{}]+)\}", r"\\textbf{\1}", body)
 
+    # Single-line TeX heading groups may contain nested font and math macros.
+    body=re.sub(r"\\(section|subsection)(\*?)\{([^\n]*)\}", lambda m: "\\"+m.group(1)+m.group(2)+"{"+clean_latex_text(m.group(3),cite_num,False)+"}",body)
+
     # Extract abstract and keywords (either \begin{abstract} or MDPI \abstract{...} / \keyword{...})
     abs_m = re.search(r"\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}", body)
     if abs_m:
@@ -286,7 +313,7 @@ def build_docx() -> None:
             p_kw = doc.add_paragraph()
             add_formatted_text(
                 p_kw,
-                clean_latex_text(r"\textbf{Keywords:} " + mdpi_abs.group(2) + ".", cite_num),
+                clean_latex_text(r"\textbf{Keywords:} " + tex.split(r"\keyword{", 1)[1].split("\n\n", 1)[0].rstrip("}") + ".", cite_num),
             )
 
     # Convert MDPI backmatter macros into standard sections/paragraphs for DOCX
@@ -315,6 +342,7 @@ def build_docx() -> None:
     fig_idx = 0
     tab_idx = 0
     eq_idx = 0
+    alg_idx = 0
 
     parts = token_pattern.split(body)
     for part in parts:
@@ -343,26 +371,33 @@ def build_docx() -> None:
                     level=2,
                 )
         elif part_str.startswith(r"\begin{algorithmblock}"):
-            header, algorithm_body = part_str.split("}\n", 1)
-            header = header[len(r"\begin{algorithmblock}{"):]
-            table = doc.add_table(rows=1, cols=1)
-            table.style = "Table Grid"
-            table.alignment = WD_TABLE_ALIGNMENT.CENTER
-            cell = table.cell(0, 0)
-            hdr_run = cell.paragraphs[0].add_run(clean_latex_text(header, cite_num, False))
-            hdr_run.bold = True
-            hdr_run.font.size = Pt(10)
-            items = re.split(r"\\item\b", algorithm_body)[1:]
-            assert len(items) == 22
-            for number, item in enumerate(items, 1):
-                item = re.sub(r"\\end\{(?:enumerate|algorithmblock)\}", "", item)
-                p_alg = cell.add_paragraph()
-                p_alg.paragraph_format.space_after = Pt(2)
-                r_num = p_alg.add_run(f"{number:2d}: ")
-                r_num.bold = True
-                add_formatted_text(p_alg, clean_latex_text(item, cite_num, True))
-                for run in p_alg.runs:
-                    run.font.size = Pt(9.5)
+            alg_idx += 1
+            header = part_str.split("}\n",1)[0][len(r"\begin{algorithmblock}{"):]
+            p_alg_title = doc.add_paragraph()
+            p_alg_title.paragraph_format.keep_with_next = True
+            p_alg_title.add_run(f"Algorithm {alg_idx}. " + clean_latex_text(header,cite_num,False)).bold=True
+            algorithm_body=part_str.split(r"\begin{algorithmic}[1]",1)[1].split(r"\end{algorithmic}",1)[0]
+            tokens=re.split(r"\\(Require|State|If|ElsIf|Else|EndIf|ForAll|EndFor)\b",algorithm_body)
+            indent=0
+            number=0
+            for command, value in zip(tokens[1::2],tokens[2::2]):
+                if command in ("ElsIf","Else","EndIf","EndFor"): indent=max(0,indent-1)
+                value=value.strip()
+                value=re.sub(r"\\Comment\{([^{}]*)\}",r" (\1)",value)
+                value=value.replace(r"\Return","return")
+                lead={"Require":"Input: ","If":"if ","ElsIf":"else if ","Else":"else", "EndIf":"end if", "ForAll":"for each ","EndFor":"end for", "State":""}[command]
+                if command in ("If","ElsIf","ForAll"):
+                    # Algorithmic conditions occupy a single outer brace group.
+                    if value.startswith("{") and value.endswith("}"): value=value[1:-1]
+                    value += " then" if command != "ForAll" else " do"
+                number += command != "Require"
+                para=doc.add_paragraph()
+                para.paragraph_format.left_indent=Inches(.15+indent*.15)
+                para.paragraph_format.space_after=Pt(1)
+                prefix="" if command=="Require" else f"{number}: "
+                add_formatted_text(para,prefix+lead+clean_latex_text(value,cite_num,True))
+                for run in para.runs: run.font.size=Pt(9)
+                if command in ("If","ElsIf","Else","ForAll"): indent+=1
             doc.add_paragraph()
         elif part_str.startswith(r"\begin{equation}"):
             eq_idx += 1
@@ -402,11 +437,7 @@ def build_docx() -> None:
                 part_str,
             )
             if tab_m:
-                tab_body = re.sub(
-                    r"\\(?:thead|lheadcell|rheadcell)\{((?:[^{}]|\{[^{}]*\})*)\}",
-                    lambda m: m.group(1).replace(r"\\", " "),
-                    tab_m.group(1),
-                )
+                tab_body = unwrap_table_macros(tab_m.group(1))
                 raw_rows = [
                     r.strip()
                     for r in tab_body.split(r"\\")
@@ -418,7 +449,7 @@ def build_docx() -> None:
                     if not r:
                         continue
                     r = re.sub(r"\\multirow\{\d+\}\{\*\}\{([^{}]*)\}", r"\1", r)
-                    cols = [clean_latex_text(c, cite_num) for c in r.split("&")]
+                    cols = [clean_latex_text(c, cite_num) for c in re.split(r"(?<!\\)&", r)]
                     if cols:
                         parsed_rows.append(cols)
                 if parsed_rows:
@@ -460,13 +491,50 @@ def build_docx() -> None:
 
     # Gate checks before saving
     assert len(doc.inline_shapes) == 8, f"Expected 8 embedded figures, got {len(doc.inline_shapes)}"
-    assert len(doc.tables) == 9, f"Expected 9 tables (8 numbered tables + Algorithm 1), got {len(doc.tables)}"
+    assert len(doc.tables) == 8, f"Expected 8 numbered tables, got {len(doc.tables)}"
     for p in list(doc.paragraphs) + [p for table in doc.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]:
         assert "\\" not in p.text, f"Backslash residue in paragraph: {p.text}"
         for tag in ("sec:", "fig:", "tab:", "eq:", "alg:"):
             assert tag not in p.text, f"Unresolved label {tag} in paragraph: {p.text}"
 
+    from docx.shared import RGBColor
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+    for name in ("Title","Heading 1","Heading 2"):
+        doc.styles[name].font.color.rgb=RGBColor(0,0,0)
+    for table in doc.tables:
+        table.autofit=False
+        width=Inches(6.5)
+        count=len(table.columns)
+        for row_idx,row in enumerate(table.rows):
+            for cell in row.cells:
+                cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+                cell.width=int(width/count)
+                if row_idx==0:
+                    shd=OxmlElement('w:shd'); shd.set(qn('w:fill'),'E9EEF2'); cell._tc.get_or_add_tcPr().append(shd)
+                for para in cell.paragraphs:
+                    para.paragraph_format.space_after=Pt(2)
+                    para.paragraph_format.line_spacing=1
+        header=OxmlElement('w:tblHeader'); table.rows[0]._tr.get_or_add_trPr().append(header)
     doc.save(str(OUT_DOCX))
+    # Native-document synchronization consumes the same ordered content as Word.
+    import json
+    from docx.text.paragraph import Paragraph
+    from docx.table import Table
+    blocks=[]
+    image_index=0
+    for element in doc.element.body:
+        if element.tag==qn('w:p'):
+            para=Paragraph(element,doc)
+            if element.xpath('.//w:drawing'):
+                blocks.append({'kind':'image','image':image_index}); image_index+=1
+            elif para.text:
+                blocks.append({'kind':'paragraph','text':para.text,'style':para.style.name})
+        elif element.tag==qn('w:tbl'):
+            table=Table(element,doc)
+            blocks.append({'kind':'table','rows':[[cell.text for cell in row.cells] for row in table.rows]})
+    (PAPER_DIR/'sync_blocks.json').write_text(json.dumps(blocks,ensure_ascii=False),encoding='utf-8')
     print(
         f"Saved clean DOCX to {OUT_DOCX} ({OUT_DOCX.stat().st_size} bytes, "
         f"{len(doc.inline_shapes)} figures, {len(doc.tables)} tables, {eq_idx} equations)"
@@ -475,3 +543,4 @@ def build_docx() -> None:
 
 if __name__ == "__main__":
     build_docx()
+
