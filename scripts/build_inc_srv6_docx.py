@@ -22,12 +22,14 @@ LABEL_MAP = {
     "sec:intro": "Section 1",
     "sec:related": "Section 2",
     "sec:model": "Section 3",
+    "sec:srh_wire": "Section 3.2",
     "sec:workflow": "Section 4",
     "sec:stage1": "Section 4.2",
     "sec:stage2": "Section 4.3",
     "sec:stage3": "Section 4.4",
     "sec:stage4": "Section 4.5",
     "sec:evaluation": "Section 5",
+    "sec:ablation": "Section 5.5",
     "sec:conclusion": "Section 6",
     "fig:scenario": "1",
     "fig:mechanism": "2",
@@ -37,23 +39,27 @@ LABEL_MAP = {
     "fig:faults": "6",
     "fig:overhead": "7",
     "fig:ablation": "8",
-    "tab:params": "1",
-    "tab:scenarios": "2",
-    "tab:main_results": "3",
-    "tab:ablation": "4",
-    "tab:microbench": "5",
+    "tab:related": "1",
+    "tab:srh_example": "2",
+    "tab:params": "3",
+    "tab:scenarios": "4",
+    "tab:mobility_results": "5",
+    "tab:fault_results": "6",
+    "tab:ablation": "7",
+    "tab:microbench": "8",
     "eq:topology": "1",
     "eq:sl_invariant": "2",
-    "eq:wire_bytes": "3",
-    "eq:aging": "4",
-    "eq:alpha": "5",
-    "eq:update": "6",
-    "eq:candidates": "7",
-    "eq:cloning": "8",
-    "eq:forward_sl": "9",
-    "eq:ack_reverse": "10",
-    "eq:ack_step": "11",
-    "eq:failover_norm": "12",
+    "eq:wire_mapping": "3",
+    "eq:wire_bytes": "4",
+    "eq:aging": "5",
+    "eq:alpha": "6",
+    "eq:update": "7",
+    "eq:candidates": "8",
+    "eq:cloning": "9",
+    "eq:forward_sl": "10",
+    "eq:ack_reverse": "11",
+    "eq:ack_step": "12",
+    "eq:failover_norm": "13",
 }
 
 
@@ -126,17 +132,24 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
     s = s.replace(r"\qquad", "    ").replace(r"\quad", "  ")
 
     if preserve_styles:
-        s = re.sub(r"\\textbf\{([^{}]*)\}", r"«B»\1«/B»", s)
-        s = re.sub(r"\\mathbf\{([^{}]*)\}", r"«B»\1«/B»", s)
-        s = re.sub(r"\\(?:textit|emph)\{([^{}]*)\}", r"«I»\1«/I»", s)
+        for _ in range(2):
+            s = re.sub(r"\\underline\{([^{}]*)\}", r"«U»\1«/U»", s)
+            s = re.sub(r"\\textbf\{([^{}]*)\}", r"«B»\1«/B»", s)
+            s = re.sub(r"\\mathbf\{([^{}]*)\}", r"«B»\1«/B»", s)
+            s = re.sub(r"\\(?:textit|emph)\{([^{}]*)\}", r"«I»\1«/I»", s)
     else:
-        s = re.sub(r"\\textbf\{([^{}]*)\}", r"\1", s)
-        s = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", s)
-        s = re.sub(r"\\(?:textit|emph)\{([^{}]*)\}", r"\1", s)
+        for _ in range(2):
+            s = re.sub(r"\\underline\{([^{}]*)\}", r"\1", s)
+            s = re.sub(r"\\textbf\{([^{}]*)\}", r"\1", s)
+            s = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", s)
+            s = re.sub(r"\\(?:textit|emph)\{([^{}]*)\}", r"\1", s)
+
+    s = re.sub(r"\\begin\{cases\}([\s\S]*?)\\end\{cases\}", lambda m: "{ " + m.group(1).replace(r"\\", "; ").replace("&", " ") + " }", s)
+    s = s.replace(r"\[", "").replace(r"\]", "")
 
     # Repeatedly unwrap nested macros like \texttt{...}, \text{...}, \mathrm{...}
-    for _ in range(3):
-        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm)\{([^{}]*)\}", r"\1", s)
+    for _ in range(4):
+        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline)\{([^{}]*)\}", r"\1", s)
         s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
 
     replacements = {
@@ -162,6 +175,8 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
         r"\min": "min",
         r"\arg\max": "argmax",
         r"\exp": "exp",
+        r"\lceil": "⌈",
+        r"\rceil": "⌉",
         r"\theta": "θ",
         r"\alpha": "α",
         r"\beta": "β",
@@ -190,18 +205,33 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
 
 
 def add_formatted_text(p, text: str) -> None:
-    tokens = re.split(r"(«B»[\s\S]*?«/B»|«I»[\s\S]*?«/I»)", text)
+    tokens = re.split(r"(«U»[\s\S]*?«/U»|«B»[\s\S]*?«/B»|«I»[\s\S]*?«/I»)", text)
     for tok in tokens:
         if not tok:
             continue
-        if tok.startswith("«B»") and tok.endswith("«/B»"):
-            r = p.add_run(tok[3:-4])
+        ul = False
+        bd = False
+        it = False
+        inner = tok
+        while True:
+            if inner.startswith("«U»") and inner.endswith("«/U»"):
+                ul = True
+                inner = inner[3:-4]
+            elif inner.startswith("«B»") and inner.endswith("«/B»"):
+                bd = True
+                inner = inner[3:-4]
+            elif inner.startswith("«I»") and inner.endswith("«/I»"):
+                it = True
+                inner = inner[3:-4]
+            else:
+                break
+        r = p.add_run(inner)
+        if bd:
             r.bold = True
-        elif tok.startswith("«I»") and tok.endswith("«/I»"):
-            r = p.add_run(tok[3:-4])
+        if it:
             r.italic = True
-        else:
-            p.add_run(tok)
+        if ul:
+            r.underline = True
 
 
 def build_docx() -> None:
@@ -237,6 +267,7 @@ def build_docx() -> None:
             if end_marker in body:
                 body = body.split(end_marker, 1)[0]
     body = re.sub(r"\\vspace\{[^}]+\}|\\hrule", "", body)
+    body = re.sub(r"\\paragraph\{([^{}]+)\}", r"\\textbf{\1}", body)
 
     # Extract abstract and keywords (either \begin{abstract} or MDPI \abstract{...} / \keyword{...})
     abs_m = re.search(r"\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}", body)
@@ -365,7 +396,7 @@ def build_docx() -> None:
                 r_tlbl = p_tcap.add_run(f"Table {tab_idx}. ")
                 r_tlbl.bold = True
                 add_formatted_text(p_tcap, clean_latex_text(cap_m.group(1), cite_num))
-            tab_m = re.search(r"\\begin\{tabular\}\{[^}]+\}([\s\S]*?)\\end\{tabular\}", part_str)
+            tab_m = re.search(r"\\begin\{tabular\}\{(?:[^{}]|\{[^{}]*\})+\}([\s\S]*?)\\end\{tabular\}", part_str)
             if tab_m:
                 raw_rows = [
                     r.strip()
@@ -420,7 +451,7 @@ def build_docx() -> None:
 
     # Gate checks before saving
     assert len(doc.inline_shapes) == 8, f"Expected 8 embedded figures, got {len(doc.inline_shapes)}"
-    assert len(doc.tables) == 6, f"Expected 6 tables, got {len(doc.tables)}"
+    assert len(doc.tables) == 9, f"Expected 9 tables (8 numbered tables + Algorithm 1), got {len(doc.tables)}"
     for p in list(doc.paragraphs) + [p for table in doc.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]:
         assert "\\" not in p.text, f"Backslash residue in paragraph: {p.text}"
         for tag in ("sec:", "fig:", "tab:", "eq:", "alg:"):
