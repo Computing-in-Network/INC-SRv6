@@ -399,9 +399,14 @@ def build_docx() -> None:
                 add_formatted_text(p_tcap, clean_latex_text(cap_m.group(1), cite_num))
             tab_m = re.search(r"\\begin\{tabular\}\{(?:[^{}]|\{[^{}]*\})+\}([\s\S]*?)\\end\{tabular\}", part_str)
             if tab_m:
+                tab_body = re.sub(
+                    r"\\(?:thead|lheadcell)\{((?:[^{}]|\{[^{}]*\})*)\}",
+                    lambda m: m.group(1).replace(r"\\", " "),
+                    tab_m.group(1),
+                )
                 raw_rows = [
                     r.strip()
-                    for r in tab_m.group(1).split(r"\\")
+                    for r in tab_body.split(r"\\")
                     if r.strip() and not r.strip().startswith(r"\bottomrule")
                 ]
                 parsed_rows: list[list[str]] = []
