@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publication vector schematics. Run on node09, per AGENTS.md."""
 from pathlib import Path
+from math import hypot
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -34,7 +35,11 @@ def scenario():
     ax.add_patch(Ellipse((5,2.1),3.4,1.25,fc='#F9EEEE',ec=RED,lw=1,ls='--'))
     text(ax,5,2.1,'Relay outage',10,RED)
     for a,b in zip(pts,pts[1:]):
-        arrow(ax,a[:2],b[:2]); arrow(ax,(b[0],b[1]-.34),(a[0],a[1]-.34),GREEN,True)
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        length = hypot(dx, dy)
+        ux, uy = dx/length*.25, dy/length*.25
+        arrow(ax,(a[0]+ux,a[1]+uy),(b[0]-ux,b[1]-uy))
+        arrow(ax,(b[0],b[1]-.34),(a[0],a[1]-.34),GREEN,True)
     for x,y,label in pts: node(ax,x,y,label)
     text(ax,5,.95,'Blue: EXPLORE / DATA     Dashed green: reverse ACK',9)
     text(ax,5,.40,'200 UAVs · 1500 × 1500 × 300 m · contact range 220 m',9)
@@ -61,7 +66,7 @@ def discovery():
     fig.subplots_adjust(left=.09,right=.97,bottom=.22,top=.82,wspace=.45)
     ax=axes[0]; ax.bar([0,1],[.25,.76375],width=.45,color=['#BBC7CF',BLUE])
     ax.axhline(.51,color=RED,ls='--',lw=1)
-    ax.text(.98,.53,'θ = 0.51',transform=ax.get_yaxis_transform(),ha='right',color=RED,fontsize=9)
+    ax.text(.05,.55,'θ = 0.51',transform=ax.get_yaxis_transform(),ha='left',color=RED,fontsize=9)
     ax.set(ylim=(0,1),xticks=[0,1],xticklabels=['Prior','After ACK'],ylabel='Next-hop weight')
     ax.set_title('(a) Confidence update',fontsize=10,pad=12)
     for i,v in enumerate([.25,.76375]):ax.text(i,v+.035,f'{v:.3f}',ha='center',fontsize=10)
