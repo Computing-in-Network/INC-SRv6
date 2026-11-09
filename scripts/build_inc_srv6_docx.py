@@ -18,6 +18,7 @@ OUT_DOCX = PAPER_DIR / "INC_SRv6_Electronics_Draft.docx"
 
 
 LABEL_MAP = {
+    "alg:inc_srv6": "1",
     "sec:intro": "Section 1",
     "sec:related": "Section 2",
     "sec:model": "Section 3",
@@ -29,11 +30,14 @@ LABEL_MAP = {
     "sec:evaluation": "Section 5",
     "sec:conclusion": "Section 6",
     "fig:scenario": "1",
+    "fig:ablation": "9",
+    "fig:overhead": "8",
+    "fig:faults": "7",
+    "fig:mobility": "6",
+    "fig:stage4": "5",
+    "fig:stage2": "4",
+    "fig:flowchart": "3",
     "fig:mechanism": "2",
-    "fig:mobility": "3",
-    "fig:faults": "4",
-    "fig:overhead": "5",
-    "fig:ablation": "6",
     "tab:params": "1",
     "tab:scenarios": "2",
     "tab:main_results": "3",
@@ -243,7 +247,7 @@ def build_docx() -> None:
     body = re.sub(r"\\end\{(enumerate|itemize)\}", "\n", body)
 
     token_pattern = re.compile(
-        r"(\\section\*?\{[^{}]+\}|\\subsection\{[^{}]+\}|\\begin\{figure\}[\s\S]*?\\end\{figure\}|\\begin\{table\}[\s\S]*?\\end\{table\}|\\begin\{equation\}[\s\S]*?\\end\{equation\})"
+        r"(\\begin\{algorithmblock\}[\s\S]*?\\end\{algorithmblock\}|\\section\*?\{[^{}]+\}|\\subsection\{[^{}]+\}|\\begin\{figure\}[\s\S]*?\\end\{figure\}|\\begin\{table\}[\s\S]*?\\end\{table\}|\\begin\{equation\}[\s\S]*?\\end\{equation\})"
     )
 
     sec_idx = 0
@@ -278,6 +282,28 @@ def build_docx() -> None:
                     f"{sec_idx}.{sub_idx} {clean_latex_text(m.group(1), cite_num, preserve_styles=False)}",
                     level=2,
                 )
+        elif part_str.startswith(r"\begin{algorithmblock}"):
+            header, algorithm_body = part_str.split("}\n", 1)
+            header = header[len(r"\begin{algorithmblock}{"):]
+            table = doc.add_table(rows=1, cols=1)
+            table.style = "Table Grid"
+            table.alignment = WD_TABLE_ALIGNMENT.CENTER
+            cell = table.cell(0, 0)
+            hdr_run = cell.paragraphs[0].add_run(clean_latex_text(header, cite_num, False))
+            hdr_run.bold = True
+            hdr_run.font.size = Pt(10)
+            items = re.split(r"\\item\b", algorithm_body)[1:]
+            assert len(items) == 22
+            for number, item in enumerate(items, 1):
+                item = re.sub(r"\\end\{(?:enumerate|algorithmblock)\}", "", item)
+                p_alg = cell.add_paragraph()
+                p_alg.paragraph_format.space_after = Pt(2)
+                r_num = p_alg.add_run(f"{number:2d}: ")
+                r_num.bold = True
+                add_formatted_text(p_alg, clean_latex_text(item, cite_num, True))
+                for run in p_alg.runs:
+                    run.font.size = Pt(9.5)
+            doc.add_paragraph()
         elif part_str.startswith(r"\begin{equation}"):
             eq_idx += 1
             eq_body = part_str.replace(r"\begin{equation}", "").replace(r"\end{equation}", "")
@@ -365,11 +391,11 @@ def build_docx() -> None:
         rp.add_run(ref_str)
 
     # Gate checks before saving
-    assert len(doc.inline_shapes) == 6, f"Expected 6 embedded figures, got {len(doc.inline_shapes)}"
-    assert len(doc.tables) == 5, f"Expected 5 tables, got {len(doc.tables)}"
-    for p in doc.paragraphs:
+    assert len(doc.inline_shapes) == 9, f"Expected 9 embedded figures, got {len(doc.inline_shapes)}"
+    assert len(doc.tables) == 6, f"Expected 6 tables, got {len(doc.tables)}"
+    for p in list(doc.paragraphs) + [p for table in doc.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]:
         assert "\\" not in p.text, f"Backslash residue in paragraph: {p.text}"
-        for tag in ("sec:", "fig:", "tab:", "eq:"):
+        for tag in ("sec:", "fig:", "tab:", "eq:", "alg:"):
             assert tag not in p.text, f"Unresolved label {tag} in paragraph: {p.text}"
 
     doc.save(str(OUT_DOCX))

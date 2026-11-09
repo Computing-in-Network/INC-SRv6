@@ -36,6 +36,12 @@
 
 \date{November 2026}
 
+\newcounter{incalgorithm}
+\newenvironment{algorithmblock}[1]{%
+  \par\medskip\refstepcounter{incalgorithm}\noindent\hrule\smallskip
+  \noindent\textbf{#1}\par\smallskip\begingroup\small
+}{\endgroup\smallskip\hrule\medskip}
+
 \begin{document}
 
 \maketitle
@@ -97,12 +103,12 @@ In-network computing (INC)~\cite{sapio2017innetwork,ports2019when} and In-Band N
 \label{sec:model}
 
 \subsection{3D Dynamic UAV Network Pure-L3 Model}
-We consider a pure network-layer (L3) model of $N = 200$ airborne SRv6 routers $\mathcal{V} = \{0, 1, \dots, N-1\}$ moving inside a bounded 3D operational volume $\mathcal{A} = [0, 1500]\text{ m} \times [0, 1500]\text{ m} \times [0, 300]\text{ m}$, as illustrated in Figure~\ref{fig:scenario}a. Each UAV $u \in \mathcal{V}$ follows a continuous, piecewise-linear 3D random waypoint trajectory $\mathbf{p}_u(t) \in \mathcal{A}$ parameterized by nominal cruise speed profiles $v_{\text{nom}} \in \{15, 25, 35, 45\}$~m/s (with per-leg speeds sampled uniformly from $[10, 20]$, $[20, 30]$, $[30, 40]$, and $[35, 50]$~m/s, respectively).
+We consider a pure network-layer (L3) model of $N = 200$ airborne SRv6 routers $\mathcal{V} = \{0, 1, \dots, N-1\}$ moving inside a bounded 3D operational volume $\mathcal{A} = [0, 1500]\text{ m} \times [0, 1500]\text{ m} \times [0, 300]\text{ m}$, as illustrated in Figure~\ref{fig:scenario}. Each UAV $u \in \mathcal{V}$ follows a continuous, piecewise-linear 3D random waypoint trajectory $\mathbf{p}_u(t) \in \mathcal{A}$ parameterized by nominal cruise speed profiles $v_{\text{nom}} \in \{15, 25, 35, 45\}$~m/s (with per-leg speeds sampled uniformly from $[10, 20]$, $[20, 30]$, $[30, 40]$, and $[35, 50]$~m/s, respectively).
 
 \begin{figure}[t!]
     \centering
-    \includegraphics[width=0.98\textwidth]{figures/fig1_uav_srv6_scenario.png}
-    \caption{\textbf{INC-SRv6 system scenario and in-network packet header architecture.} (\textbf{a})~A 3D dynamic UAV mesh network ($N=200$ UAVs in $1500 \times 1500 \times 300$~m airspace with $R=220$~m L3 communication range) experiencing a central L3 relay/link outage zone. Bounded \texttt{EXPLORE} packets ($\texttt{split\_rem}=2$, $\le 4$ branches) route around the outage while recording traversed SIDs into \texttt{SRH.segment\_list[SL]}; the destination returns a deterministic unicast \texttt{SRH-ACK} along \texttt{IPv6.DA = SRH.segment\_list[SL]}, enabling high-confidence \texttt{DATA} forwarding ($\max_v w > 0.51$). (\textbf{b})~Standard RFC~8754 \texttt{SRH} layout showing how the \texttt{SL} pointer partitions \texttt{SRH.segment\_list} into the traversed path suffix \texttt{[SL..LastEntry]} for Stage~1 multi-hop learning and pre-allocated slots \texttt{[0..SL-1]} for Stage~3 dynamic SID writes, alongside RFC~9602 32-bit \texttt{uSID} compression.}
+    \includegraphics[width=0.99\textwidth]{figures/fig1_uav_srv6_scenario.png}
+    \caption{\textbf{3D dynamic UAV mesh network scenario ($N=200$ UAVs in $1500\times1500\times300$~m airspace, $R=220$~m L3 contact range) experiencing a central L3 relay/link outage zone.} Bounded \texttt{EXPLORE} packets ($\texttt{split\_rem}=2$, at most four leaf branches) route around the outage while recording traversed SIDs into \texttt{SRH.segment\_list[SL]}. The destination returns a deterministic unicast \texttt{SRH-ACK} along \texttt{IPv6.DA = SRH.segment\_list[SL]}, and high-confidence \texttt{DATA} packets forward along the reinforced path.}
     \label{fig:scenario}
 \end{figure}
 
@@ -116,7 +122,7 @@ where $\text{up}_u(t) \in \{0, 1\}$ indicates whether router $u$ is operational 
 Each directed link $(u \to v) \in \mathcal{E}(t)$ is modeled as a pure L3 point-to-point forwarding pipe with transmission rate $C_{\text{link}} = 10$~Mbps, per-hop SRH header processing latency $d_{\text{proc}} = 20~\mu\text{s}$, distance-dependent speed-of-light propagation delay $d_{\text{prop}}(u, v) = \|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 / (3 \times 10^8\text{ m/s})$, and a bounded first-in-first-out (FIFO) interface transmit queue holding at most $Q_{\max} = 128$ packets (including the packet currently in serialization). When router $u$ dequeues and transmits a packet toward next hop $v$ (\texttt{IPv6.DA == SID($v$)}), the L3 forwarding engine performs an immediate egress reachability check on $(u, v) \in \mathcal{E}(t)$. If $(u, v) \notin \mathcal{E}(t)$ at dequeue time, the hardware/driver immediately signals \texttt{L3\_NEXT\_HOP\_UNREACHABLE($v$)} to Stage~4 of the local routing engine; if the link breaks while the packet is in flight before arrival at $v$, the packet is lost in transit.
 
 \subsection{SRv6 Segment Routing Header (\texttt{SRH}) and \texttt{SL} Pointer Invariant}
-Every INC-SRv6 packet encapsulates an outer IPv6 base header ($40$~bytes) followed by an RFC~8754 Segment Routing Header (\texttt{SRH}, Routing Type~4, $8$-byte fixed header plus populated SID entries), as depicted in Figure~\ref{fig:scenario}b. Let $H_{\max} = 16$ denote the maximum permitted multi-hop path depth, corresponding to at most $H_{\max} + 1 = 17$ segment slots in \texttt{SRH.segment\_list[0..LastEntry]}.
+Every INC-SRv6 packet encapsulates an outer IPv6 base header ($40$~bytes) followed by an RFC~8754 Segment Routing Header (\texttt{SRH}, Routing Type~4, $8$-byte fixed header plus populated SID entries), as depicted in Figure~\ref{fig:mechanism}. Let $H_{\max} = 16$ denote the maximum permitted multi-hop path depth, corresponding to at most $H_{\max} + 1 = 17$ segment slots in \texttt{SRH.segment\_list[0..LastEntry]}.
 
 A central architectural principle of SRv6 (RFC~8754 Section~4.3~\cite{rfc8754}) is that the active segment at any hop is indexed by the integer pointer $\texttt{SL} \in \{0, 1, \dots, \texttt{LastEntry}\}$, maintaining the strict invariant:
 \begin{equation}
@@ -131,7 +137,7 @@ In conventional centralized SRv6, the entire array $\texttt{SRH.segment\_list}[0
 
 The \texttt{SRH.Flags} and \texttt{SRH.Tag} fields carry lightweight in-network control metadata, while each router tracks local per-destination repair state $\texttt{repair}_u(d) \in \{0, 1\}$:
 \begin{itemize}[leftmargin=1.8em]
-    \item \texttt{SRH.Flags}: Encodes the packet processing mode among $\texttt{EXPLORE}$ (forward route discovery probe), $\texttt{ACK}$ (deterministic reverse path confirmation \texttt{SRH-ACK}), and $\texttt{DATA}$ (payload-carrying data packet). Conceptual architectural flags $\texttt{REPAIR}$ and $\texttt{USID}$ shown in Figure~\ref{fig:scenario}b correspond in our pure-L3 implementation to the router's local $\texttt{repair}_u(d)$ state and the protocol-level uSID stride configuration ($B_{\text{stride}} = 4$~bytes).
+    \item \texttt{SRH.Flags}: Encodes the packet processing mode among $\texttt{EXPLORE}$ (forward route discovery probe), $\texttt{ACK}$ (deterministic reverse path confirmation \texttt{SRH-ACK}), and $\texttt{DATA}$ (payload-carrying data packet). Conceptual architectural flags $\texttt{REPAIR}$ and $\texttt{USID}$ shown in Figure~\ref{fig:mechanism} correspond in our pure-L3 implementation to the router's local $\texttt{repair}_u(d)$ state and the protocol-level uSID stride configuration ($B_{\text{stride}} = 4$~bytes).
     \item \texttt{SRH.Tag}: Carries a collision-free 32-bit exploration generation identifier $\texttt{gen\_id}$ (uniquely identifying the originating $(S, D, \text{seq})$ discovery wave) and the remaining branch-cloning budget $\texttt{split\_rem} \in \{0, 1, 2\}$.
 \end{itemize}
 
@@ -142,20 +148,55 @@ To accurately account for on-wire serialization overhead in our pure-L3 packet m
 \end{equation}
 where $N_{\text{pop}}$ is the number of populated SID entries in the transmitted packet, $B_{\text{payload}} = 512$~bytes for \texttt{DATA} ($0$~bytes for \texttt{EXPLORE} and \texttt{SRH-ACK}), and the per-SID stride is $B_{\text{stride}} = 16$~bytes for standard 128-bit SRv6 SIDs or $B_{\text{stride}} = 4$~bytes when RFC~9602 32-bit \texttt{uSID} compression~\cite{rfc9602} is enabled.
 
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/fig2_srh_pointer_mechanism.pdf}
+    \caption{\textbf{INC-SRv6 in-network SRH and \texttt{SL} pointer state register mechanism.} (\textbf{a})~Forward path (\texttt{EXPLORE} / \texttt{DATA}): \texttt{SL} pointer decrement, dynamic SID recording into pre-allocated slots \texttt{[0..SL-1]}, and Stage~1 upstream suffix learning from \texttt{[SL+1..LastEntry]}. (\textbf{b})~Reverse path (unicast \texttt{SRH-ACK}): array reversal at $D$, deterministic \texttt{SL} decrement traversal without routing table lookup, and Stage~1 downstream suffix learning.}
+    \label{fig:mechanism}
+\end{figure}
+
 \section{Proposed INC-SRv6 Four-Stage Packet and \texttt{SL} Pointer Workflow}
 \label{sec:workflow}
 
 \subsection{Overview of the Four-Stage Processing Pipeline}
 Each INC-SRv6 router $u \in \mathcal{V}$ maintains a local neighbor set $\mathcal{N}_u(t)$ (discovered via periodic link-local multicast \texttt{HELLO} beacons every $1.0$~s with a $3.2$~s expiration timeout evaluated on maintenance ticks) and a local normalized routing weight table $w_u(d, v) \in [0, 1]$ for each known destination $d \neq u$ and active neighbor $v \in \mathcal{N}_u(t)$, satisfying $\sum_{v \in \mathcal{N}_u(t)} w_u(d, v) = 1$. In addition, router $u$ tracks the learned hop distance $h_u(d, v)$, last reinforcement timestamp $t_{\text{last}}(u, d)$, and local repair status $\texttt{repair}_u(d)$ per destination.
 
-As shown in Figure~\ref{fig:mechanism}, whenever an SRv6 packet arrives at or originates from router $u$, it is processed sequentially through four engineering stages that operate directly on \texttt{SRH.segment\_list}, the \texttt{SL} pointer, and the local weight table $w_u(\cdot, \cdot)$.
+Figure~\ref{fig:flowchart} and Algorithm~\ref{alg:inc_srv6} summarize the complete router packet processing workflow. Stage~1: Ingress SRH Suffix Learning executes on every arriving packet to extract multi-hop reachability from the traversed SRH suffix. Stage~2: Confidence-Gated Next-Hop Selection \& Bounded Cloning selects outbound next hops for forward \texttt{EXPLORE} and \texttt{DATA} packets (whereas transit \texttt{SRH-ACK} packets bypass routing table lookup). Stage~3: \texttt{SL} Pointer Advancement \& Dynamic SID Write updates \texttt{SRH.segment\_list} and \texttt{IPv6.DA} for each outbound packet. Finally, Stage~4: L3 Link-Down Fast Failover \& Table Aging triggers immediately upon egress link-down detection, alongside lazy exponential aging on table row access.
 
 \begin{figure}[t!]
     \centering
-    \includegraphics[width=0.99\textwidth]{figures/fig2_four_stage_mechanism.png}
-    \caption{\textbf{INC-SRv6 four-stage SRv6 packet and \texttt{SL} pointer processing workflow.} \textbf{Stage~1:} Ingress multi-hop suffix learning extracts upstream or downstream reachability from \texttt{SRH.segment\_list[SL+1..LastEntry]} with generation deduplication (\texttt{Tag.gen\_id}) and shortest hop-distance protection. \textbf{Stage~2:} Confidence-gated selection enforces a strict $\theta=0.51$ gate ($\max_v w_R(D,v) > 0.51$) crossed in a single \texttt{SRH-ACK} pass ($0.25 \to 0.688$), while unconfident packets buffer at the source and trigger least-probed bounded binary cloning ($\texttt{split\_rem}: 2 \to 1 \to 0$, $\le 4$ leaf branches). \textbf{Stage~3:} Forward hops decrement \texttt{SL}, dynamically write the chosen next-hop SID into \texttt{SRH.segment\_list[SL]}, and update \texttt{IPv6.DA}, whereas destination $D$ constructs a reversed \texttt{SRH-ACK} array traversed deterministically via \texttt{SL} decrements. \textbf{Stage~4:} Egress L3 link-down detection immediately zeroes $w(D, v_{\text{fail}})$, renormalizes remaining neighbors, restores $\texttt{SL} \leftarrow \texttt{SL}+1$, overwrites \texttt{SRH.segment\_list[SL]} with the best alternate loop-free candidate $v_{\text{alt}}$, sets $\texttt{Flags.REPAIR}=1$, and applies lazy exponential aging ($\tau = 8.0$~s).}
-    \label{fig:mechanism}
+    \includegraphics[width=0.99\textwidth]{figures/fig3_algorithm_flowchart.pdf}
+    \caption{\textbf{INC-SRv6 router packet and \texttt{SL} pointer processing algorithm flowchart across the four-stage pipeline.}}
+    \label{fig:flowchart}
 \end{figure}
+
+\begin{algorithmblock}{Algorithm 1: INC-SRv6 Four-Stage Router Packet and SL Pointer Processing at Router $u$}
+\label{alg:inc_srv6}
+\begin{enumerate}
+\item \textbf{Input:} Arriving or locally originated SRv6 packet $p$ with target $d = \texttt{SRH.segment\_list}[0]$ at time $t$; local router state $\mathcal{N}_u(t)$, $w_u(\cdot,\cdot)$, $h_u(\cdot,\cdot)$, $\texttt{repair}_u$, seen-generation set, and probe counters $c_{\text{probe}}(\cdot,\cdot)$.
+\item \textbf{Stage 1: Ingress SRH Suffix Learning} (executed on arrival from neighbor $v_{\text{prev}} = \texttt{SRH.segment\_list}[\texttt{SL}+1]$):
+\item Reconcile $w_u(\cdot,\cdot)$ with active neighbors $\mathcal{N}_u(t)$ and apply lazy exponential aging ($\tau = 8.0$~s, $250$~ms active \texttt{DATA} window) via Equation~\eqref{eq:aging}.
+\item \textbf{for each} suffix index $k \in \{\texttt{SL}+1, \dots, \texttt{LastEntry}\}$ with node $x_k = \texttt{SRH.segment\_list}[k]$ at hop distance $h = k - \texttt{SL}$ \textbf{do}
+\item \quad \textbf{if} $(\texttt{Tag.gen\_id}, \texttt{Flags.mode}, x_k)$ is unseen \textbf{and} ($x_k \in \texttt{repair}_u$ \textbf{or} $\max_v w_u(x_k,v) \le \theta$ \textbf{or} $h \le h_u(x_k, v^\star)$) \textbf{then}
+\item \quad \quad Reinforce $w_u(x_k, v_{\text{prev}})$ using step $\alpha(h)$ via Equations~\eqref{eq:alpha}--\eqref{eq:update}; record $h_u(x_k, v_{\text{prev}}) \leftarrow h$; clear $x_k \notin \texttt{repair}_u$ if $\max_v w_u(x_k,v) > \theta = 0.51$.
+\item \textbf{Endpoint Check:} \textbf{if} $\texttt{SL} == 0$ \textbf{or} $u == d$ \textbf{then}
+\item \quad \textbf{if} $\texttt{Flags.mode} == \texttt{DATA}$ \textbf{then} deliver payload at destination $D$ and \textbf{return}; \textbf{else if} $\texttt{Flags.mode} == \texttt{ACK}$ \textbf{then} release confident buffered \texttt{DATA} at source $S$ and \textbf{return}.
+\item \quad \textbf{if} $\texttt{Flags.mode} == \texttt{EXPLORE}$ \textbf{and} $\texttt{Tag.gen\_id}$ is first arrival at $D$ \textbf{then} construct reversed $\texttt{SRH}_{\text{ACK}}$ via Equation~\eqref{eq:ack_reverse} ($\texttt{SL} \leftarrow L-1$) and proceed to Line~19; \textbf{else return}.
+\item \textbf{if} $\texttt{Flags.mode} == \texttt{ACK}$ \textbf{then} bypass Stage~2 table lookup and proceed directly to Line~19.
+\item \textbf{Stage 2: Confidence-Gated Next-Hop Selection \& Bounded Cloning} (for forward \texttt{EXPLORE} and \texttt{DATA}):
+\item Compute loop-free candidate set $\mathcal{C}_u(d) = \{v \in \mathcal{N}_u(t) \mid \text{SID}(v) \notin \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]\}$ via Equation~\eqref{eq:candidates}; suppress duplicate transit \texttt{EXPLORE} of $\texttt{Tag.gen\_id}$.
+\item \textbf{if} $\mathcal{C}_u(d) == \varnothing$ \textbf{then} buffer source \texttt{DATA} in $Q_{\text{pend}}(d)$ (or drop transit packet) and \textbf{return}.
+\item \textbf{if} $d \notin \texttt{repair}_u$ \textbf{and} $\max_{v \in \mathcal{C}_u(d)} w_u(d, v) > \theta = 0.51$ \textbf{then} select single confident next hop $\mathcal{S}_{\text{out}} \leftarrow \{(p, \arg\max_{v \in \mathcal{C}_u(d)} w_u(d,v))\}$.
+\item \textbf{else if} $\texttt{Flags.mode} == \texttt{DATA}$ \textbf{and} $u == S$ \textbf{then} enqueue $p$ in $Q_{\text{pend}}(d)$, trigger cooldown-gated source \texttt{EXPLORE} ($\texttt{split\_rem}=2$), and \textbf{return}.
+\item \textbf{else if} $\texttt{Flags.mode} == \texttt{DATA}$ \textbf{and} $u \neq S$ \textbf{then} select best-effort $\mathcal{S}_{\text{out}} \leftarrow \{(p, \arg\max_{v \in \mathcal{C}_u(d)} w_u(d,v))\}$ and trigger cooldown-gated relay \texttt{EXPLORE}.
+\item \textbf{else} (\texttt{EXPLORE} while unconfident): rank $\mathcal{C}_u(d)$ by ascending $c_{\text{probe}}(d,v)$ and descending $w_u(d,v)$; select up to $K = \min(2, |\mathcal{C}_u(d)|)$ candidates when $\texttt{Tag.split\_rem} > 0$ (else $K=1$) and clone with $\texttt{split\_rem} \leftarrow \texttt{split\_rem} - 1$ via Equation~\eqref{eq:cloning} ($\le 4$ leaf branches).
+\item \textbf{Stage 3: SL Pointer Advancement \& Dynamic SID Write} (for each outbound $(p_{\text{out}}, v_{\text{next}}) \in \mathcal{S}_{\text{out}}$):
+\item Retain pre-hop SRH snapshot of $p_{\text{out}}$. \textbf{if} $\texttt{Flags.mode} == \texttt{ACK}$ \textbf{then} decrement $\texttt{SL} \leftarrow \texttt{SL} - 1$ and set $\texttt{IPv6.DA} \leftarrow \texttt{SRH}_{\text{ACK}}\texttt{.segment\_list}[\texttt{SL}]$ via Equation~\eqref{eq:ack_step}; \textbf{else if} $v_{\text{next}} == d$ \textbf{then} compact unused slots and set $\texttt{SL} \leftarrow 0$; \textbf{else} decrement $\texttt{SL} \leftarrow \texttt{SL} - 1$ and write $\texttt{SRH.segment\_list}[\texttt{SL}] \leftarrow \text{SID}(v_{\text{next}})$ via Equation~\eqref{eq:forward_sl}.
+\item \textbf{Egress Link Check:} \textbf{if} $(u, v_{\text{next}}) \in \mathcal{E}(t)$ \textbf{then} enqueue and serialize $p_{\text{out}}$ on directed link FIFO $(u \to v_{\text{next}})$.
+\item \textbf{else} (\textbf{Stage 4: L3 Link-Down Fast Failover}): remove $v_{\text{fail}} = v_{\text{next}}$ from $\mathcal{N}_u(t)$, mark $d \in \texttt{repair}_u$, zero $w_u(\cdot, v_{\text{fail}}) \leftarrow 0$ and renormalize via Equation~\eqref{eq:failover_norm}, and restore the pre-hop SRH snapshot ($\texttt{SL} \leftarrow \texttt{SL} + 1$).
+\item \quad \textbf{if} $\texttt{Flags.mode} == \texttt{ACK}$ \textbf{then} drop $p_{\text{out}}$; \textbf{else if} $\texttt{Flags.mode} == \texttt{DATA}$ \textbf{and} $u == S$ \textbf{then} buffer $p_{\text{out}}$ in $Q_{\text{pend}}(d)$ and emit bypass-cooldown \texttt{EXPLORE}; \textbf{else} select best remaining $v_{\text{alt}} \in \mathcal{C}_u(d)$ (with $\texttt{split\_rem}=0$ for \texttt{EXPLORE}, plus bypass-cooldown probe for relay \texttt{DATA}) and repeat Stage~3 toward $v_{\text{alt}}$.
+\end{enumerate}
+\end{algorithmblock}
 
 \subsection{Stage 1: Ingress SRH Suffix Learning (Multi-Hop Path Extraction)}
 \label{sec:stage1}
@@ -168,8 +209,8 @@ with time constant $\tau = 8.0$~s, followed by normalization $\sum_{v \in \mathc
 
 Next, router $u$ inspects the arriving packet's SRH suffix $\texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$. By construction of Equation~\eqref{eq:sl_invariant}, $\texttt{SRH.segment\_list}[\texttt{SL}] = \text{SID}(u)$, and $\texttt{SRH.segment\_list}[\texttt{SL}+1] = \text{SID}(v_{\text{prev}})$ is the immediate L3 neighbor from which the packet arrived. For every suffix index $k \in \{\texttt{SL}+1, \dots, \texttt{LastEntry}\}$, the node $x_k = \texttt{SRH.segment\_list}[k]$ lies at an exact hop distance $h = k - \texttt{SL} \ge 1$ from $u$ via neighbor $v_{\text{prev}}$:
 \begin{itemize}[leftmargin=1.8em]
-    \item On a forward \texttt{EXPLORE} or \texttt{DATA} packet arriving from upstream neighbor $A$, the suffix $\texttt{SRH.segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$ lists the upstream relays and source $S$ (e.g., $[A, S]$ at $h=1, 2$ in Figure~\ref{fig:mechanism}, Stage~1), enabling $u$ to learn reverse routes toward $A$ and $S$ via neighbor $A$.
-    \item On a reverse \texttt{SRH-ACK} packet arriving from downstream neighbor $C$, the suffix $\texttt{SRH.segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$ lists the downstream relays and destination $D$ (e.g., $[C, D]$ at $h=1, 2$ in Figure~\ref{fig:mechanism}, Stage~1), enabling $u$ to learn forward routes toward $C$ and $D$ via neighbor $C$.
+    \item On a forward \texttt{EXPLORE} or \texttt{DATA} packet arriving from upstream neighbor $A$, the suffix $\texttt{SRH.segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$ lists the upstream relays and source $S$ (e.g., $[A, S]$ at $h=1, 2$ in Figure~\ref{fig:mechanism}), enabling $u$ to learn reverse routes toward $A$ and $S$ via neighbor $A$.
+    \item On a reverse \texttt{SRH-ACK} packet arriving from downstream neighbor $C$, the suffix $\texttt{SRH.segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$ lists the downstream relays and destination $D$ (e.g., $[C, D]$ at $h=1, 2$ in Figure~\ref{fig:mechanism}), enabling $u$ to learn forward routes toward $C$ and $D$ via neighbor $C$.
 \end{itemize}
 
 To prevent late-arriving, circuitous exploration branches of the same discovery wave from overwriting a shorter path already learned from an earlier branch, Stage~1 enforces two safeguards for each suffix target $x_k$:
@@ -188,11 +229,11 @@ and applies the convex linear reinforcement update (clearing $x_k$ from $\texttt
     w_u^+(x_k, v) = (1 - \alpha(h))\, w_u(x_k, v) + \alpha(h)\, \mathbb{I}(v = v_{\text{prev}}), \qquad \forall v \in \mathcal{N}_u(t).
     \label{eq:update}
 \end{equation}
-Crucially, because $\alpha(h) > 0.52$ for all $1 \le h \le 16$ (with $\alpha(1) = 0.85$ and $\alpha(2) = 0.685$), even from a uniform prior $1/m$, a single \texttt{SRH-ACK} reinforces the chosen next hop strictly above $\theta = 0.51$ at any hop distance (for example, from a 4-neighbor prior $0.25$, $w_u^+(D, C) = 0.8875$ at $h=1$ and $0.76375$ at $h=2$; Figure~\ref{fig:mechanism}, Stage~2 illustrates a conservative $>0.51$ threshold crossing), opening the confidence gate in a single round-trip time (RTT).
+Crucially, because $\alpha(h) > 0.52$ for all $1 \le h \le 16$ (with $\alpha(1) = 0.85$ and $\alpha(2) = 0.685$), even from a uniform prior $1/m$, a single \texttt{SRH-ACK} reinforces the chosen next hop strictly above $\theta = 0.51$ at any hop distance (for example, from a 4-neighbor prior $0.25$, $w_u^+(D, C) = 0.8875$ at $h=1$ and $0.76375$ at $h=2$; Figure~\ref{fig:stage2}a illustrates the single-pass threshold crossing from 0.250 to 0.764 at $h=2$), opening the confidence gate in a single round-trip time (RTT).
 
 \subsection{Stage 2: Confidence-Gated Next-Hop Selection and Bounded Cloning}
 \label{sec:stage2}
-After Stage~1 suffix learning, if router $u$ is not the final target of the packet ($\texttt{SL} > 0$ and $\texttt{SRH.segment\_list}[0] = d \neq u$), Stage~2 selects the outbound next hop(s) by filtering out all already-visited nodes present in the traversed suffix $V_{\text{visited}} = \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$ to guarantee strict loop freedom:
+Figure~\ref{fig:stage2} illustrates the confidence gate and bounded cloning. After Stage~1 suffix learning, if router $u$ is not the final target of the packet ($\texttt{SL} > 0$ and $\texttt{SRH.segment\_list}[0] = d \neq u$), Stage~2 selects the outbound next hop(s) by filtering out all already-visited nodes present in the traversed suffix $V_{\text{visited}} = \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$ to guarantee strict loop freedom:
 \begin{equation}
     \mathcal{C}_u(d) = \left\{ v \in \mathcal{N}_u(t) \;\middle|\; \text{SID}(v) \notin V_{\text{visited}} \right\}.
     \label{eq:candidates}
@@ -213,9 +254,16 @@ If $\mathcal{C}_u(d) = \varnothing$, transit packets are dropped and source \tex
     Because source \texttt{EXPLORE} packets initialize $\texttt{Tag.split\_rem} = 2$, binary splitting can occur at most twice along any path ($2 \to 1 \to 0$), strictly bounding each exploration wave to at most $2^2 = 4$ leaf branches instead of $O(N)$ flooding.
 \end{itemize}
 
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig4_stage2_discovery.pdf}
+    \caption{\textbf{Stage 2: Confidence-Gated Next-Hop Selection and Bounded Cloning.} (\textbf{a})~Single-pass confidence gate ($\theta=0.51$) crossed in one RTT upon the first arriving \texttt{SRH-ACK} at $h=2$ ($\alpha(2)=0.685$, elevating $w_u(D,C)$ from $0.250$ to $0.764$). (\textbf{b})~Least-probed bounded binary cloning tree ($\texttt{split\_rem}: 2\to1\to0$) restricting each unconfident exploration wave to at most $4$ leaf branches.}
+    \label{fig:stage2}
+\end{figure}
+
 \subsection{Stage 3: \texttt{SL} Pointer Advancement and Deterministic \texttt{SRH-ACK} Reversal}
 \label{sec:stage3}
-Once Stage~2 selects an outbound next hop $v_{\text{next}} \in \mathcal{N}_u(t)$, Stage~3 executes the SRH pointer transition according to the packet mode (Figure~\ref{fig:mechanism}, Stage~3):
+Once Stage~2 selects an outbound next hop $v_{\text{next}} \in \mathcal{N}_u(t)$, Stage~3 executes the SRH pointer transition according to the packet mode (Figure~\ref{fig:mechanism}):
 
 \begin{enumerate}[leftmargin=1.8em]
     \item \textbf{Source SRH Allocation:} When source $S$ originates a forward \texttt{EXPLORE} or \texttt{DATA} packet toward destination $D$, it allocates a 17-slot logical segment array with $\texttt{LastEntry} = H_{\max} = 16$, sets $\texttt{SL} = 16$, writes the final target $\texttt{SRH.segment\_list}[0] = \text{SID}(D)$, and records its own identifier at the top of the suffix: $\texttt{SRH.segment\_list}[16] = \text{SID}(S)$.
@@ -239,7 +287,7 @@ Once Stage~2 selects an outbound next hop $v_{\text{next}} \in \mathcal{N}_u(t)$
 
 \subsection{Stage 4: L3 Link-Down Fast Failover and Lazy Table Aging}
 \label{sec:stage4}
-When the L3 egress check at router $u$ detects that the selected next hop $v_{\text{fail}} = \texttt{IPv6.DA}$ is unreachable at transmission time ($(u, v_{\text{fail}}) \notin \mathcal{E}(t)$), waiting for periodic \texttt{HELLO} expiration ($3.2$~s) would create a multi-second blackhole. Instead, Stage~4 executes an immediate in-network state recovery and fast failover sequence (Figure~\ref{fig:mechanism}, Stage~4):
+When the L3 egress check at router $u$ detects that the selected next hop $v_{\text{fail}} = \texttt{IPv6.DA}$ is unreachable at transmission time ($(u, v_{\text{fail}}) \notin \mathcal{E}(t)$), waiting for periodic \texttt{HELLO} expiration ($3.2$~s) would create a multi-second blackhole. Instead, Stage~4 executes an immediate in-network state recovery and fast failover sequence (Figure~\ref{fig:stage4}):
 \begin{enumerate}[leftmargin=1.8em]
     \item \textbf{Immediate Neighbor Invalidation and Renormalization:} Router $u$ immediately removes $v_{\text{fail}}$ from $\mathcal{N}_u(t)$, marks affected destinations $d \in \texttt{repair}_u$, and zeroes $v_{\text{fail}}$'s routing weight across all destinations $d$:
     \begin{equation}
@@ -254,6 +302,13 @@ When the L3 egress check at router $u$ detects that the selected next hop $v_{\t
         \item For a failed \texttt{SRH-ACK} packet, because its reverse segment list is fixed to the discovered path, the packet is dropped upon link breakage.
     \end{itemize}
 \end{enumerate}
+
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig5_stage4_failover.pdf}
+    \caption{\textbf{Stage 4: L3 Link-Down Fast Failover and Table Aging.} (\textbf{a})~Local egress outage detection ($(R,v_{\text{fail}})\notin \mathcal{E}(t)$), alternate reroute to $v_{\text{alt}}\in \mathcal{C}_R(D)$, and lazy exponential table aging ($\tau=8.0$~s). (\textbf{b})~Three-step pre-hop SRH snapshot restoration ($\texttt{SL}\leftarrow14$), failed neighbor weight zeroing and renormalization, and in-flight header rewrite toward $v_{\text{alt}}$.}
+    \label{fig:stage4}
+\end{figure}
 
 \section{Performance Evaluation}
 \label{sec:evaluation}
