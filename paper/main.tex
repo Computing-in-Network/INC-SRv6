@@ -128,8 +128,8 @@ We consider a pure network-layer (L3) model of $N = 200$ airborne SRv6 routers $
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{figures/fig1_uav_srv6_scenario.png}
-    \caption{\textbf{3D dynamic UAV mesh network scenario ($N=200$ UAVs in $1500\times1500\times300$~m airspace, $R=220$~m L3 contact range) experiencing a central L3 relay/link outage zone.} Bounded \texttt{EXPLORE} packets ($\texttt{split\_rem}=2$, at most four leaf branches) route around the outage while recording traversed SIDs into \texttt{SRH.segment\_list[SL]}. The destination returns a deterministic unicast \texttt{SRH-ACK} along \texttt{IPv6.DA = SRH.segment\_list[SL]}, and high-confidence \texttt{DATA} packets forward along the reinforced path.}
+    \includegraphics[width=0.98\textwidth]{figures/fig1_uav_srv6_scenario.pdf}
+    \caption{\textbf{Illustrative route around a relay outage in the dynamic UAV mesh.} Solid blue arrows show forward exploration and subsequent DATA forwarding; dashed green arrows show the reverse ACK on the recorded path. The schematic shows a representative route rather than all 200 UAVs or the complete exploration tree. The modeled airspace is $1500\times1500\times300$~m with a 220~m L3 contact range.}
     \label{fig:scenario}
 \end{figure}
 
@@ -195,7 +195,7 @@ $A\to S$ (ACK) & 0 & 0 & $[\mathbf{S},A,B,D]$ & 0 & 112 / 64 \\
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig2_srh_pointer_mechanism.pdf}
-    \caption{\textbf{INC-SRv6 in-network SRH and \texttt{SL} pointer state register mechanism.} (\textbf{a})~Forward path (\texttt{EXPLORE} / \texttt{DATA}): \texttt{SL} pointer decrement, dynamic SID recording into pre-allocated slots \texttt{[0..SL-1]}, and Stage~1 upstream suffix learning from \texttt{[SL+1..LastEntry]}. (\textbf{b})~Reverse path (unicast \texttt{SRH-ACK}): array reversal at $D$, deterministic \texttt{SL} decrement traversal without routing table lookup, and Stage~1 downstream suffix learning.}
+    \caption{\textbf{Forward and reverse SRH pointer states on an illustrative three-hop path.} Rows show arrival states, with $\texttt{IPv6.DA}=\texttt{segment\_list[SL]}$ throughout. Forwarding writes the next SID after decrementing $\texttt{SL}$; direct delivery compacts unused slots. The reverse ACK uses the fixed reversed array. Stage~1 learns from the suffix after the current pointer.}
     \label{fig:mechanism}
 \end{figure}
 
@@ -373,7 +373,7 @@ Repair acts at the node observing the failed egress. For example, if $B\to D$ br
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/fig5_stage4_failover.pdf}
-    \caption{\textbf{Stage 4: L3 Link-Down Fast Failover and Table Aging.} (\textbf{a})~Local egress outage detection ($(R,v_{\text{fail}})\notin \mathcal{E}(t)$), alternate reroute to $v_{\text{alt}}\in \mathcal{C}_R(D)$, and lazy exponential table aging ($\tau=8.0$~s). (\textbf{b})~Three-step pre-hop SRH snapshot restoration ($\texttt{SL}\leftarrow14$), failed neighbor weight zeroing and renormalization, and in-flight header rewrite toward $v_{\text{alt}}$.}
+    \caption{\textbf{Local link-down recovery and pointer restoration.} (\textbf{a})~Relay $R$ detects a failed next hop $F$ and selects a loop-free alternate $V$. (\textbf{b})~The failed attempt advances $\texttt{SL}$ from 14 to 13; restoring the pre-hop snapshot before rewriting the alternate prevents an extra pointer decrement. Failed-neighbor removal and weight renormalization accompany repair; inactive weights age toward uniform with $\tau=8$~s.}
     \label{fig:stage4}
 \end{figure}
 

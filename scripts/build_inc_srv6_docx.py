@@ -428,7 +428,26 @@ def build_docx() -> None:
                     raise FileNotFoundError(f"Missing figure PNG: {png_path}")
                 p_img = doc.add_paragraph()
                 p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                p_img.add_run().add_picture(str(png_path), width=Inches(6.2))
+                shape = p_img.add_run().add_picture(str(png_path), width=Inches(6.2))
+                # Office uses the editable vector SVG; older readers retain PNG.
+                svg_path = png_path.with_suffix('.svg')
+                if svg_path.exists():
+                    from docx.opc.part import Part
+                    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+                    from docx.oxml import OxmlElement
+                    from docx.oxml.ns import qn
+                    from lxml.etree import Element
+                    package = doc.part.package
+                    part = Part(package.next_partname('/word/media/vector%d.svg'),
+                                'image/svg+xml', svg_path.read_bytes(), package)
+                    rid = doc.part.relate_to(part, RT.IMAGE)
+                    blip = shape._inline.xpath('.//a:blip')[0]
+                    ext_list = OxmlElement('a:extLst')
+                    ext = OxmlElement('a:ext')
+                    ext.set('uri', '{96DAC541-7B7A-43D3-8B79-37D633B846F1}')
+                    svg = Element('{http://schemas.microsoft.com/office/drawing/2016/SVG/main}svgBlip')
+                    svg.set(qn('r:embed'), rid)
+                    ext.append(svg); ext_list.append(ext); blip.append(ext_list)
             if cap_m:
                 p_cap = doc.add_paragraph()
                 p_cap.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
