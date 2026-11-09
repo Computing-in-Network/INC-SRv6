@@ -28,6 +28,10 @@ plt.rcParams.update({
     "legend.fontsize": 8.5,
     "figure.dpi": 300,
     "savefig.dpi": 300,
+    "pdf.fonttype": 42,
+    "svg.fonttype": "none",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
     "axes.grid": True,
     "grid.alpha": 0.28,
     "grid.linestyle": "--",
@@ -145,6 +149,7 @@ def plot_fig3_mobility(summary: dict) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig3_mobility_scaling.png", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig3_mobility_scaling.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig3_mobility_scaling.svg", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -225,6 +230,7 @@ def plot_fig4_fault_resilience(summary: dict) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig4_fault_resilience.png", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig4_fault_resilience.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig4_fault_resilience.svg", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -307,6 +313,7 @@ def plot_fig5_overhead_usid(summary: dict) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig5_overhead_usid.png", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig5_overhead_usid.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig5_overhead_usid.svg", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -393,6 +400,7 @@ def plot_fig6_ablation(summary: dict) -> None:
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig6_ablation_study.png", bbox_inches="tight")
     fig.savefig(FIG_DIR / "fig6_ablation_study.pdf", bbox_inches="tight")
+    fig.savefig(FIG_DIR / "fig6_ablation_study.svg", bbox_inches="tight")
     plt.close(fig)
 
 

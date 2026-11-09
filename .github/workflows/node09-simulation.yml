@@ -124,7 +124,18 @@ jobs:
       - name: Regenerate publication figures only (4 slots)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'plot_figures' }}
         run: |
-          /home/rzy/research/bin/node09-ts-run 4 bash -lc "python3 scripts/plot_paper_figures.py"
+          /home/rzy/research/bin/node09-ts-run 4 bash -lc '
+            set -euo pipefail
+            python3 scripts/plot_clean_schematics.py
+            python3 scripts/plot_paper_figures.py
+            python3 scripts/build_inc_srv6_docx.py
+            cd paper
+            pdflatex -interaction=nonstopmode -halt-on-error main.tex > build-pass1.log
+            bibtex main > build-bibtex.log
+            pdflatex -interaction=nonstopmode -halt-on-error main.tex > build-pass2.log
+            pdflatex -interaction=nonstopmode -halt-on-error main.tex > build-pass3.log
+          '
+
 
       - name: Upload GitHub Actions artifact receipt
         if: ${{ github.event_name == 'workflow_dispatch' }}
@@ -142,4 +153,8 @@ jobs:
             results/modal_stage/**/*.tar.gz
             paper/figures/*.png
             paper/figures/*.pdf
+            paper/figures/*.svg
+            paper/main.pdf
+            paper/INC_SRv6_Electronics_Draft.docx
+            paper/build-*.log
           if-no-files-found: warn
