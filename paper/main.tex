@@ -572,10 +572,22 @@ The cross-regime result combines signaling efficiency with stable packet latency
 
 From an engineering deployment perspective, all four stages map naturally onto programmable IPv6 dataplanes such as Linux kernel \texttt{seg6\_local} eBPF hooks~\cite{lebek2021ebpf} or P4 programmable switches. The pure-L3 evaluation isolates network-layer routing mechanics. In airborne radios, lower-layer link-loss notifications or BFD (Bidirectional Forwarding Detection) micro-sessions provide the Stage~4 trigger: total repair latency is determined by that trigger latency plus the measured $52.24~\mu\text{s}$ Stage~4 pointer restoration and alternate selection budget. This reference-implementation budget includes test-fixture route setup and neighbor weight renormalization. Future work will extend INC-SRv6 to multi-constrained quality-of-service (QoS) path selection and hardware-in-the-loop testbed validation using Linux eBPF SRv6 routers.
 
-\section*{Data Availability Statement}
-All source code for the pure-L3 discrete-event simulator, the INC-SRv6 protocol implementation, the 64 deterministic unit tests, the CPU microbenchmark, and the 1,100-run simulation dataset are openly available in the project repository.
+\vspace{6pt}
 
-\bibliographystyle{unsrt}
+\authorcontributions{Conceptualization, Z.R.; methodology, Z.R.; software, Z.R.; validation, Z.R.; formal analysis, Z.R.; investigation, Z.R.; data curation, Z.R.; writing---original draft preparation, Z.R.; writing---review and editing, Z.R.; visualization, Z.R. All authors have read and agreed to the published version of the manuscript.}
+
+\funding{This research received no external funding.}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\dataavailability{All source code for the pure-L3 discrete-event simulator, the INC-SRv6 protocol implementation, the 64 deterministic unit tests, the CPU microbenchmark, and the 1,100-run simulation dataset are openly available in the project repository.}
+
+\conflictsofinterest{The authors declare no conflict of interest.}
+
+\reftitle{References}
+\externalbibliography{yes}
 \bibliography{references}
 
 \end{document}

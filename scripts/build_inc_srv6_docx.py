@@ -229,16 +229,45 @@ def build_docx() -> None:
     )
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    body = tex.split(r"\maketitle", 1)[1].split(r"\bibliographystyle", 1)[0]
+    if r"\maketitle" in tex:
+        body = tex.split(r"\maketitle", 1)[1].split(r"\bibliographystyle", 1)[0]
+    else:
+        body = tex.split(r"\begin{document}", 1)[1]
+        for end_marker in (r"\reftitle{References}", r"\externalbibliography", r"\bibliographystyle", r"\bibliography{"):
+            if end_marker in body:
+                body = body.split(end_marker, 1)[0]
     body = re.sub(r"\\vspace\{[^}]+\}|\\hrule", "", body)
 
-    # Extract abstract
+    # Extract abstract and keywords (either \begin{abstract} or MDPI \abstract{...} / \keyword{...})
     abs_m = re.search(r"\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}", body)
     if abs_m:
         doc.add_heading("Abstract", level=1)
         p_abs = doc.add_paragraph()
         add_formatted_text(p_abs, clean_latex_text(abs_m.group(1), cite_num))
         body = body.replace(abs_m.group(0), "")
+    else:
+        mdpi_abs = re.search(r"\\abstract\{([\s\S]*?)\}\s*\\keyword\{([\s\S]*?)\}", tex)
+        if mdpi_abs:
+            doc.add_heading("Abstract", level=1)
+            p_abs = doc.add_paragraph()
+            add_formatted_text(p_abs, clean_latex_text(mdpi_abs.group(1), cite_num))
+            p_kw = doc.add_paragraph()
+            add_formatted_text(
+                p_kw,
+                clean_latex_text(r"\textbf{Keywords:} " + mdpi_abs.group(2) + ".", cite_num),
+            )
+
+    # Convert MDPI backmatter macros into standard sections/paragraphs for DOCX
+    body = re.sub(
+        r"\\(?:authorcontributions|funding|institutionalreview|informedconsent|conflictsofinterest)\{[\s\S]*?\}\s*",
+        "",
+        body,
+    )
+    body = re.sub(
+        r"\\dataavailability\{([\s\S]*?)\}",
+        r"\\section*{Data Availability Statement}\n\1",
+        body,
+    )
 
     # Convert \begin{itemize}[...] / \begin{enumerate}[...] wrapper tags into clean paragraphs
     # while keeping \item markers and \begin{equation} blocks at top level
