@@ -266,7 +266,8 @@ def build_docx() -> None:
         for end_marker in (r"\reftitle{References}", r"\externalbibliography", r"\bibliographystyle", r"\bibliography{"):
             if end_marker in body:
                 body = body.split(end_marker, 1)[0]
-    body = re.sub(r"\\vspace\{[^}]+\}|\\hrule", "", body)
+    body = re.sub(r"\\vspace\{[^}]+\}|\\hrule|\\PublishersNote\{\}", "", body)
+    body = re.sub(r"\\begin\{adjustwidth\}\{[^}]*\}\{[^}]*\}|\\end\{adjustwidth\}", "", body)
     body = re.sub(r"\\paragraph\{([^{}]+)\}", r"\\textbf{\1}", body)
 
     # Extract abstract and keywords (either \begin{abstract} or MDPI \abstract{...} / \keyword{...})
