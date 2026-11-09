@@ -30,14 +30,13 @@ LABEL_MAP = {
     "sec:evaluation": "Section 5",
     "sec:conclusion": "Section 6",
     "fig:scenario": "1",
-    "fig:ablation": "9",
-    "fig:overhead": "8",
-    "fig:faults": "7",
-    "fig:mobility": "6",
-    "fig:stage4": "5",
-    "fig:stage2": "4",
-    "fig:flowchart": "3",
     "fig:mechanism": "2",
+    "fig:stage2": "3",
+    "fig:stage4": "4",
+    "fig:mobility": "5",
+    "fig:faults": "6",
+    "fig:overhead": "7",
+    "fig:ablation": "8",
     "tab:params": "1",
     "tab:scenarios": "2",
     "tab:main_results": "3",
@@ -391,7 +390,7 @@ def build_docx() -> None:
         rp.add_run(ref_str)
 
     # Gate checks before saving
-    assert len(doc.inline_shapes) == 9, f"Expected 9 embedded figures, got {len(doc.inline_shapes)}"
+    assert len(doc.inline_shapes) == 8, f"Expected 8 embedded figures, got {len(doc.inline_shapes)}"
     assert len(doc.tables) == 6, f"Expected 6 tables, got {len(doc.tables)}"
     for p in list(doc.paragraphs) + [p for table in doc.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]:
         assert "\\" not in p.text, f"Backslash residue in paragraph: {p.text}"

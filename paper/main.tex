@@ -161,14 +161,7 @@ where $N_{\text{pop}}$ is the number of populated SID entries in the transmitted
 \subsection{Overview of the Four-Stage Processing Pipeline}
 Each INC-SRv6 router $u \in \mathcal{V}$ maintains a local neighbor set $\mathcal{N}_u(t)$ (discovered via periodic link-local multicast \texttt{HELLO} beacons every $1.0$~s with a $3.2$~s expiration timeout evaluated on maintenance ticks) and a local normalized routing weight table $w_u(d, v) \in [0, 1]$ for each known destination $d \neq u$ and active neighbor $v \in \mathcal{N}_u(t)$, satisfying $\sum_{v \in \mathcal{N}_u(t)} w_u(d, v) = 1$. In addition, router $u$ tracks the learned hop distance $h_u(d, v)$, last reinforcement timestamp $t_{\text{last}}(u, d)$, and local repair status $\texttt{repair}_u(d)$ per destination.
 
-Figure~\ref{fig:flowchart} and Algorithm~\ref{alg:inc_srv6} summarize the complete router packet processing workflow. Stage~1: Ingress SRH Suffix Learning executes on every arriving packet to extract multi-hop reachability from the traversed SRH suffix. Stage~2: Confidence-Gated Next-Hop Selection \& Bounded Cloning selects outbound next hops for forward \texttt{EXPLORE} and \texttt{DATA} packets (whereas transit \texttt{SRH-ACK} packets bypass routing table lookup). Stage~3: \texttt{SL} Pointer Advancement \& Dynamic SID Write updates \texttt{SRH.segment\_list} and \texttt{IPv6.DA} for each outbound packet. Finally, Stage~4: L3 Link-Down Fast Failover \& Table Aging triggers immediately upon egress link-down detection, alongside lazy exponential aging on table row access.
-
-\begin{figure}[t!]
-    \centering
-    \includegraphics[width=0.99\textwidth]{figures/fig3_algorithm_flowchart.pdf}
-    \caption{\textbf{INC-SRv6 router packet and \texttt{SL} pointer processing algorithm flowchart across the four-stage pipeline.}}
-    \label{fig:flowchart}
-\end{figure}
+Algorithm~\ref{alg:inc_srv6} summarizes the complete router packet processing workflow. Stage~1: Ingress SRH Suffix Learning executes on every arriving packet to extract multi-hop reachability from the traversed SRH suffix. Stage~2: Confidence-Gated Next-Hop Selection \& Bounded Cloning selects outbound next hops for forward \texttt{EXPLORE} and \texttt{DATA} packets (whereas transit \texttt{SRH-ACK} packets bypass routing table lookup). Stage~3: \texttt{SL} Pointer Advancement \& Dynamic SID Write updates \texttt{SRH.segment\_list} and \texttt{IPv6.DA} for each outbound packet. Finally, Stage~4: L3 Link-Down Fast Failover \& Table Aging triggers immediately upon egress link-down detection, alongside lazy exponential aging on table row access.
 
 \begin{algorithmblock}{Algorithm 1: INC-SRv6 Four-Stage Router Packet and SL Pointer Processing at Router $u$}
 \label{alg:inc_srv6}

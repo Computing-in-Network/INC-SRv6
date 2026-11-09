@@ -348,162 +348,8 @@ def draw_fig2_srh_mechanism() -> None:
     plt.close(fig)
 
 
-def draw_fig3_algorithm_flowchart() -> None:
-    """Generate Fig. 3: INC-SRv6 Router Packet Processing Algorithm Flowchart."""
-    fig, ax = plt.subplots(figsize=(13.5, 7.2))
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.axis("off")
-
-    ax.text(
-        0.5,
-        0.968,
-        "INC-SRv6 Router Packet & SL Pointer Processing Algorithm Flowchart",
-        ha="center",
-        va="center",
-        fontsize=13.2,
-        fontweight="bold",
-        color="#0F172A",
-    )
-
-    # 1. Start node
-    add_box(
-        ax, 0.26, 0.880, 0.48, 0.058,
-        "Packet p Arrives or Originates at Router u   (Target d = SRH.segment_list[0])",
-        fc="#F1F5F9", ec="#334155", lw=1.6, fontsize=9.5, fontweight="bold",
-    )
-
-    # 2. Stage 1 block
-    add_box(
-        ax, 0.14, 0.742, 0.72, 0.098,
-        "Stage 1: Ingress SRH Suffix Learning\n"
-        "• Reconcile active neighbor set N_u(t) and apply lazy exponential aging (τ = 8.0 s, 250 ms active DATA window)\n"
-        "• Scan traversed suffix SRH.segment_list[SL+1 .. LastEntry] at hop distances h = 1, 2, …\n"
-        "• Enforce (gen_id, mode, x_k) deduplication & shortest-hop protection; update w_u(x_k, v_prev) via α(h)",
-        fc="#DBEAFE", ec="#1D4ED8", lw=1.6, fontsize=8.6, fontweight="bold",
-    )
-    add_arrow(ax, 0.50, 0.880, 0.50, 0.840)
-
-    # 3. Decision: Reached Target?
-    add_diamond(
-        ax, 0.50, 0.630, 0.25, 0.088,
-        "Local Target Reached?\n(SL == 0 or u == d)",
-        fc="#FEF3C7", ec="#B45309", fontsize=8.7,
-    )
-    add_arrow(ax, 0.50, 0.742, 0.50, 0.674)
-
-    # Right branch: Target reached (generous box height 0.118 so 5 lines fit cleanly)
-    add_box(
-        ax, 0.69, 0.571, 0.29, 0.118,
-        "Endpoint Delivery / ACK Trigger\n"
-        "• DATA: Deliver payload at D\n"
-        "• First EXPLORE of gen_id at D:\n  Construct reversed SRH-ACK\n"
-        "• SRH-ACK at Source S: Release DATA",
-        fc="#E0F2FE", ec="#0369A1", lw=1.4, fontsize=8.1,
-    )
-    add_arrow(ax, 0.625, 0.630, 0.69, 0.630, label="Yes", ly=0.648)
-
-    # 4. Decision: Packet Mode == SRH-ACK?
-    add_diamond(
-        ax, 0.50, 0.485, 0.25, 0.088,
-        "Packet Mode ==\nSRH-ACK?",
-        fc="#FEF3C7", ec="#B45309", fontsize=8.7,
-    )
-    add_arrow(ax, 0.50, 0.586, 0.50, 0.529, label="No", lx=0.522)
-
-    # Right branch: Deterministic SRH-ACK pointer step
-    add_box(
-        ax, 0.69, 0.430, 0.29, 0.105,
-        "Stage 3 (SRH-ACK Mode)\n"
-        "Deterministic Pointer Reversal:\n"
-        "SL ← SL − 1\n"
-        "IPv6.DA ← SRH.segment_list[SL]\n"
-        "(No routing table lookup)",
-        fc="#F3E8FF", ec="#7E22CE", lw=1.5, fontsize=8.2, fontweight="bold",
-    )
-    add_arrow(ax, 0.625, 0.485, 0.69, 0.485, label="Yes", ly=0.502)
-
-    # Left branch: Stage 2 (Forward EXPLORE / DATA)
-    add_box(
-        ax, 0.02, 0.415, 0.31, 0.128,
-        "Stage 2: Confidence-Gated Next-Hop\nSelection & Bounded Cloning\n"
-        "• Filter visited SIDs: C_u(d) = N_u(t) \\ V_visited\n"
-        "• Suppress duplicate transit EXPLORE of gen_id\n"
-        "• Evaluate confidence gate:\n  max_{v ∈ C_u(d)} w_u(d, v) > θ = 0.51 ?",
-        fc="#DCFCE7", ec="#15803D", lw=1.6, fontsize=8.2, fontweight="bold",
-    )
-    add_arrow(ax, 0.375, 0.485, 0.33, 0.485, label="No (EXPLORE/DATA)", ly=0.512)
-
-    # Stage 2 sub-branches: Confident vs Unconfident
-    add_box(
-        ax, 0.02, 0.240, 0.145, 0.115,
-        "Confident (> 0.51)\n"
-        "Select single best\nloop-free next hop:\n"
-        "v* = argmax w_u(d,v)",
-        fc="#ECFDF5", ec="#047857", lw=1.3, fontsize=7.9,
-    )
-    add_box(
-        ax, 0.18, 0.240, 0.24, 0.115,
-        "Unconfident (≤ 0.51 or d ∈ repair_u)\n"
-        "• Source DATA: Buffer & emit EXPLORE\n"
-        "• Relay DATA: Forward v* + EXPLORE\n"
-        "• EXPLORE: Least-probed binary clone\n  (split_rem ← split_rem − 1, ≤ 4 leaves)",
-        fc="#ECFDF5", ec="#047857", lw=1.3, fontsize=7.7,
-    )
-    add_arrow(ax, 0.092, 0.415, 0.092, 0.355, label="Yes", lx=0.070)
-    add_arrow(ax, 0.25, 0.415, 0.25, 0.355, label="No", lx=0.270)
-
-    # Stage 3 Forward Mode
-    add_box(
-        ax, 0.44, 0.240, 0.23, 0.115,
-        "Stage 3: SL Pointer Advancement\n& Dynamic SID Write\n"
-        "• Save pre-hop SRH snapshot\n"
-        "• If v_next == d: Compact SRH, SL ← 0\n"
-        "• Else: SL ← SL − 1,\n  SRH.segment_list[SL] ← SID(v_next)",
-        fc="#F3E8FF", ec="#7E22CE", lw=1.6, fontsize=7.9, fontweight="bold",
-    )
-    add_arrow(ax, 0.092, 0.240, 0.44, 0.280, rad=0.12)
-    add_arrow(ax, 0.42, 0.295, 0.44, 0.295)
-
-    # Egress Link Check Diamond (shifted left to 0.51 so right arrow to Stage 4 has plenty of space)
-    add_diamond(
-        ax, 0.51, 0.095, 0.23, 0.095,
-        "Egress Link Active?\n(u, v_next) ∈ E(t)",
-        fc="#FFEDD5", ec="#C2410C", fontsize=8.6,
-    )
-    add_arrow(ax, 0.51, 0.240, 0.51, 0.143)
-    add_arrow(ax, 0.835, 0.430, 0.59, 0.125, rad=-0.16)
-
-    # Transmit success (Left of diamond)
-    add_box(
-        ax, 0.12, 0.052, 0.23, 0.085,
-        "Enqueue & Serialize Packet\non Directed Link FIFO\n(10 Mbps, Q_max = 128)",
-        fc="#DBEAFE", ec="#1D4ED8", lw=1.5, fontsize=8.5, fontweight="bold",
-    )
-    add_arrow(ax, 0.395, 0.095, 0.35, 0.095, label="Yes", ly=0.115)
-
-    # Stage 4 Fast Failover (Right of diamond, starting at x=0.71)
-    add_box(
-        ax, 0.71, 0.025, 0.27, 0.145,
-        "Stage 4: L3 Link-Down Fast Failover\n& Table Aging\n"
-        "1. Zero w_u(d, v_fail) ← 0 & renormalize\n"
-        "2. Mark d ∈ repair_u; restore SRH (SL++)\n"
-        "3. Relay DATA / EXPLORE (split_rem=0):\n   Select alternate v_alt ∈ C_u(d) → Stage 3\n"
-        "4. Source DATA: Buffer + bypass probe",
-        fc="#FEE2E2", ec="#B91C1C", lw=1.6, fontsize=7.8, fontweight="bold",
-    )
-    add_arrow(ax, 0.625, 0.095, 0.71, 0.095, label="No (Link Down)", lx=0.665, ly=0.122, lcolor="#B91C1C", fontsize=7.8)
-    # Loop back from Stage 4 to Stage 3
-    add_arrow(ax, 0.75, 0.170, 0.67, 0.265, color="#B91C1C", lw=1.5, ls="--", rad=0.15, label="Rewrite v_alt", lx=0.76, ly=0.220, fontsize=8.0)
-
-    fig.tight_layout(pad=0.2)
-    fig.savefig(FIG_DIR / "fig3_algorithm_flowchart.png", bbox_inches="tight")
-    fig.savefig(FIG_DIR / "fig3_algorithm_flowchart.pdf", bbox_inches="tight")
-    plt.close(fig)
-
-
 def draw_fig4_stage2_discovery() -> None:
-    """Generate Fig. 4: Stage 2 Single-Pass Confidence Gate (a) & Bounded Binary Cloning (b)."""
+    """Generate Fig. 3: Stage 2 Single-Pass Confidence Gate (a) & Bounded Binary Cloning (b)."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.5), gridspec_kw={"width_ratios": [1.08, 1.0]})
 
     # =========================================================================
@@ -590,7 +436,7 @@ def draw_fig4_stage2_discovery() -> None:
 
 
 def draw_fig5_stage4_failover() -> None:
-    """Generate Fig. 5: Stage 4 L3 Link-Down Pre-Hop SRH Snapshot Restoration & Lazy Aging."""
+    """Generate Fig. 4: Stage 4 L3 Link-Down Pre-Hop SRH Snapshot Restoration & Lazy Aging."""
     fig, ax = plt.subplots(figsize=(13.2, 4.6))
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
@@ -685,10 +531,9 @@ def draw_fig5_stage4_failover() -> None:
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     draw_fig2_srh_mechanism()
-    draw_fig3_algorithm_flowchart()
     draw_fig4_stage2_discovery()
     draw_fig5_stage4_failover()
-    print("Generated clean vector mechanism, flowchart, and stage figures in", FIG_DIR)
+    print("Generated clean vector mechanism and stage figures in", FIG_DIR)
 
 
 if __name__ == "__main__":
