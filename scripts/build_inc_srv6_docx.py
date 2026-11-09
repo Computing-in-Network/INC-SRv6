@@ -397,10 +397,13 @@ def build_docx() -> None:
                 r_tlbl = p_tcap.add_run(f"Table {tab_idx}. ")
                 r_tlbl.bold = True
                 add_formatted_text(p_tcap, clean_latex_text(cap_m.group(1), cite_num))
-            tab_m = re.search(r"\\begin\{tabular\}\{(?:[^{}]|\{[^{}]*\})+\}([\s\S]*?)\\end\{tabular\}", part_str)
+            tab_m = re.search(
+                r"\\begin\{tabularx?\}(?:\{[^{}]*\})?\{(?:[^{}]|\{[^{}]*\})+\}([\s\S]*?)\\end\{tabularx?\}",
+                part_str,
+            )
             if tab_m:
                 tab_body = re.sub(
-                    r"\\(?:thead|lheadcell)\{((?:[^{}]|\{[^{}]*\})*)\}",
+                    r"\\(?:thead|lheadcell|rheadcell)\{((?:[^{}]|\{[^{}]*\})*)\}",
                     lambda m: m.group(1).replace(r"\\", " "),
                     tab_m.group(1),
                 )
