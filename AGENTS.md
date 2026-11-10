@@ -14,9 +14,8 @@
    - **URL**: `https://docs.google.com/document/d/1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM/edit`
    - **In-Place Update Policy**: Never create duplicate `Draft_vX` Google Docs. Perform all subsequent manuscript draft updates in-place on `1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM` and use Google Docs / Drive native Version History (`gdrive readonly revisions 1n0NClkQbO6Q5MMkiKOUh70A4NxE1EEDx4onBiuayxVM`) for version rollback, keeping `paper/main.tex` and `paper/INC_SRv6_Electronics_Draft.docx` synchronized.
 
-4. **Antigravity (`agy`) & Codex (`codex`) Collaboration & Supervision Policy**:
-   - **Persistent Restore**: Run `bash ~/.gemini/persistent/restore.sh` in new VMs to restore persistent `codex` CLI and credentials (`~/.gemini/persistent/codex/auth.json`).
-   - **Division of Labor**: Antigravity (`agy`) is responsible for global memory, context management, planning, supervision, and verification. `codex` assists with code implementation and manuscript drafting/editing.
-   - **Distilled Prompting Only (No Context Dumping)**: Strictly forbid feeding full conversation context or uncurated dumps to `codex`. Always give `codex` concise, accurate, self-contained instructions with clear file scope and invariants.
-   - **Strict Review & Correction**: Antigravity MUST rigorously audit all `codex` code and manuscript outputs (`git diff`, tests, mathematical/terminology checks). Any error or deviation must be strictly rejected and corrected until verified.
+4. **Execution & Collaboration Policy**:
+   - **No Unauthorized Codex**: Never invoke or launch `codex` unless explicitly requested by the user.
+   - **Discuss Plan Before Acting**: Always discuss the plan with the user first and wait for confirmation before modifying code, configurations, or files.
+   - **Strict Verification**: Always verify unit tests (`PYTHONPATH=src python3 -m unittest discover -s tests`), result audits (`PYTHONPATH=src python3 scripts/audit_results.py`), and zero-warning LaTeX/DOCX builds.
 

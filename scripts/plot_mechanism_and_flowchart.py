@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Compatibility entry point for the publication vector schematics.
+"""Notice script for INC-SRv6 mechanism figures.
 
-Run on node09 as required by AGENTS.md. Keep one generator so older commands
-cannot overwrite the simplified figures with the previous crowded layouts.
+The publication mechanism diagrams (fig1_uav_srv6_scenario, fig2_srh_pointer_mechanism,
+fig4_stage2_discovery, fig5_stage4_failover) are curated publication assets stored
+directly in paper/figures/ (with slide-deck variants in paper/figures/ppt_version/).
+To regenerate the four experimental data plots from results/campaign_summary.json,
+run: python3 scripts/plot_paper_figures.py
 """
-from plot_clean_schematics import scenario, mechanism, discovery, failover
 
 
-def main():
-    scenario()
-    mechanism()
-    discovery()
-    failover()
+def main() -> None:
+    print(
+        "Mechanism diagrams (fig1, fig2, fig4_stage2_discovery, fig5_stage4_failover) "
+        "are curated assets in paper/figures/ and are protected from overwrite."
+    )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
