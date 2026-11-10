@@ -272,7 +272,7 @@ def plot_fig5_overhead_usid(summary: dict) -> None:
         fontsize=8.5, fontweight="bold", color="#009E73", ha="center"
     )
 
-    ax.set_title("(a) On-Wire Control Volume & RFC 9602 uSID Compression")
+    ax.set_title("(a) On-Wire Control Volume & Compact 4-Byte uSID Stride")
     ax.set_ylabel("Total Control Traffic Volume (MB)")
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in scen_list])
@@ -301,14 +301,17 @@ def plot_fig5_overhead_usid(summary: dict) -> None:
         )
 
     ax.set_xscale("log")
-    ax.set_xlim(1.2, 500.0)
-    ax.set_ylim(10.0, 102.0)
+    ax.set_xlim(1.2, 620.0)
+    ax.set_ylim(8.0, 103.0)
     ax.set_xlabel("p95 End-to-End Delay in S10 (ms, Log Scale) [Lower is Better]")
     ax.set_ylabel("Packet Delivery Ratio in S10 (%) [Higher is Better]")
     ax.set_title("(b) Delivery vs. Tail Latency Trade-Off in S10")
-    leg = ax.legend(loc="lower right", frameon=True, fontsize=8.0, labelspacing=0.55)
+    leg = ax.legend(
+        loc="lower right", frameon=True, framealpha=0.94, fontsize=7.6,
+        labelspacing=0.45, handletextpad=0.6, borderpad=0.5
+    )
     for handle in leg.legend_handles:
-        handle.set_sizes([55.0])
+        handle.set_sizes([48.0])
 
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig5_overhead_usid.png", bbox_inches="tight")
@@ -318,7 +321,7 @@ def plot_fig5_overhead_usid(summary: dict) -> None:
 
 
 def plot_fig6_ablation(summary: dict) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(13.8, 4.5))
+    fig, axes = plt.subplots(1, 2, figsize=(14.2, 4.6))
 
     # Panel (a): Paired PDR Gain of Full INC-SRv6 over Ablated Variants across key scenarios
     ax = axes[0]
@@ -330,10 +333,10 @@ def plot_fig6_ablation(summary: dict) -> None:
         ("S10_HighSpeed_Churn_20pct", "S10 (35m/s+Churn)"),
     ]
     ablations = [
-        ("INC-SRv6-OriginOnly", "vs. OriginOnly (No Suffix Learning)"),
-        ("INC-SRv6-NoClone", "vs. NoClone (No Bounded Split)"),
+        ("INC-SRv6-OriginOnly", "vs. OriginOnly (No Suffix)"),
+        ("INC-SRv6-NoClone", "vs. NoClone (No Split)"),
         ("INC-SRv6-SmallStep", "vs. SmallStep (Sub-0.51 Step)"),
-        ("INC-SRv6-NoFastFailover", "vs. NoFastFailover (No Stage-4 Repair)"),
+        ("INC-SRv6-NoFastFailover", "vs. NoFastFailover (No Stage 4)"),
     ]
     x = np.arange(len(scen_keys))
     width = 0.19
@@ -355,14 +358,17 @@ def plot_fig6_ablation(summary: dict) -> None:
     ax.set_ylabel("Paired ΔPDR (Percentage Points ± 95% CI)")
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in scen_keys])
-    ax.set_ylim(0, 88)
-    ax.legend(ncol=2, loc="upper center", frameon=True, fontsize=7.8)
+    ax.set_ylim(0, 92)
+    ax.legend(
+        ncol=2, loc="upper center", frameon=True, fontsize=7.5,
+        columnspacing=1.0, handletextpad=0.5, borderpad=0.45
+    )
 
     # Panel (b): S10 Absolute PDR and p95 Delay across all INC-SRv6 Variants
     ax = axes[1]
     variants = [
         ("INC-SRv6", "INC-SRv6\n(Full)"),
-        ("INC-SRv6-uSID", "uSID\n(32-bit)"),
+        ("INC-SRv6-uSID", "uSID\n(4B Stride)"),
         ("INC-SRv6-NoClone", "NoClone\n(Stage 2)"),
         ("INC-SRv6-OriginOnly", "OriginOnly\n(Stage 1)"),
         ("INC-SRv6-SmallStep", "SmallStep\n(Stage 2)"),
@@ -380,21 +386,21 @@ def plot_fig6_ablation(summary: dict) -> None:
         p95s.append(d)
 
     bars = ax.bar(
-        vx, pdrs, width=0.52, yerr=pdr_cis,
+        vx, pdrs, width=0.48, yerr=pdr_cis,
         color=[COLORS[vk] for vk, _ in variants], edgecolor="black", linewidth=0.6, capsize=3
     )
     ax.set_title("(b) Variant Performance Breakdown in S10 (High-Speed + Churn)")
     ax.set_ylabel("Packet Delivery Ratio in S10 (%)")
     ax.set_xticks(vx)
     ax.set_xticklabels([lbl for _, lbl in variants])
-    ax.set_ylim(0, 108)
+    ax.set_ylim(0, 112)
 
     for bar, pdr_val, p95_val in zip(bars, pdrs, p95s):
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
-            pdr_val + 2.5,
-            f"{pdr_val:.1f}%\n(p95: {p95_val:.1f}ms)",
-            ha="center", va="bottom", fontsize=7.8, fontweight="bold"
+            pdr_val + 2.8,
+            f"{pdr_val:.1f}%\n(p95: {p95_val:.1f} ms)",
+            ha="center", va="bottom", fontsize=7.0, fontweight="bold"
         )
 
     fig.tight_layout()

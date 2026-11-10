@@ -136,7 +136,7 @@ Connectivity between operational UAVs $(u,v)$ is governed by a contact range $R=
     \mathcal{E}(t) = \left\{ (u, v) \in \mathcal{V} \times \mathcal{V} \;\middle|\; u \neq v,\; \text{up}_u(t) = 1,\; \text{up}_v(t) = 1,\; \|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 \le R \right\},
     \label{eq:topology}
 \end{equation}
-where $\text{up}_u(t) \in \{0, 1\}$ denotes operational state. Because flight legs are piecewise-linear, exact link up/down boundary times at $\|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 = R$ are solved analytically via quadratic root finding for $O(1)$ L3 link-state queries. Each directed link provides a $10$~Mbps rate, $20~\mu\text{s}$ processing delay, distance-dependent propagation delay, and a $128$-packet FIFO queue. Link availability is checked at both enqueue and dequeue: failure at either check invokes Stage~4 local repair while the packet remains at the sender, whereas a break after dequeue causes an in-transit loss.
+where $\text{up}_u(t) \in \{0, 1\}$ denotes operational state. Because flight legs are piecewise-linear, exact link up/down boundary times at $\|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 = R$ are solved analytically via quadratic root finding for $O(1)$ L3 link-state queries. Each directed link provides a $10$~Mbps rate, $20~\mu\text{s}$ processing delay, distance-dependent propagation delay, and a $128$-packet FIFO queue. Link availability is checked at both enqueue and dequeue: failure at either check invokes Stage~4 local repair while the packet remains at the sender, whereas a break after dequeue causes an in-transit loss. In practical airborne wireless interfaces, this sender-side check corresponds to hardware transmit-failure callbacks (e.g., missing link-layer acknowledgment or fast BFD/beacon loss notification) while the pre-transmission header snapshot $\sigma$ is retained in the transmit ring buffer.
 
 \subsection{Programmable SRH Path-State Representation and Byte-Accounting Model}
 \label{sec:srh_wire}
@@ -153,12 +153,12 @@ On the wire, only populated SID entries ($N_{\text{pop}}$) are serialized and ch
     \texttt{SL}_{\text{wire}}=\begin{cases}1,&\text{active hop differs from target},\\0,&\text{final hop},\end{cases}
     \label{eq:wire_mapping}
 \end{equation}
-which maps back to logical pointer $\texttt{SL}=18-N_{\text{pop}}$ at the receiving relay. A reverse \texttt{ACK} reverses the compacted segment array once at $D$ and decrements $\texttt{SL}$ in place along the return path. The charged wire size of an INC-SRv6 packet is
+which maps back at the receiving router to the logical pointer $\texttt{SL}=18-N_{\text{pop}}$ when $\texttt{SL}_{\text{wire}}=1$ (intermediate relay hop) and $\texttt{SL}=0$ when $\texttt{SL}_{\text{wire}}=0$ (final destination hop). A reverse \texttt{ACK} reverses the compacted segment array once at $D$ and decrements $\texttt{SL}$ in place along the return path. The charged wire size of an INC-SRv6 packet is
 \begin{equation}
     B_{\text{wire}}=40+8+B_{\text{stride}}N_{\text{pop}}+B_{\text{payload}},
     \label{eq:wire_bytes}
 \end{equation}
-with $B_{\text{payload}}=512$~bytes for \texttt{DATA} and $0$~bytes for \texttt{EXPLORE}/\texttt{ACK}. Standard \texttt{INC-SRv6} uses 128-bit SIDs ($B_{\text{stride}}=16$~bytes), whereas \texttt{INC-SRv6-uSID} models a 4-byte compact locator stride ($B_{\text{stride}}=4$~bytes)~\cite{tulumello2023usid,rfc9602,rfc9800}. Non-SRv6 baseline data packets carry the $40$-byte IPv6 header plus $512$-byte payload ($552$~bytes). Table~\ref{tab:srh_example} traces the logical and wire SRH states across a three-hop traversal $S\to A\to B\to D$ and its returning acknowledgment $D\to B\to A\to S$.
+with $B_{\text{payload}}=512$~bytes for \texttt{DATA} and $0$~bytes for \texttt{EXPLORE}/\texttt{ACK}. Standard \texttt{INC-SRv6} uses 128-bit SIDs ($B_{\text{stride}}=16$~bytes), whereas \texttt{INC-SRv6-uSID} models a 4-byte compact locator stride ($B_{\text{stride}}=4$~bytes, abstracting 128-bit carrier boundary padding to isolate per-segment identifier width)~\cite{tulumello2023usid,rfc9602,rfc9800}. Non-SRv6 baseline data packets carry the $40$-byte IPv6 header plus $512$-byte payload ($552$~bytes). Table~\ref{tab:srh_example} traces the logical and wire SRH states across a three-hop traversal $S\to A\to B\to D$ and its returning acknowledgment $D\to B\to A\to S$.
 
 \begin{table}[H]
 \caption{Forward exploration and reverse acknowledgment header states. Byte columns give 128-bit / 4-byte-stride sizes with zero payload.}
@@ -363,7 +363,7 @@ Second, for a forward packet carrying snapshot $\sigma$, Stage~4 restores $\sigm
 \label{sec:evaluation}
 
 \subsection{Pure-L3 Simulation Setup, Baselines, and Timing Definitions}
-We implement the pure-L3 discrete-event simulator, the proposed INC-SRv6 mechanism, all baseline protocols, and the evaluation pipeline in Python~3.10 (\texttt{src/inc\_srv6/}, verified by 64 deterministic unit tests in \texttt{tests/test\_inc\_srv6.py}). Table~\ref{tab:params} summarizes the physical, network-layer, and protocol parameters used across all experiments. Each simulation run spans $50.0$~s ($40.0$~s of active traffic generation followed by a $10.0$~s drain window) across $N=200$ UAVs. Traffic consists of $40$ concurrent constant-bit-rate (CBR) flows between randomly sampled distinct source-destination pairs, each generating $512$-byte UDP payloads at $8$~packets/s ($32.768$~kbps payload rate per flow, $125$~ms inter-packet interval), with flow start times staggered uniformly in $[2.0, 4.0]$~s. All periodic control messages (\texttt{HELLO}, \texttt{LSA}, \texttt{TC}, and \texttt{RREQ}) are transmitted via link-local L3 multicast, charging one serialization event at the sender's multicast FIFO and delivering independent copies to all currently connected L3 neighbors.
+We implement the pure-L3 discrete-event simulator, the proposed INC-SRv6 mechanism, all baseline protocols, and the evaluation pipeline in Python~3.10 (verified by 64 deterministic unit tests; open-source repository details are provided in the Data Availability Statement). Table~\ref{tab:params} summarizes the physical, network-layer, and protocol parameters used across all experiments. Each simulation run spans $50.0$~s ($40.0$~s of active traffic generation followed by a $10.0$~s drain window) across $N=200$ UAVs. Traffic consists of $40$ concurrent constant-bit-rate (CBR) flows between randomly sampled distinct source-destination pairs, each generating $512$-byte UDP payloads at $8$~packets/s ($32.768$~kbps payload rate per flow, $125$~ms inter-packet interval), with flow start times staggered uniformly in $[2.0, 4.0]$~s. All periodic control messages (\texttt{HELLO}, \texttt{LSA}, \texttt{TC}, and \texttt{RREQ}) are transmitted via link-local L3 multicast, charging one serialization event at the sender's multicast FIFO and delivering independent copies to all currently connected L3 neighbors.
 
 \begin{table}[H]
 \caption{Pure-L3 3D UAV network simulation parameters and INC-SRv6 configuration.}
@@ -566,7 +566,7 @@ Figure~\ref{fig:ablation} and Table~\ref{tab:ablation} report paired differences
 \end{figure}
 
 \begin{table}[H]
-\caption{Paired ablation study across representative scenarios ($\Delta\text{PDR}$ and $\Delta\text{Control Bytes}$ report paired $\text{INC-SRv6 (Full)} - \text{Comparator}$ differences across 10 paired seeds; key ablation impacts are underlined).}
+\caption{Paired ablation study across representative scenarios ($\Delta\text{PDR}$ and $\Delta\text{Control Bytes}$ report paired $\text{INC-SRv6 (Full)} - \text{Comparator}$ differences across 10 paired seeds; negative $\Delta\text{Control Bytes}$ indicates that full INC-SRv6 incurs lower control overhead than the ablated variant; key ablation impacts are underlined).}
 \label{tab:ablation}
 \centering
 \scriptsize
@@ -611,7 +611,7 @@ Figure~\ref{fig:ablation} and Table~\ref{tab:ablation} report paired differences
 
 The ablation results verify that all four stages are essential and mutually reinforcing:
 \begin{enumerate}[leftmargin=1.8em]
-    \item \textbf{Stage~1 Full-Suffix Learning (\texttt{OriginOnly}):} Learning only the origin node reduces PDR by $5.10$--$7.04$~pp ($+6.40 \pm 0.82$~pp in $\texttt{S10}$) while \emph{increasing} control bytes by $7.80$--$15.78$~MB ($-14.49$~MB saved in $\texttt{S10}$), proving that intermediate suffix extraction both pre-populates backup routes and amortizes discovery across flows.
+    \item \textbf{Stage~1 Full-Suffix Learning (\texttt{OriginOnly}):} Learning only the origin node reduces PDR by $5.10$--$7.04$~pp ($+6.40 \pm 0.82$~pp in $\texttt{S10}$) while \emph{increasing} control bytes by $7.80$--$15.78$~MB (saving $14.49$~MB in $\texttt{S10}$, i.e., $\Delta\text{Control Bytes}=-14.49$~MB), proving that intermediate suffix extraction both pre-populates backup routes and amortizes discovery across flows.
     \item \textbf{Stage~2 Bounded Cloning (\texttt{NoClone}):} Disabling binary splitting ($b_{\max}=0$) reduces PDR by $3.59$--$4.88$~pp ($+4.48 \pm 0.46$~pp in $\texttt{S10}$), as single-branch probes stall in local topological pockets whereas $\le 4$-leaf cloning explores diverse corridors at modest cost ($1.96$--$4.97$~MB).
     \item \textbf{Single-Pass Confidence Calibration (\texttt{SmallStep}):} Using $\alpha(h)=0.35/h < \theta=0.51$ collapses PDR to $27.26\%$--$32.89\%$ ($+62.95 \pm 2.28$~pp gap in $\texttt{S10}$) and inflates $p_{95}$ delay to $513.10$--$694.39$~ms because a single \texttt{ACK} cannot open the source admission gate.
     \item \textbf{Stage~4 Fast Failover (\texttt{NoFastFailover}):} Disabling immediate egress-failure recovery drops PDR to $45.05\%$ in $\texttt{S1}$ and $23.96\%$--$25.80\%$ in $\texttt{S4}$/$\texttt{S10}$ ($+66.32 \pm 1.35$~pp in $\texttt{S10}$, $p_{95}$ delay $627.01$~ms), confirming that snapshot-restored local rerouting is the primary driver of high-churn resilience.
@@ -649,13 +649,13 @@ Across $1,100$ pure-L3 simulation runs in $200$-node 3D UAV networks, \texttt{IN
 
 \authorcontributions{Conceptualization, Z.R.; methodology, Z.R. and Z.L.; software, Z.R.; validation, Z.R. and Z.L.; formal analysis, Z.R.; investigation, Z.R.; data curation, Z.R.; writing---original draft preparation, Z.R.; writing---review and editing, Z.R.; visualization, Z.R. All authors have read and agreed to the published version of the manuscript.}
 
-\funding{This research received no external funding.}
+\funding{This work was supported by the National Key Research and Development Program of China (No.~2024YFE0200302).}
 
 \institutionalreview{Not applicable.}
 
 \informedconsent{Not applicable.}
 
-\dataavailability{All source code for the pure-L3 discrete-event simulator, the INC-SRv6 protocol implementation, the 64 deterministic unit tests, the CPU microbenchmark, and the 1,100-run simulation dataset are openly available in the project repository.}
+\dataavailability{All source code for the pure-L3 discrete-event simulator, the INC-SRv6 protocol implementation, the 64 deterministic unit tests, the CPU microbenchmark, and the 1,100-run simulation dataset are openly available at \url{https://github.com/Computing-in-Network/INC-SRv6}.}
 
 \conflictsofinterest{The authors declare no conflicts of interest.}
 
