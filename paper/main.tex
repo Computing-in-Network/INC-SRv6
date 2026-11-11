@@ -255,16 +255,16 @@ Algorithm~\ref{alg:inc_srv6} gives normal packet processing; Algorithm~\ref{alg:
 \If{$p$ is EXPLORE}
     \State Set split budget to zero and retain generation identity
     \If{$\mathcal C=\varnothing$} \State Drop $p$; \Return \EndIf
-    \State Select best remaining candidate; save snapshot and advance (Stage~3)
-    \State Enqueue the same branch for another checked transmission
+    \State Select best candidate $v'$; if Stage~3 hop/$\texttt{SL}$ bound is exhausted, drop $p$; \Return
+    \State Save snapshot, advance toward $v'$ (Stage~3), and enqueue checked transmission
 \ElsIf{$\mathcal C=\varnothing$}
     \State Buffer source DATA; drop relay DATA
 \ElsIf{$u$ is the DATA source}
     \State Buffer DATA; originate exploration with cooldown bypass
 \Else
-    \State Originate exploration with cooldown bypass
-    \State Save snapshot and advance relay DATA toward the best candidate (Stage~3)
-    \State Enqueue DATA for another checked transmission
+    \State Originate exploration with cooldown bypass; select best candidate $v'$
+    \State If Stage~3 hop/$\texttt{SL}$ bound is exhausted, drop $p$; \Return
+    \State Save snapshot, advance relay DATA toward $v'$ (Stage~3), and enqueue transmission
 \EndIf
 \end{algorithmic}
 \end{algorithmblock}
