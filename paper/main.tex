@@ -235,7 +235,7 @@ Algorithm~\ref{alg:inc_srv6} gives normal packet processing; Algorithm~\ref{alg:
     \State Increment selected probe counts; clone and reduce budget if splitting
 \EndIf
 \ForAll{selected packet/next-hop pairs $(q,v)$}
-    \State If $v \neq d$ and ($\texttt{SL} \le 1$ or $\texttt{HopLimit} = 0$), drop $q$; continue
+    \State If $\texttt{HopLimit} \le 0$ or ($v \neq d$ and $\texttt{SL} \le 1$), drop $q$; continue
     \State Save pre-hop snapshot $\sigma$; advance header toward $v$ (Stage~3)
     \State Enqueue $(q,v,\sigma)$; check link at enqueue and dequeue
 \EndFor
@@ -255,7 +255,7 @@ Algorithm~\ref{alg:inc_srv6} gives normal packet processing; Algorithm~\ref{alg:
 \If{$p$ is EXPLORE}
     \State Set split budget to zero and retain generation identity
     \If{$\mathcal C=\varnothing$} \State Drop $p$; \Return \EndIf
-    \State Select best remaining candidate; save snapshot and advance
+    \State Select best remaining candidate; save snapshot and advance (Stage~3)
     \State Enqueue the same branch for another checked transmission
 \ElsIf{$\mathcal C=\varnothing$}
     \State Buffer source DATA; drop relay DATA
@@ -263,7 +263,7 @@ Algorithm~\ref{alg:inc_srv6} gives normal packet processing; Algorithm~\ref{alg:
     \State Buffer DATA; originate exploration with cooldown bypass
 \Else
     \State Originate exploration with cooldown bypass
-    \State Save snapshot; advance relay DATA toward the best candidate
+    \State Save snapshot and advance relay DATA toward the best candidate (Stage~3)
     \State Enqueue DATA for another checked transmission
 \EndIf
 \end{algorithmic}
