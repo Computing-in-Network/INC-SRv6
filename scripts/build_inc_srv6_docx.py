@@ -135,6 +135,28 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
 
 def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = True) -> str:
     s = s.replace(r"\&", "«AMPERSAND»")
+    # Unwrap \texorpdfstring{A}{B} -> A (may contain nested braces)
+    while r"\texorpdfstring" in s:
+        idx = s.index(r"\texorpdfstring")
+        pos = idx + len(r"\texorpdfstring")
+        while pos < len(s) and s[pos].isspace():
+            pos += 1
+        first, pos = braced(s, pos)
+        while pos < len(s) and s[pos].isspace():
+            pos += 1
+        _, pos = braced(s, pos)
+        s = s[:idx] + first + s[pos:]
+    s = re.sub(
+        r"\\begin\{cases\}([\s\S]*?)\\end\{cases\}",
+        lambda m: "«LBRACE» "
+        + "; ".join(
+            re.sub(r",\s*$", "", row.strip().replace("&", " if "))
+            for row in m.group(1).split(r"\\")
+            if row.strip()
+        )
+        + " «RBRACE»",
+        s,
+    )
     s = s.replace(r"\begin{aligned}", "").replace(r"\end{aligned}", "").replace("&", " ")
     s = re.sub(r"\\label\{[^}]+\}", "", s)
     s = re.sub(r"\\eqref\{([^}]+)\}", lambda m: f"({LABEL_MAP.get(m.group(1), m.group(1))})", s)
@@ -170,12 +192,11 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
             s = re.sub(r"\\mathbf\{([^{}]*)\}", r"\1", s)
             s = re.sub(r"\\(?:textit|emph)\{([^{}]*)\}", r"\1", s)
 
-    s = re.sub(r"\\begin\{cases\}([\s\S]*?)\\end\{cases\}", lambda m: "{ " + m.group(1).replace(r"\\", "; ").replace("&", " ") + " }", s)
     s = s.replace(r"\[", "").replace(r"\]", "")
 
-    # Repeatedly unwrap nested macros like \texttt{...}, \text{...}, \mathrm{...}
+    # Repeatedly unwrap nested macros like \texttt{...}, \text{...}, \mathrm{...}, \url{...}
     for _ in range(4):
-        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline|operatorname)\{([^{}]*)\}", r"\1", s)
+        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline|operatorname|url)\{([^{}]*)\}", r"\1", s)
         s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
 
     replacements = {

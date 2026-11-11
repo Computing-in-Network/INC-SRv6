@@ -104,7 +104,7 @@ def plot_fig3_mobility(summary: dict) -> None:
             markersize=6, capsize=3
         )
     ax.set_title("(a) Packet Delivery Ratio vs. UAV Speed")
-    ax.set_xlabel("Maximum UAV Speed (m/s)")
+    ax.set_xlabel("Nominal UAV Speed (m/s)")
     ax.set_ylabel("Packet Delivery Ratio (%)")
     ax.set_xticks(speeds)
     ax.set_ylim(10, 100)
@@ -122,7 +122,7 @@ def plot_fig3_mobility(summary: dict) -> None:
         )
     ax.set_yscale("log")
     ax.set_title("(b) 95th-Percentile Tail Delay (Log Scale)")
-    ax.set_xlabel("Maximum UAV Speed (m/s)")
+    ax.set_xlabel("Nominal UAV Speed (m/s)")
     ax.set_ylabel("p95 End-to-End Delay (ms)")
     ax.set_xticks(speeds)
     ax.set_ylim(1.0, 500.0)
@@ -141,7 +141,7 @@ def plot_fig3_mobility(summary: dict) -> None:
         )
     ax.set_yscale("log")
     ax.set_title("(c) Total Control Transmissions (Log Scale)")
-    ax.set_xlabel("Maximum UAV Speed (m/s)")
+    ax.set_xlabel("Nominal UAV Speed (m/s)")
     ax.set_ylabel("Control Packets (×10³)")
     ax.set_xticks(speeds)
     ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5), frameon=True)
@@ -197,7 +197,15 @@ def plot_fig4_fault_resilience(summary: dict) -> None:
 
     # Panel (b): Post-Fault Recovery Time (s) with Censored Event Rate Annotations
     ax = axes[1]
-    rec_protos = ["INC-SRv6", "INC-SRv6-uSID", "AODV-L3", "AntHocNet-L3", "OSPF-SRv6", "OLSR-L3"]
+    rec_protos = [
+        "INC-SRv6",
+        "INC-SRv6-uSID",
+        "AODV-L3",
+        "AntHocNet-L3",
+        "OSPF-SRv6",
+        "OLSR-L3",
+        "Q-Routing-L3",
+    ]
     y_pos = np.arange(len(rec_protos))
     s10_means = []
     s10_cis = []
@@ -221,7 +229,7 @@ def plot_fig4_fault_resilience(summary: dict) -> None:
     ax.set_xlim(0, 9.2)
 
     for bar, (cens, tot), val, ci in zip(bars, s10_cens, s10_means, s10_cis):
-        status = f"{val:.2f}s (0/{tot} censored)" if cens == 0 else f"{val:.2f}s ({cens}/{tot} unrecovered)"
+        status = f"{val:.2f}s ({cens}/{tot} censored)"
         ax.text(
             val + ci + 0.15, bar.get_y() + bar.get_height() / 2.0,
             status, va="center", ha="left", fontsize=8.2, fontweight="bold" if cens == 0 else "normal"
