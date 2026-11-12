@@ -24,7 +24,7 @@ Xi'an 710071, Shaanxi, China $\cdot$ Email: \href{mailto:zyren@xidian.edu.cn}{\t
 \hrule height 0.6pt
 \vspace{8pt}
 
-November 11, 2026
+November 12, 2026
 
 \textbf{Editorial Office}\\
 \textit{Electronics} (MDPI)
@@ -41,7 +41,7 @@ In this manuscript, we propose \textbf{INC-SRv6}, an in-network computing routin
 \begin{enumerate}[leftmargin=1.6em, itemsep=3pt, topsep=2pt]
     \item \textbf{Dual-Zone In-Flight SRH State Representation:} While preserving the standard forwarding invariant $\texttt{IPv6.DA} = \texttt{SRH.segment\_list}[\texttt{SL}]$ at every hop, INC-SRv6 uses the active \texttt{SL} cursor to partition the segment list into pre-allocated forward slots for dynamic hop-by-hop next-hop recording and a traversed path suffix that serves as an in-band multi-destination reachability vector.
     \item \textbf{Closed-Loop Four-Stage Forwarding and Local Repair Pipeline:} Transit routers extract distance-attenuated multi-destination route updates from arriving suffixes (Stage~1), gate admission by single-pass confidence ($\theta = 0.51$) with bounded binary probing of at most four leaf branches per generation (Stage~2), advance or deterministically reverse the compacted SRH array for lookup-free acknowledgments (Stage~3), and restore pre-transmission SRH snapshots ($\sigma$) upon link failure for immediate loop-free local rerouting without upstream route-error stalls (Stage~4).
-    \item \textbf{Large-Scale Evaluation, Ablation Study, and Open Reproducibility:} Across $1{,}100$ paired pure-L3 simulation runs spanning $10$ mobility and fault scenarios in $200$-node 3D UAV networks against five baseline protocol families and five mechanism variants, INC-SRv6 improves packet delivery under combined $35$~m/s flight and repeated $20\%$ relay churn from $89.12\%$ (\texttt{AODV-L3}) to $92.12\%$, reduces 95th-percentile tail latency by an order of magnitude from $121.26$~ms to $8.84$~ms ($7.46$~ms with a 4-byte compact \texttt{uSID} stride model that cuts SRv6 control bytes by over $52\%$), and achieves $100\%$ post-outage cohort recovery. All source code, $64$ deterministic unit tests, CPU microbenchmarks, and datasets are openly available at \url{https://github.com/Computing-in-Network/INC-SRv6}.
+    \item \textbf{Large-Scale Evaluation, Ablation Study, and Open Reproducibility:} Across $1{,}100$ paired pure-L3 simulation runs spanning $10$ mobility and fault scenarios in $200$-node 3D UAV networks against five baseline protocol families, four mechanism ablations, and a 4-byte compact \texttt{uSID} variant, INC-SRv6 improves packet delivery under combined $35$~m/s flight and repeated $20\%$ relay churn from $89.12\%$ (\texttt{AODV-L3}) to $92.12\%$, reduces 95th-percentile tail latency by an order of magnitude from $121.26$~ms to $8.84$~ms ($7.46$~ms with a 4-byte compact \texttt{uSID} stride model that cuts SRv6 control bytes by over $52\%$), and achieves $100\%$ post-outage cohort recovery. All source code, $64$ deterministic unit tests, CPU microbenchmarks, and datasets are openly available at \url{https://github.com/Computing-in-Network/INC-SRv6}.
 \end{enumerate}
 
 We confirm that this manuscript is our original work, has not been published previously, and is not currently under consideration for publication elsewhere. All authors have read and approved the final manuscript and declare no conflicts of interest. This work was supported by the National Key Research and Development Program of China (No.~2024YFE0200302).
