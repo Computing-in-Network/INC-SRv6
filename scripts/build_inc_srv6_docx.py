@@ -305,7 +305,7 @@ def build_docx() -> None:
     style.paragraph_format.line_spacing = 1.15
 
     title_p = doc.add_heading(
-        "INC-SRv6: An In-Network Computing Mechanism for Distributed Route Exploration and Fast Failover Using Segment Routing Headers in Large-Scale Dynamic UAV Networks",
+        "INC-SRv6: In-Network Route Exploration and Fast Failover Using Segment Routing Headers in Dynamic UAV Networks",
         level=0,
     )
     title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
