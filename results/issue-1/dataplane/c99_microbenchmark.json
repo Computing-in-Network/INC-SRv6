@@ -1,0 +1,32 @@
+{
+  "state_bytes_256dest_16nb": 41032,
+  "iterations_per_repeat": 500000,
+  "repeats": 7,
+  "sink_guard": 0,
+  "results": {
+    "ack_suffix_and_pointer_128b": {
+      "median_ns_per_packet": 137.28,
+      "Mpps": 7.284,
+      "min_ns": 137.16,
+      "max_ns": 137.34
+    },
+    "four_stage_forward_128b": {
+      "median_ns_per_packet": 280.90,
+      "Mpps": 3.560,
+      "min_ns": 280.48,
+      "max_ns": 281.22
+    },
+    "four_stage_forward_csid32b": {
+      "median_ns_per_packet": 205.00,
+      "Mpps": 4.878,
+      "min_ns": 204.48,
+      "max_ns": 205.50
+    },
+    "four_stage_link_down_128b": {
+      "median_ns_per_packet": 254.44,
+      "Mpps": 3.930,
+      "min_ns": 254.24,
+      "max_ns": 256.18
+    }
+  }
+}

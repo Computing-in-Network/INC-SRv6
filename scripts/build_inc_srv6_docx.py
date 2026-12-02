@@ -29,9 +29,19 @@ LABEL_MAP = {
     "sec:stage2": "4.3",
     "sec:stage3": "4.4",
     "sec:stage4": "4.5",
-    "sec:evaluation": "5",
-    "sec:ablation": "5.5",
-    "sec:conclusion": "6",
+    "sec:analysis": "4.6",
+    "sec:standards": "5",
+    "sec:rfc_audit": "5.1",
+    "sec:brownfield": "5.2",
+    "sec:security": "5.3",
+    "sec:evaluation": "6",
+    "sec:ablation": "6.5",
+    "sec:upper_bound": "6.6",
+    "sec:sensitivity": "6.7",
+    "sec:payload_overhead": "6.8",
+    "sec:ns3_eval": "6.9",
+    "sec:microbench": "6.10",
+    "sec:conclusion": "7",
     "fig:scenario": "1",
     "fig:mechanism": "2",
     "fig:stage2": "3",
@@ -40,14 +50,21 @@ LABEL_MAP = {
     "fig:faults": "6",
     "fig:overhead": "7",
     "fig:ablation": "8",
+    "fig:r1_sweeps": "9",
+    "fig:r1_sensitivity": "10",
+    "fig:r1_dataplane": "11",
+    "fig:ns3_wireless": "12",
     "tab:related": "1",
     "tab:srh_example": "2",
-    "tab:params": "3",
-    "tab:scenarios": "4",
-    "tab:mobility_results": "5",
-    "tab:fault_results": "6",
-    "tab:ablation": "7",
-    "tab:microbench": "8",
+    "tab:rfc_compliance": "3",
+    "tab:params": "4",
+    "tab:scenarios": "5",
+    "tab:mobility_results": "6",
+    "tab:fault_results": "7",
+    "tab:ablation": "8",
+    "tab:payload_overhead": "9",
+    "tab:ns3_wireless": "10",
+    "tab:microbench": "11",
     "eq:topology": "1",
     "eq:sl_invariant": "2",
     "eq:wire_mapping": "3",
@@ -61,6 +78,9 @@ LABEL_MAP = {
     "eq:ack_reverse": "11",
     "eq:ack_step": "12",
     "eq:failover_norm": "13",
+    "eq:margin": "14",
+    "eq:thold": "15",
+    "eq:lq_alpha": "16",
 }
 
 
@@ -157,7 +177,15 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
         + " «RBRACE»",
         s,
     )
-    s = s.replace(r"\begin{aligned}", "").replace(r"\end{aligned}", "").replace("&", " ")
+    s = re.sub(
+        r"\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}",
+        lambda m: "  ".join(
+            row.strip().replace("&", " ")
+            for row in re.split(r"\\\\(?:\[[^\]]*\])?", m.group(1))
+            if row.strip()
+        ),
+        s,
+    )
     s = re.sub(r"\\label\{[^}]+\}", "", s)
     s = re.sub(r"\\eqref\{([^}]+)\}", lambda m: f"({LABEL_MAP.get(m.group(1), m.group(1))})", s)
     s = re.sub(r"\\ref\{([^}]+)\}", lambda m: LABEL_MAP.get(m.group(1), m.group(1)), s)
@@ -194,12 +222,16 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
 
     s = s.replace(r"\[", "").replace(r"\]", "")
 
-    # Repeatedly unwrap nested macros like \texttt{...}, \text{...}, \mathrm{...}, \url{...}
-    for _ in range(4):
-        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline|operatorname|url)\{([^{}]*)\}", r"\1", s)
+    # Repeatedly unwrap nested macros and subscripts/superscripts before \frac
+    for _ in range(5):
+        s = re.sub(r"\\(?:texttt|mathcal|mathbb|text|mathrm|underline|operatorname|url|widehat)\{([^{}]*)\}", r"\1", s)
+        s = re.sub(r"_\{([^{}]+)\}", r"_\1", s)
+        s = re.sub(r"\^\{([^{}]+)\}", r"^(\1)", s)
         s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
 
     replacements = {
+        r"\S": "§",
+        r"\gamma": "γ",
         r"\_": "_",
         r"\%": "%",
         r"\&": "&",
@@ -222,6 +254,8 @@ def clean_latex_text(s: str, cite_num: dict[str, int], preserve_styles: bool = T
         r"\min": "min",
         r"\arg\max": "argmax",
         r"\exp": "exp",
+        r"\ln": "ln",
+        r"\log": "log",
         r"\lceil": "⌈",
         r"\rceil": "⌉",
         r"\theta": "θ",
@@ -541,8 +575,8 @@ def build_docx() -> None:
         rp.add_run(ref_str)
 
     # Gate checks before saving
-    assert len(doc.inline_shapes) == 8, f"Expected 8 embedded figures, got {len(doc.inline_shapes)}"
-    assert len(doc.tables) == 8, f"Expected 8 numbered tables, got {len(doc.tables)}"
+    assert len(doc.inline_shapes) == 12, f"Expected 12 embedded figures, got {len(doc.inline_shapes)}"
+    assert len(doc.tables) == 11, f"Expected 11 numbered tables, got {len(doc.tables)}"
     for p in list(doc.paragraphs) + [p for table in doc.tables for row in table.rows for cell in row.cells for p in cell.paragraphs]:
         assert "\\" not in p.text, f"Backslash residue in paragraph: {p.text}"
         for tag in ("sec:", "fig:", "tab:", "eq:", "alg:"):

@@ -1,0 +1,1015 @@
+%  LaTeX support: latex@mdpi.com
+%DIF LATEXDIFF DIFFERENCE FILE
+%DIF DEL /tmp/orig_main.tex   Wed Dec  2 15:28:40 2026
+%DIF ADD main.tex             Wed Dec  2 15:28:04 2026
+%=================================================================
+\documentclass[electronics,article,submit,pdftex,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+%\externaleditor{Firstname Lastname}
+\datereceived{ }
+\daterevised{ }
+\dateaccepted{ }
+\datepublished{ }
+
+\setlength{\headheight}{20.0pt}
+\addtolength{\topmargin}{-8.0pt}
+\newcommand{\thead}[1]{\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}
+\newcommand{\lheadcell}[1]{\begin{tabular}[c]{@{}l@{}}#1\end{tabular}}
+\newcommand{\rheadcell}[1]{\begin{tabular}[c]{@{}r@{}}#1\end{tabular}}
+
+%=================================================================
+% ORCID omitted until a verified identifier is supplied.
+
+\Title{INC-SRv6: In-Network Route Exploration and Fast Failover Using Segment Routing Headers in Dynamic UAV Networks}
+
+\Author{Zhiyuan Ren \texorpdfstring{$^{1,*}$}{} and Zhao Li \texorpdfstring{$^{2}$}{}}
+
+\AuthorNames{Zhiyuan Ren and Zhao Li}
+
+\address[1]{%
+$^{1}$ \quad School of Telecommunications Engineering, Xidian University, Xi'an 710071, China; zyren@xidian.edu.cn\\
+$^{2}$ \quad Shaanxi Academy of Aerospace Technology Application Co., Ltd., No. 150 Weiqu West Street, Chang'an District, Xi'an 710100, Shaanxi, China; lizhao\_829@qq.com}
+
+\corres{Correspondence: zyren@xidian.edu.cn}
+
+\usepackage{algpseudocode}
+\makeatletter
+\renewcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+\newenvironment{algorithmblock}[1]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}
+  \refstepcounter{algorithm}\small
+  \textbf{Algorithm \thealgorithm. #1}\par\smallskip\hrule\smallskip
+}{\smallskip\hrule\end{minipage}\par\medskip}
+
+%DIF 53c53
+%DIF < \abstract{Dynamic unmanned aerial vehicle (UAV) networks require routing mechanisms that continuously learn and repair multi-hop paths under rapid link turnover without flooding the control plane. This paper presents INC-SRv6, an in-network computing routing mechanism that repurposes the IPv6 Segment Routing Header (SRH) and its \texttt{Segments Left} (\texttt{SL}) pointer into a self-learning, fast-failover distributed control plane. Rather than treating the SRH as a static source-committed vector, INC-SRv6 uses the active \texttt{SL} pointer to partition the segment list in flight: slots ahead of \texttt{SL} provide capacity for hop-by-hop next-hop recording, while the suffix behind \texttt{SL} serves as an in-band multi-destination reachability vector. Through this dual-zone header discipline, transit routers extract distance-weighted reachability updates from arriving suffixes, gate admission by single-pass confidence with bounded binary probing, advance or reverse \texttt{SL} deterministically, and restore pre-transmission SRH state for local failover upon link loss. Simulations across 200-node 3D UAV networks show that under high-speed flight and repeated \texorpdfstring{$20\%$}{20\%} relay outages, INC-SRv6 improves packet delivery over reactive routing (\texorpdfstring{$92.12\%$}{92.12\%} versus \texorpdfstring{$89.12\%$}{89.12\%}) while cutting 95th-percentile tail delay from \texorpdfstring{$121.26$}{121.26} to \texorpdfstring{$8.84$}{8.84}~ms and control packets by \texorpdfstring{$35.8\%$}{35.8\%}, with a 4-byte compact \texttt{uSID} stride model reducing SRv6 control bytes by over \texorpdfstring{$52\%$}{52\%}.}
+%DIF -------
+\abstract{Dynamic unmanned aerial vehicle (UAV) networks require routing mechanisms that continuously learn and repair multi-hop paths under rapid link turnover without broadcast storms. This paper presents INC-SRv6, an in-network computing routing mechanism that repurposes the IPv6 Segment Routing Header (SRH) and its \texttt{Segments Left} (\texttt{SL}) pointer into a self-learning, fast-failover distributed control plane within an airborne SRv6 domain. Rather than treating the SRH as a static source-committed route vector, INC-SRv6 uses the active \texttt{SL} pointer to partition the segment list in flight: slots ahead of \texttt{SL} provide capacity for hop-by-hop next-hop recording, while the suffix behind \texttt{SL} serves as an in-band multi-destination reachability vector. Transit routers extract distance-attenuated reachability updates from arriving suffixes, gate source admission by single-pass majority confidence ($\theta = 0.51$) with bounded binary probing ($\le 4$ leaves), reverse the compacted SRH at the destination so lookup-free \texttt{SRH-ACK} packets rapidly disseminate reverse-corridor reachability while subsequent \texttt{DATA} packets are routed greedily per hop, and restore pre-transmission SRH snapshots for immediate local failover upon link loss. We establish analytical bounds on confidence gating and aging, specify RFC~8754 standards compliance, non-INC router coexistence, and insider threat mitigations, and evaluate INC-SRv6 across $2{,}370$ pure-L3 runs, full-stack \texttt{ns-3.47} IEEE~802.11a/\texttt{802.11s} simulations under Nakagami-$m$ fading and MAC-retry/BFD failure detection, and fixed-point C99 / Linux eBPF \texttt{XDP} data-plane kernels. Under $35$~m/s flight with repeated $20\%$ relay churn, INC-SRv6 eliminates $27.6\%$ of avoidable topological delivery loss relative to reactive routing with local salvaging ($92.12\%$ vs.\ $89.07\%$ PDR against a $99.01\%$ oracle ceiling), sustains superior delivery and lower tail latency in contested \texttt{ns-3.47} wireless meshes, and reduces 5-hop $512$-B SRH overhead to $10.1\%$ via adaptive RFC~9800 \texttt{NEXT-C-SID} encoding.} %DIF > 
+%DIF -------
+
+\keyword{Segment Routing over IPv6 (SRv6); Segment Routing Header (SRH); Segments Left (\texttt{SL}) pointer; in-network computing (INC); unmanned aerial vehicle (UAV) networks; distributed route exploration; fast failover; compressed SRv6 SID (\texttt{uSID})}
+%DIF PREAMBLE EXTENSION ADDED BY LATEXDIFF
+%DIF UNDERLINE PREAMBLE %DIF PREAMBLE
+\RequirePackage[normalem]{ulem} %DIF PREAMBLE
+\RequirePackage{color}\definecolor{RED}{rgb}{1,0,0}\definecolor{BLUE}{rgb}{0,0,1} %DIF PREAMBLE
+\providecommand{\DIFadd}[1]{{\protect\color{blue}\uwave{#1}}} %DIF PREAMBLE
+\providecommand{\DIFdel}[1]{{\protect\color{red}\sout{#1}}} %DIF PREAMBLE
+%DIF SAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddbegin}{} %DIF PREAMBLE
+\providecommand{\DIFaddend}{} %DIF PREAMBLE
+\providecommand{\DIFdelbegin}{} %DIF PREAMBLE
+\providecommand{\DIFdelend}{} %DIF PREAMBLE
+\providecommand{\DIFmodbegin}{} %DIF PREAMBLE
+\providecommand{\DIFmodend}{} %DIF PREAMBLE
+%DIF FLOATSAFE PREAMBLE %DIF PREAMBLE
+\providecommand{\DIFaddFL}[1]{\DIFadd{#1}} %DIF PREAMBLE
+\providecommand{\DIFdelFL}[1]{\DIFdel{#1}} %DIF PREAMBLE
+\providecommand{\DIFaddbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFaddendFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelbeginFL}{} %DIF PREAMBLE
+\providecommand{\DIFdelendFL}{} %DIF PREAMBLE
+%DIF COLORLISTINGS PREAMBLE %DIF PREAMBLE
+\RequirePackage{listings} %DIF PREAMBLE
+\RequirePackage{color} %DIF PREAMBLE
+\lstdefinelanguage{DIFcode}{ %DIF PREAMBLE
+%DIF DIFCODE_UNDERLINE %DIF PREAMBLE
+  moredelim=[il][\color{red}\sout]{\%DIF\ <\ }, %DIF PREAMBLE
+  moredelim=[il][\color{blue}\uwave]{\%DIF\ >\ } %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstdefinestyle{DIFverbatimstyle}{ %DIF PREAMBLE
+	language=DIFcode, %DIF PREAMBLE
+	basicstyle=\ttfamily, %DIF PREAMBLE
+	columns=fullflexible, %DIF PREAMBLE
+	keepspaces=true %DIF PREAMBLE
+} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim}[1][]{\lstset{style=DIFverbatimstyle}}{} %DIF PREAMBLE
+\lstnewenvironment{DIFverbatim*}[1][]{\lstset{style=DIFverbatimstyle,showspaces=true}}{} %DIF PREAMBLE
+\lstset{extendedchars=\true,inputencoding=utf8}
+
+%DIF END PREAMBLE EXTENSION ADDED BY LATEXDIFF
+
+\begin{document}
+
+\section{Introduction}
+\label{sec:intro}
+
+Unmanned aerial vehicle (UAV) swarms provide rapidly deployable, infrastructure-less communication backbones for emergency response, disaster relief, and wide-area sensing~\cite{gupta2016survey,jiang2018routing,lakew2020routing,yao2022uavfleet}. In a large-scale multi-hop aerial mesh, end-to-end connectivity depends on intermediate UAV relays whose geometric positions and operational states change continuously during flight. Even when a source--destination pair remains topologically connected through alternative trajectories, high-speed maneuvers or sudden relay outages can sever active forwarding links on the sub-second timescale. Sustaining reliable low-latency communication and statistical quality-of-service (QoS) guarantees in such dynamic non-terrestrial environments~\cite{wang2024statqos} requires a routing architecture that discovers feasible multi-hop paths without broadcast storms, refreshes local forwarding state continuously as contacts evolve, and repairs broken next hops locally without stalling active flows.
+
+Existing routing paradigms struggle to satisfy these requirements simultaneously~\cite{oudi2023fanet,alam2022qlearning,zhang2023qlearninguav}. Proactive link-state protocols disseminate periodic topology advertisements across the swarm, incurring heavy background overhead while leaving computed paths vulnerable to topological staleness between update intervals. Reactive distance-vector protocols suppress idle overhead by discovering routes on demand, but rely on network-wide request flooding and upstream route-error notifications (\texttt{RERR}) that stall source transmission during link breaks and inflate tail latency into the hundred-millisecond regime. Classical source routing records explicit route vectors during discovery, yet commits each data packet at the source to a fixed end-to-end path that frequently breaks in flight under high mobility. Meanwhile, online reinforcement learning schemes using one-hop delay feedback propagate multi-hop reachability too slowly to track rapid 3D link turnover, whereas continuous multi-agent swarm probing generates prohibitive control packet volumes.
+
+To overcome this fundamental tension, we look to a standardized protocol header already present in modern IPv6 data planes: the Segment Routing Header (SRH, RFC~8754) in Segment Routing over IPv6 (SRv6)~\cite{rfc8402,rfc8754,rfc8986,ventre2020srv6,polverini2025srv6detnet}. In conventional SRv6 deployments, the SRH is treated as a static, read-only instruction list computed by a centralized controller or link-state database~\cite{rovira2021sdnuav,cianfrani2018sdnsrv6}: the source preloads an explicit sequence of 128-bit Segment Identifiers (SIDs) into \texttt{SRH.segment\_list}, and transit routers merely decrement the \texttt{Segments Left} (\texttt{SL}) pointer to read the next hop. Under rapid UAV churn, such source-locked segment lists quickly become obsolete.
+
+The central insight of this paper is that the standard RFC~8754 SRH structure, through the interaction between \texttt{SRH.segment\_list} and the \texttt{SL} pointer, can be repurposed into a dynamic, in-flight state register for in-network routing computation~\cite{sapio2017innetwork,ports2019when}. While preserving the standard forwarding invariant $\texttt{IPv6.DA} = \texttt{SRH.segment\_list}[\texttt{SL}]$ at every hop, the active \texttt{SL} cursor naturally partitions the segment list into two functional regions during packet traversal. Slots ahead of \texttt{SL} ($\texttt{segment\_list}[1..\texttt{SL}-1]$) provide pre-allocated capacity where transit routers dynamically record selected next-hop SIDs as they decrement \texttt{SL}, rather than following a rigid source-committed route. Simultaneously, the traversed suffix behind \texttt{SL} ($\texttt{segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$) preserves the exact sequence of visited routers. Every arriving packet therefore carries an in-band multi-destination reachability vector: for any suffix index $k > \texttt{SL}$, the receiving router observes that node $\texttt{segment\_list}[k]$ is reachable via neighbor $\texttt{segment\_list}[\texttt{SL}+1]$ at an exact hop distance of $h = k - \texttt{SL}$.
+
+Building on this dual-zone SRH representation, we propose \textbf{INC-SRv6}, an in-network computing mechanism that unifies distributed route exploration, multi-destination learning, loop-free \DIFaddbegin \DIFadd{greedy }\DIFaddend forwarding, and local fast failover within \DIFdelbegin \DIFdel{the }\DIFdelend \DIFaddbegin \DIFadd{an airborne }\DIFaddend SRv6 \DIFdelbegin \DIFdel{data plane}\DIFdelend \DIFaddbegin \DIFadd{domain}\DIFaddend . In INC-SRv6, transit routers continuously extract distance-attenuated reachability updates for all intermediate nodes in arriving packet suffixes, amortizing discovery traffic across intersecting flows and pre-populating backup next hops before links break. When a source lacks a confident route, it launches a bounded binary exploration wave whose branches exclude nodes already present in their SRH suffix to guarantee loop freedom, while the destination reverses the compacted SRH array once so that the \DIFdelbegin \DIFdel{acknowledgment }\DIFdelend \DIFaddbegin \DIFadd{returning }\texttt{\DIFadd{SRH-ACK}} \DIFaddend retraces the discovered \DIFdelbegin \DIFdel{path }\DIFdelend \DIFaddbegin \DIFadd{corridor }\DIFaddend strictly by decrementing \texttt{SL} without routing lookups. \DIFdelbegin \DIFdel{During subsequent data forwarding, routers make fresh hop-by-hop decisions using locally learned weights; if }\DIFdelend \DIFaddbegin \DIFadd{Crucially, this lookup-free }\texttt{\DIFadd{ACK}} \DIFadd{return serves to rapidly disseminate multi-destination reachability along the corridor rather than pinning subsequent data traffic to a fixed path: }\texttt{\DIFadd{DATA}} \DIFadd{packets are re-evaluated greedily at every hop using each router's freshest local weights. When }\DIFaddend an outbound link fails \DIFdelbegin \DIFdel{just before transmission}\DIFdelend \DIFaddbegin \DIFadd{(detected via link-layer retry exhaustion or fast session timeout)}\DIFaddend , the detecting router \DIFdelbegin \DIFdel{rolls back }\DIFdelend \DIFaddbegin \DIFadd{restores }\DIFaddend the packet's pre-hop SRH \DIFdelbegin \DIFdel{state }\DIFdelend \DIFaddbegin \DIFadd{snapshot }\DIFaddend to expunge the untraversed hop and immediately rewrites an alternate loop-free next hop, avoiding upstream route-error propagation and source rediscovery stalls.
+
+The main contributions of this work are summarized as follows:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Dual-zone SRH state representation\DIFdelbegin \DIFdel{for in-network routing}\DIFdelend \DIFaddbegin \DIFadd{, adaptive C-SID wire profiles, and standards/security specification}\DIFaddend :} We formulate a \DIFdelbegin \DIFdel{unified SRH state representation and pointer discipline that transforms }\texttt{\DIFdel{SRH.segment\_list}} %DIFAUXCMD
+\DIFdel{and }\texttt{\DIFdel{SL}} %DIFAUXCMD
+\DIFdel{from a static source-route header into a dual-zone in-band telemetry and control structure }\DIFdelend \DIFaddbegin \DIFadd{dual-zone SRH pointer discipline }\DIFaddend supporting hop-by-hop next-hop recording, multi-destination suffix extraction, loop-free candidate filtering, and lookup-free \DIFdelbegin \DIFdel{reverse acknowledgments}\DIFdelend \DIFaddbegin \DIFadd{discovery acknowledgments, paired with per-destination adaptive slot sizing (}\texttt{\DIFadd{INC-SRv6-AdaptiveH}}\DIFadd{), RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}} \DIFadd{carrier-aligned encoding, a normative RFC~8200/8754 compliance and brownfield coexistence analysis, and an insider threat model with deterministic ingress guards}\DIFaddend .
+    \item \textbf{\DIFdelbegin \DIFdel{Closed-loop exploration}\DIFdelend \DIFaddbegin \DIFadd{Analytical characterization}\DIFaddend , \DIFdelbegin \DIFdel{confidence gating}\DIFdelend \DIFaddbegin \DIFadd{link-quality reinforcement}\DIFaddend , and \DIFdelbegin \DIFdel{local failover}\DIFdelend \DIFaddbegin \DIFadd{native data-plane kernels}\DIFaddend :} We \DIFdelbegin \DIFdel{design a self-learning forwarding mechanism that couples }\DIFdelend \DIFaddbegin \DIFadd{establish closed-form bounds for simplex majority uniqueness ($\theta > 0.50$), }\DIFaddend single-pass \DIFdelbegin \DIFdel{confidence-calibrated reinforcement ($\alpha(h) > \theta$), least-probed binary exploration cloning ($\le 4$ leaves per generation}\DIFdelend \DIFaddbegin \DIFadd{posterior margin, and idle gate-hold duration, extend Stage~1 with passive RSSI-longevity and one-hop delay modulation (}\texttt{\DIFadd{INC-SRv6-LQ}}\DIFaddend ), and \DIFdelbegin \DIFdel{pre-transmission SRH snapshot rollback ($\sigma$)for immediate loop-free local repair}\DIFdelend \DIFaddbegin \DIFadd{implement zero-floating-point }\texttt{\DIFadd{Q16.16}} \DIFadd{C99 and clang-compiled Linux eBPF }\texttt{\DIFadd{XDP}} \DIFadd{data-plane kernels ($137$--$281$~ns/pkt on x86-64, $40.07$~KiB table state)}\DIFaddend .
+    \item \textbf{\DIFdelbegin \DIFdel{Large-scale 3D UAV network }\DIFdelend \DIFaddbegin \DIFadd{Multi-tier network-layer and full-stack }\texttt{\DIFadd{ns-3.47}} \DIFadd{wireless }\DIFaddend evaluation:} Across \DIFdelbegin \DIFdel{$1,100$ simulation runs spanning $10$ mobility and fault scenarios in $200$-node 3D UAV networks, we benchmark INC-SRv6 against five protocol families (}\texttt{\DIFdel{OSPF-SRv6}}%DIFAUXCMD
+\DIFdel{, }\texttt{\DIFdel{OLSR-L3}}%DIFAUXCMD
+\DIFdel{, }\texttt{\DIFdel{AODV-L3}}%DIFAUXCMD
+\DIFdel{, }\texttt{\DIFdel{Q-Routing-L3}}%DIFAUXCMD
+\DIFdel{, and }\texttt{\DIFdel{AntHocNet-L3}}%DIFAUXCMD
+\DIFdel{) , four mechanism ablations, }\DIFdelend \DIFaddbegin \DIFadd{$2{,}370$ pure-L3 runs ($1{,}100$ core campaign runs plus $1{,}270$ oracle-bound, local-salvaging, baseline-sweep, }\DIFaddend and \DIFdelbegin \DIFdel{a 4-byte compact }\texttt{\DIFdel{uSID}} %DIFAUXCMD
+\DIFdel{variant, quantifying the impact of each design component and demonstrating a $52.1\%$--$54.7\%$ control-byte reduction via 4-byte compact }\texttt{\DIFdel{uSID}} %DIFAUXCMD
+\DIFdel{stride encoding}\DIFdelend \DIFaddbegin \DIFadd{sensitivity runs) and 340 full-stack }\texttt{\DIFadd{ns-3.47}} \DIFadd{wireless runs under IEEE~802.11a CSMA/CA, IEEE~802.11s HWMP, DSR, AODV, OLSR, and Nakagami-$m$ fading, we separate tail-latency rediscovery effects from topological delivery gains and verify sustained resilience under realistic MAC contention and non-instantaneous link-failure detection}\DIFaddend .
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:model} defines the 3D UAV network model and \DIFdelbegin \DIFdel{programmable SRH state representation}\DIFdelend \DIFaddbegin \DIFadd{SRH wire encodings}\DIFaddend . Section~\ref{sec:workflow} details the \DIFaddbegin \DIFadd{four-stage }\DIFaddend INC-SRv6 \DIFdelbegin \DIFdel{processing workflow}\DIFdelend \DIFaddbegin \DIFadd{workflow, analytical properties, and link-quality reinforcement}\DIFaddend . Section~\DIFaddbegin \DIFadd{\ref{sec:standards} specifies RFC~8754 standards compliance, non-INC router coexistence, and the adversarial threat model. Section~}\DIFaddend \ref{sec:evaluation} presents the \DIFdelbegin \DIFdel{simulation evaluation, ablation study, and CPU microbenchmark}\DIFdelend \DIFaddbegin \DIFadd{pure-L3 campaigns, }\texttt{\DIFadd{ns-3.47}} \DIFadd{wireless validation, and native C99/eBPF benchmarks}\DIFaddend . Section~\ref{sec:conclusion} \DIFaddbegin \DIFadd{discusses study limitations and }\DIFaddend concludes the paper.
+
+\section{Related Work}
+\label{sec:related}
+
+Table~\ref{tab:related} summarizes the routing state representations, discovery mechanisms, and failure recovery strategies of representative routing protocols compared with INC-SRv6.
+
+\begin{table}[H]
+\caption{Comparison of routing-state representations, discovery mechanisms, and failure handling strategies across protocols. Baseline engineering parameters are specified in Section~\ref{sec:evaluation}.}
+\label{tab:related}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.65cm}LLL@{}}
+\toprule
+\textbf{Protocol} & \textbf{Routing state} & \textbf{Discovery / updates} & \textbf{Failure handling} \\
+\midrule
+OSPF-SRv6 & Local link-state database; source SRH & Periodic LSA dissemination & Local alternate from cached link-state paths \\
+OLSR-L3 & Two-hop and MPR topology & HELLO and MPR-relayed TC & Neighbor expiry and route recomputation \\
+AODV-L3 & Scalar next-hop and precursor entries & RREQ flood; reverse-hop RREP & RERR and source rediscovery \\
+DSR & Cached route vectors; source-route header & RREQ flood; route-carrying RREP & Cached-route packet salvaging \\
+Q-Routing-L3 & Per-destination/neighbor delay estimates & One-hop feedback & Next-best eligible neighbor \\
+AntHocNet-L3 & Pheromone tables and recorded agent paths & Reactive/proactive probes and diffusion & Local fallback and renewed exploration \\
+INC-SRv6 & Multi-destination weights from SRH suffixes & Bounded cloning; reverse-path ACK & Pre-hop restoration and local next-hop selection \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{SRv6 Network Programming and Fast Reroute}
+Segment Routing over IPv6 (SRv6) encodes forwarding instructions as an ordered list of 128-bit Segment Identifiers (SIDs) inside the Segment Routing Header (SRH, Routing Type~4), using the \texttt{Segments Left} (\texttt{SL}) pointer to index the active segment~\cite{rfc8402,rfc8754,rfc8986,abdelsalam2018srev6}. Beyond static source-routed traffic engineering and service function chain embedding~\cite{cianfrani2018sdnsrv6,ventre2020srv6,zheng2023sfc}, SRv6 Network Programming allows transit routers to execute lightweight header inspection, in-band performance monitoring, and state manipulation in eBPF or P4 pipelines~\cite{lebek2021ebpf,scarpitta2024srv6mon}, while recent IETF standards and micro-SID architectures specify compact SID addressing~\cite{rfc9602,tulumello2023usid} and compressed segment-list encodings (\texttt{uSID} / \texttt{NEXT-C-SID})~\cite{rfc9800} to reduce 128-bit header overhead.
+
+For fault recovery and deterministic low-latency delivery~\cite{polverini2025srv6detnet}, IP Fast Reroute mechanisms such as Loop-Free Alternates (LFA)~\cite{rfc5286}, Topology Independent LFA (TI-LFA)~\cite{rfc9855}, and SDN-assisted UAV architectures~\cite{rovira2021sdnuav} precompute backup repair paths from a Link-State Database (LSDB) or centralized controller. However, under rapid 3D UAV mobility and simultaneous multi-relay churn, periodic Link-State Advertisements (LSAs) lag behind sub-second link transitions, causing source-computed SRHs and precomputed TI-LFA repair paths to steer packets into broken links. INC-SRv6 eliminates this dependency on global link-state synchronization by repurposing the SRH itself as an in-flight path-recording and learning structure, updating next-hop weights directly from arriving suffixes and repairing broken links locally.
+
+\subsection{Routing in Dynamic UAV Networks}
+Flying Ad Hoc Network (FANET) routing protocols span proactive, reactive, \DIFaddbegin \DIFadd{mesh Layer-2, }\DIFaddend and learning-based designs~\DIFdelbegin \DIFdel{\mbox{%DIFAUXCMD
+\cite{gupta2016survey,jiang2018routing,lakew2020routing,oudi2023fanet}}\hskip0pt%DIFAUXCMD
+}\DIFdelend \DIFaddbegin \DIFadd{\mbox{%DIFAUXCMD
+\cite{gupta2016survey,jiang2018routing,lakew2020routing,oudi2023fanet,rosati2016fanet}}\hskip0pt%DIFAUXCMD
+}\DIFaddend . Proactive protocols such as OLSR~\cite{rfc3626} use Multipoint Relays (MPRs) to disseminate Topology Control (\texttt{TC}) messages; while providing immediate lookups in quasi-static topologies, periodic \texttt{TC} snapshots \DIFdelbegin \DIFdel{suffer severe blackholing when links change faster than the broadcast interval}\DIFdelend \DIFaddbegin \DIFadd{lag rapid 3D link turnover unless broadcast timers are shortened at high channel cost}\DIFaddend . Reactive protocols such as AODV~\cite{rfc3561}\DIFdelbegin \DIFdel{discover scalar }\DIFdelend \DIFaddbegin \DIFadd{, multipath AOMDV~\mbox{%DIFAUXCMD
+\cite{marina2006aomdv}}\hskip0pt%DIFAUXCMD
+, and Layer-2 IEEE~802.11s Hybrid Wireless Mesh Protocol (HWMP)~\mbox{%DIFAUXCMD
+\cite{hiertz2010ieee80211s} }\hskip0pt%DIFAUXCMD
+discover }\DIFaddend routes on demand via flooded \DIFdelbegin \DIFdel{Route Requests }\DIFdelend \DIFaddbegin \DIFadd{requests }\DIFaddend (\texttt{RREQ}\DIFaddbegin \DIFadd{/}\texttt{\DIFadd{PREQ}}\DIFaddend ) and unicast \DIFdelbegin \DIFdel{Route Replies }\DIFdelend \DIFaddbegin \DIFadd{replies }\DIFaddend (\texttt{RREP}\DIFdelbegin \DIFdel{), using }\DIFdelend \DIFaddbegin \DIFadd{/}\texttt{\DIFadd{PREP}}\DIFadd{). While baseline AODV relies on }\DIFaddend upstream Route Errors (\texttt{RERR}) \DIFdelbegin \DIFdel{upon link failure to trigger fresh source flooding. Under repeated relay churn, this drop-invalidate-reflood cycle introduces recurrent discovery stalls that inflate tail latency by an order of magnitude}\DIFdelend \DIFaddbegin \DIFadd{and source rediscovery—which inflates tail latency during repeated churn—reactive extensions with local repair or cached backup next hops can mitigate rediscovery stalls on surviving flows, yet still suffer unacknowledged broadcast contention and packet loss when local repair floods collide on shared wireless channels}\DIFaddend .
+
+Dynamic Source Routing (DSR)~\cite{rfc4728} records traversed node addresses during discovery for route caching and \DIFaddbegin \DIFadd{packet }\DIFaddend salvaging, but commits each data packet at the source to a fixed end-to-end route vector that frequently breaks in flight as UAV speed and path length grow. INC-SRv6 differs fundamentally from DSR: (i)~rather than locking data packets to source-selected vectors, it converts observed SRH suffixes into normalized per-destination weight tables for fresh \DIFaddbegin \DIFadd{greedy }\DIFaddend hop-by-hop decisions; (ii)~it bounds unconfident exploration to a \DIFaddbegin \DIFadd{unicast }\DIFaddend binary tree of at most four leaves rather than network-wide \DIFaddbegin \DIFadd{broadcast }\DIFaddend flooding; and (iii)~Stage~4 restores the pre-transmission SRH snapshot before local rerouting \DIFaddbegin \DIFadd{(triggered by link-layer retry exhaustion or BFD~\mbox{%DIFAUXCMD
+\cite{rfc5880}}\hskip0pt%DIFAUXCMD
+) }\DIFaddend so failed hops never pollute the recorded suffix.
+
+Reinforcement learning and swarm-intelligence protocols replace rigid tables with adaptive estimates~\cite{boyan1993packet,dicaro2005anthocnet,da2021qfanet,alam2022qlearning,zhang2023qlearninguav,qiu2024marlfanet}. Q-Routing and recent multi-agent FANET extensions~\cite{boyan1993packet,da2021qfanet,alam2022qlearning,zhang2023qlearninguav,qiu2024marlfanet} update neighbor quality estimates via one-hop feedback, which bootstraps multi-hop reachability by only a single hop per transmission and converges too slowly under 3D mobility without external geographic beacons. AntHocNet~\cite{dicaro2005anthocnet} accelerates convergence via reactive/proactive ants and neighbor pheromone diffusion, but incurs millions of control packets in 200-node swarms. INC-SRv6 achieves rapid multi-hop convergence without swarm flooding by extracting up to $H_{\max}$ destination updates per arriving SRH suffix and calibrating its single-pass reinforcement step so that one validated acknowledgment immediately opens the source confidence gate.
+
+\subsection{In-Network Computing and Path-Carried State}
+In-network computing (INC) shifts state processing and inference into forwarding elements~\cite{sapio2017innetwork,ports2019when,zhang2024in3}, while In-band Network Telemetry (INT) and its low-overhead variants~\cite{kim2015int,qian2024offsetint} append device state to packets for passive monitoring. INC-SRv6 turns this in-band state paradigm into an active, closed-loop routing control plane built entirely within standard RFC~8754 SRH fields: every packet's traversed SRH suffix acts as a multi-destination reachability vector, and each router executes a four-stage pipeline that learns from the suffix, gates or branches outbound traffic, updates the \texttt{SL} pointer, and repairs local link failures in place.
+
+\section{System Model and SRv6 Header State Representation}
+\label{sec:model}
+
+\subsection{3D Dynamic UAV Network Pure-L3 Model}
+We consider a pure network-layer (L3) model of $N = 200$ airborne SRv6 routers $\mathcal{V} = \{0, 1, \dots, N-1\}$ moving inside a 3D operational volume $\mathcal{A} = [0, 1500]\text{ m} \times [0, 1500]\text{ m} \times [0, 300]\text{ m}$ (Figure~\ref{fig:scenario}), capturing rapid 3D aerial mobility and link transitions characteristic of emergency UAV deployments~\cite{chen2024risuav}. Each UAV $u \in \mathcal{V}$ follows a continuous, piecewise-linear 3D random waypoint trajectory $\mathbf{p}_u(t) \in \mathcal{A}$ under nominal speed profiles $v_{\text{nom}} \in \{15, 25, 35, 45\}$~m/s (sampling per-leg speeds uniformly from $[10, 20]$, $[20, 30]$, $[30, 40]$, and $[35, 50]$~m/s, respectively).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig1_uav_srv6_scenario.pdf}
+    \caption{\textbf{3D dynamic UAV mesh network scenario ($N=200$ UAVs in $1500\times1500\times300$~m airspace, $R=220$~m L3 contact range) experiencing a central L3 relay/link outage zone.} Bounded \texttt{EXPLORE} packets ($\texttt{split\_rem}=2$, solid blue arrows, $\le 4$ leaf branches) detour around the outage while recording traversed SIDs into \texttt{SRH.segment\_list[SL]}. Destination $D$ returns a deterministic unicast \texttt{SRH-ACK} (dashed magenta arrows) along \texttt{IPv6.DA = SRH.segment\_list[SL]}, and high-confidence \texttt{DATA} packets (solid green arrows) forward along the reinforced trajectory.}
+    \label{fig:scenario}
+\end{figure}
+
+Connectivity between operational UAVs $(u,v)$ is governed by a contact range $R=220$~m:
+\begin{equation}
+    \mathcal{E}(t) = \left\{ (u, v) \in \mathcal{V} \times \mathcal{V} \;\middle|\; u \neq v,\; \text{up}_u(t) = 1,\; \text{up}_v(t) = 1,\; \|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 \le R \right\},
+    \label{eq:topology}
+\end{equation}
+where $\text{up}_u(t) \in \{0, 1\}$ denotes operational state. Because flight legs are piecewise-linear, exact link up/down boundary times at $\|\mathbf{p}_u(t) - \mathbf{p}_v(t)\|_2 = R$ are solved analytically via quadratic root finding for $O(1)$ L3 link-state queries. Each directed link provides a $10$~Mbps rate, $20~\mu\text{s}$ processing delay, distance-dependent propagation delay, and a $128$-packet FIFO queue. Link availability is checked at both enqueue and dequeue: failure at either check invokes Stage~4 local repair while the packet remains at the sender, whereas a break after dequeue causes an in-transit loss. In practical airborne wireless interfaces, this sender-side check corresponds to hardware transmit-failure callbacks (e.g., missing link-layer acknowledgment or fast BFD/beacon loss notification) while the pre-transmission header snapshot $\sigma$ is retained in the transmit ring buffer.
+
+\subsection{Programmable SRH Path-State Representation and Byte-Accounting Model}
+\label{sec:srh_wire}
+INC-SRv6 operates within a trusted, homogeneous airborne SRv6 domain consistent with RFC~8754~\cite{rfc8754}, where all participating UAV routers implement the domain-local header conventions defined below. Every INC-SRv6 packet carries an outer IPv6 header ($40$~bytes) followed by a Segment Routing Header (\texttt{SRH}, Routing Type~4, $8$-byte fixed header plus populated SID entries), as illustrated in Figure~\ref{fig:mechanism}. Throughout forwarding, the \texttt{Segments Left} (\texttt{SL}) pointer satisfies the RFC~8754 invariant~\cite{rfc8754}:
+\begin{equation}
+    \texttt{IPv6.DA} = \texttt{SRH.segment\_list}[\texttt{SL}], \qquad \texttt{SRH.segment\_list}[0] = \text{Target SID}.
+    \label{eq:sl_invariant}
+\end{equation}
+To record paths up to $H_{\max}=16$ hops, a router allocates a 17-slot logical segment array. A forward packet originated by source $S$ toward target $D$ places $D$ at index~$0$, $S$ at index~$16$ ($\texttt{LastEntry}=16$), and sets $\texttt{SL}=16$. As the packet traverses the network, the suffix $[\texttt{SL}..16]$ records visited routers in order, while unpopulated slots $[1..\texttt{SL}-1]$ provide local capacity for subsequent hops. At each transit relay, the router decrements $\texttt{SL}$ and writes the selected next-hop SID into $\texttt{segment\_list}[\texttt{SL}]$; when the selected next hop is the final target $D$, unused intermediate slots are compacted out and $\texttt{SL}$ is set to~$0$. Packet mode (\texttt{EXPLORE}, \texttt{ACK}, or \texttt{DATA}) and remaining split budget ($b \in \{0, 1, 2\}$) occupy domain-local bits of the 8-bit SRH \texttt{Flags} field, while the generation identifier (tracked as a monotonic 32-bit integer in the simulator) maps on the wire via modulo-$2^{16}$ reduction into the 16-bit \texttt{SRH.Tag} field ($65,536$ active generations far exceeding in-flight lifetime).
+
+On the wire, \DIFdelbegin \DIFdel{only }\DIFdelend \DIFaddbegin \DIFadd{we define and evaluate three byte-accounting profiles within the airborne SR domain:
+}\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{\DIFadd{Domain-Compacted Wire Profile (Default Baseline):}} \DIFadd{Only }\DIFaddend populated SID entries ($N_{\text{pop}}$) are serialized \DIFdelbegin \DIFdel{and charged bandwidth within the airborne SR domain}\DIFdelend \DIFaddbegin \DIFadd{on wire}\DIFaddend :
+    \begin{equation}
+        \texttt{LastEntry}_{\text{wire}}=N_{\text{pop}}-1,\qquad
+        \texttt{SL}_{\text{wire}}=\begin{cases}1,&\text{active hop differs from target},\\0,&\text{final hop},\end{cases}
+        \label{eq:wire_mapping}
+    \end{equation}
+    which maps back for forward packets at the receiving router to \DIFdelbegin \DIFdel{the logical pointer $\texttt{SL}=18-N_{\text{pop}}$ }\DIFdelend \DIFaddbegin \DIFadd{logical pointer $\texttt{SL}=H_{\max}+2-N_{\text{pop}}$ }\DIFaddend when $\texttt{SL}_{\text{wire}}=1$ \DIFdelbegin \DIFdel{(intermediate relay hop) }\DIFdelend and $\texttt{SL}=0$ when $\texttt{SL}_{\text{wire}}=0$\DIFdelbegin \DIFdel{(final destination hop). A reverse }\texttt{\DIFdel{ACK}} %DIFAUXCMD
+\DIFdel{reverses the compacted segment array once at $D$ and decrements $\texttt{SL}$ in place along the return path. The simulator maintains the logical SRH state transitions and charges exact serialized wire bytes and transmission times according to
+}\DIFdelend \DIFaddbegin \DIFadd{, charging serialized packet length
+    }\DIFaddend \begin{equation}
+        B_{\text{wire}}=40+8+B_{\text{stride}}\cdot N_{\text{pop}}+B_{\text{payload}},
+        \label{eq:wire_bytes}
+    \end{equation}
+    with \DIFdelbegin \DIFdel{$B_{\text{payload}}=512$}\DIFdelend \DIFaddbegin \DIFadd{$B_{\text{stride}}=16$}\DIFaddend ~bytes for \DIFaddbegin \DIFadd{128-bit }\DIFaddend \texttt{\DIFdelbegin \DIFdel{DATA}\DIFdelend \DIFaddbegin \DIFadd{INC-SRv6}\DIFaddend } and \DIFdelbegin \DIFdel{$0$}\DIFdelend \DIFaddbegin \DIFadd{$B_{\text{stride}}=4$}\DIFaddend ~bytes for \DIFaddbegin \DIFadd{the compact 4-byte stride model (}\DIFaddend \texttt{\DIFdelbegin \DIFdel{EXPLORE}\DIFdelend \DIFaddbegin \DIFadd{INC-SRv6-uSID}\DIFaddend }\DIFdelbegin \DIFdel{/}\texttt{\DIFdel{ACK}}%DIFAUXCMD
+\DIFdel{.
+    Standard }\texttt{\DIFdel{INC-SRv6}} %DIFAUXCMD
+\DIFdel{uses 128-bit SIDs ($B_{\text{stride}}=16$~bytes) , whereas }\DIFdelend \DIFaddbegin \DIFadd{).
+    }\item \textbf{\DIFadd{Fixed Pre-Allocated 128-Bit Profile with Adaptive Path Depth (}\texttt{\DIFadd{INC-SRv6-AdaptiveH}}\DIFadd{):}} \DIFadd{To avoid in-flight extension-header resizing on hardware ASICs or strict RFC~8200 pipelines, the source pre-allocates all $N_{\text{alloc}}$ slots at origination ($\texttt{HdrExtLen} = 2 N_{\text{alloc}}$, invariant end-to-end). Rather than statically allocating $17$ slots ($280$~B SRH) on short routes, }\DIFaddend \texttt{\DIFdelbegin \DIFdel{INC-SRv6-uSID}\DIFdelend \DIFaddbegin \DIFadd{INC-SRv6-AdaptiveH}\DIFaddend } \DIFdelbegin \DIFdel{models a 4-byte compact locator stride ($B_{\text{stride}}=4$~bytes, abstracting }\DIFdelend \DIFaddbegin \DIFadd{sizes each }\texttt{\DIFadd{DATA}} \DIFadd{packet's segment list from the source's learned hop distance $\hat{h}_S(D)$ plus detour headroom $\Delta h$ ($N_{\text{alloc}} = \min(16, \max(8, \hat{h}_S(D)+4)) + 1$, or $8$~slots $= 136$~B on a $5$-hop analytical budget).
+    }\item \textbf{\DIFadd{RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}} \DIFadd{Carrier-Aligned Profile~\mbox{%DIFAUXCMD
+\cite{rfc9800}}\hskip0pt%DIFAUXCMD
+:}} \DIFadd{Packing a 32-bit common Locator-Block with 32-bit }\texttt{\DIFadd{uSID}}\DIFadd{s inside }\DIFaddend 128-bit \DIFdelbegin \DIFdel{carrier boundary padding to isolate per-segment identifier width)~\mbox{%DIFAUXCMD
+\cite{tulumello2023usid,rfc9602,rfc9800}}\hskip0pt%DIFAUXCMD
+.
+}\DIFdelend \DIFaddbegin \DIFadd{SRH segment containers places up to $3$ }\texttt{\DIFadd{uSID}}\DIFadd{s in the first 128-bit carrier and $4$ }\texttt{\DIFadd{uSID}}\DIFadd{s in each subsequent carrier ($N_{\text{carriers}} = 1 + \lceil\max(0, N_{\text{alloc}}-3)/4\rceil$), yielding $B_{\text{SRH}} = 8 + 16 N_{\text{carriers}}$~bytes ($56$~B for $8$ adaptive slots, fitting $1400$-B payloads cleanly inside a $1500$-B link MTU).
+}\end{enumerate}
+\DIFaddend Non-SRv6 baseline data packets carry the $40$-byte IPv6 header plus \DIFdelbegin \DIFdel{$512$-byte }\DIFdelend payload ($552$~bytes \DIFaddbegin \DIFadd{at $B_{\text{payload}}=512$~bytes}\DIFaddend ). Table~\ref{tab:srh_example} traces the logical and \DIFaddbegin \DIFadd{compacted }\DIFaddend wire SRH states across a three-hop traversal $S\to A\to B\to D$ and its returning acknowledgment $D\to B\to A\to S$.
+
+\begin{table}[H]
+\caption{Forward exploration and reverse acknowledgment header states. Byte columns give 128-bit / 4-byte-stride sizes with zero payload.}
+\label{tab:srh_example}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lccLcc@{}}
+\toprule
+\textbf{Hop} & \thead{\textbf{Logical}\\\textbf{SL}} & \thead{\textbf{Wire}\\\textbf{SL}} & \textbf{Outbound segment list} & \thead{\textbf{Split}\\\textbf{budget}} & \thead{\textbf{Bytes}\\\textbf{16B / 4B}} \\
+\midrule
+$S\to A$ & 15 & 1 & $[D,\mathbf{A},S]$ & 1 & 96 / 60 \\
+$A\to B$ & 14 & 1 & $[D,\mathbf{B},A,S]$ & 0 & 112 / 64 \\
+$B\to D$ & 0 & 0 & $[\mathbf{D},B,A,S]$ & 0 & 112 / 64 \\
+\midrule
+$D\to B$ (ACK) & 2 & 2 & $[S,A,\mathbf{B},D]$ & 0 & 112 / 64 \\
+$B\to A$ (ACK) & 1 & 1 & $[S,\mathbf{A},B,D]$ & 0 & 112 / 64 \\
+$A\to S$ (ACK) & 0 & 0 & $[\mathbf{S},A,B,D]$ & 0 & 112 / 64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig2_srh_pointer_mechanism.pdf}
+    \caption{\textbf{INC-SRv6 in-network SRH and \texttt{SL} pointer dual-zone state mechanism across a three-hop path.} (\textbf{a})~Forward \texttt{EXPLORE}/\texttt{DATA} traversal ($S \to A \to B \to D$): relays decrement \texttt{SL}, write the selected next-hop SID into \texttt{segment\_list[SL]}, compact unused slots upon direct delivery to $D$ (see Table~\ref{tab:srh_example} for slot indices), and execute Stage~1 upstream route learning from the accumulated suffix ($[S] \to [A, S] \to [B, A, S]$ at hop distances $h=1,2,3$). (\textbf{b})~Reverse \texttt{SRH-ACK} traversal ($D \to B \to A \to S$): destination $D$ reverses the compacted array once, and each returning hop decrements \texttt{SL} deterministically without routing lookups while extracting multi-destination downstream routes from the suffix.}
+    \label{fig:mechanism}
+\end{figure}
+
+\section{Proposed INC-SRv6 Four-Stage Packet and \texorpdfstring{\texttt{SL}}{SL} Pointer Workflow}
+\label{sec:workflow}
+
+\subsection{Overview of the Four-Stage Processing Pipeline}
+Each INC-SRv6 router $u \in \mathcal{V}$ maintains a local neighbor set $\mathcal{N}_u(t)$ (discovered via periodic link-local multicast \texttt{HELLO} beacons every $1.0$~s with a $3.2$~s expiration timeout evaluated on maintenance ticks) and a local normalized routing weight table $w_u(d, v) \in [0, 1]$ for each known destination $d \neq u$ and active neighbor $v \in \mathcal{N}_u(t)$, satisfying $\sum_{v \in \mathcal{N}_u(t)} w_u(d, v) = 1$. In addition, router $u$ tracks the learned hop distance $h_u(d, v)$, last reinforcement timestamp $t_{\text{last}}(u, d)$, and local repair status $\texttt{repair}_u(d)$ per destination.
+
+Algorithm~\ref{alg:inc_srv6} gives normal packet processing; Algorithm~\ref{alg:failover} handles failed egress attempts. Stage~1 runs on arrival, Stage~2 selects forward next hops, Stage~3 writes the selected hop or advances an ACK, and Stage~4 restores and repairs a failed forward transmission. The predicate $\operatorname{confident}(d,\mathcal C)$ requires $d\notin\texttt{repair}_u$ and $\max_{v\in\mathcal C}w_u(d,v)>\theta$.
+
+\begin{algorithmblock}{Packet processing at router $u$}
+\label{alg:inc_srv6}
+\begin{algorithmic}[1]
+\Require Packet $p$, target $d$, mode $m$, and local routing state
+\If{$p$ arrives from a neighbor}
+    \State Reconcile neighbors, age accessed rows, and learn suffix (Stage~1)
+    \State Release non-expired pending DATA whose routes are confident
+\EndIf
+\If{$u=d$}
+    \If{$m=\texttt{DATA}$} \State Deliver payload
+    \ElsIf{$m=\texttt{EXPLORE}$ and first arrival of this generation}
+        \State Reverse path; initialize ACK at $\texttt{SL}=L-1$
+        \State Enqueue ACK to its active hop with no rollback snapshot
+    \EndIf
+    \State \Return
+\EndIf
+\If{$m=\texttt{ACK}$}
+    \State Decrement SL; enqueue to the indexed hop; \Return \Comment{Stage 3}
+\EndIf
+\If{$m=\texttt{EXPLORE}$ and generation already forwarded}
+    \State \Return
+\EndIf
+\State If EXPLORE, mark generation forwarded; compute candidates $\mathcal C$ (Stage~2)
+\If{$\mathcal C=\varnothing$}
+    \State Buffer source DATA; drop transit packet; \Return
+\EndIf
+\If{$m=\texttt{DATA}$}
+    \If{$u$ is source and route is unconfident}
+        \State Buffer DATA; request cooldown-gated exploration; \Return
+    \EndIf
+    \State Select best candidate; refresh confident-route activity
+    \State If relay is unconfident, request exploration (250~ms cooldown)
+\ElsIf{route is confident and $u$ is a transit relay}
+    \State Select best candidate without consuming split budget
+\Else
+    \State Rank by probe count, rounded weight, and seeded random tie-break
+    \State Select two candidates if budget permits, otherwise one
+    \State Increment selected probe counts; clone and reduce budget if splitting
+\EndIf
+\ForAll{selected packet/next-hop pairs $(q,v)$}
+    \State If $\texttt{HopLimit} \le 0$ or ($v \neq d$ and $\texttt{SL} \le 1$), drop $q$; continue
+    \State Save pre-hop snapshot $\sigma$; advance header toward $v$ (Stage~3)
+    \State Enqueue $(q,v,\sigma)$; check link at enqueue and dequeue
+\EndFor
+\end{algorithmic}
+\end{algorithmblock}
+
+\begin{algorithmblock}{Egress-failure callback (Stage 4)}
+\label{alg:failover}
+\begin{algorithmic}[1]
+\Require Failed next hop $v$, packet $p$, target $d$, pre-hop snapshot $\sigma$
+\State Remove $v$; age and renormalize weights; mark target $d$ for repair
+\If{$p$ is ACK or $\sigma$ is absent}
+    \State Drop $p$; \Return
+\EndIf
+\State Restore the complete snapshot $\sigma$
+\State Recompute loop-free candidates $\mathcal C$ from the restored history
+\If{$p$ is EXPLORE}
+    \State Set split budget to zero and retain generation identity
+    \If{$\mathcal C=\varnothing$} \State Drop $p$; \Return \EndIf
+    \State Select best candidate $v'$; if Stage~3 hop/$\texttt{SL}$ bound fails, drop $p$ and \Return
+    \State Save snapshot, advance toward $v'$ (Stage~3), and enqueue checked transmission
+\ElsIf{$\mathcal C=\varnothing$}
+    \State Buffer source DATA; drop relay DATA
+\ElsIf{$u$ is the DATA source}
+    \State Buffer DATA; originate exploration with cooldown bypass
+\Else
+    \State Originate exploration with cooldown bypass; select best candidate $v'$
+    \State If Stage~3 hop/$\texttt{SL}$ bound fails, drop $p$ and \Return
+    \State Save snapshot, advance relay DATA toward $v'$ (Stage~3), and enqueue transmission
+\EndIf
+\end{algorithmic}
+\end{algorithmblock}
+
+\subsection{Stage 1: Ingress SRH Suffix Learning (Multi-Hop Path Extraction)}
+\label{sec:stage1}
+Before looking up or updating destination $d$, router $u$ reconciles weight row $w_u(d, \cdot)$ with its active neighbor set $\mathcal{N}_u(t)$ and applies lazy exponential aging toward the uniform prior $1/m$ ($m = |\mathcal{N}_u(t)|$) over idle interval $\Delta t = t - t_{\text{last}}(u, d)$:
+\begin{equation}
+    w_u(d, v) \leftarrow \frac{1}{m} + \left( w_u(d, v) - \frac{1}{m} \right) \exp\!\left( -\frac{\Delta t}{\tau} \right), \qquad \forall v \in \mathcal{N}_u(t),
+    \label{eq:aging}
+\end{equation}
+with $\tau = 8.0$~s, followed by normalization $\sum_{v \in \mathcal{N}_u(t)} w_u(d, v) = 1$. If $u$ has forwarded \texttt{DATA} toward $d$ on a confident route within the preceding $250$~ms activity window, aging on $d$ is suspended and $t_{\text{last}}(u, d)$ is refreshed. When $k_{\text{new}}$ new neighbors join $\mathcal{N}_u(t)$ while $u$ holds a confident non-repair route to $d$ ($d \notin \texttt{repair}_u$ and $w_{\max} = \max_v w_u(d, v) > \theta$), their combined prior share is capped at $\min\!\left(k_{\text{new}}/m,\, 0.08,\, \max(0, 1 - (\theta+0.02)/w_{\max})\right)$ to preserve the $\theta + 0.02$ confidence margin.
+
+For each arriving suffix index $k>\texttt{SL}$, let $x_k=\texttt{segment\_list}[k]$ denote the learned destination, $v_{\text{prev}}=\texttt{segment\_list}[\texttt{SL}+1]$ denote the immediate upstream sender, and $h=k-\texttt{SL}$ denote the exact hop distance from $u$ to $x_k$ along that suffix. Forward \texttt{EXPLORE} and \texttt{DATA} suffixes teach routes toward upstream origins and relays, whereas returning \texttt{ACK} suffixes teach validated routes toward the target destination and downstream relays. Each tuple $(\text{generation},\text{mode},x_k)$ is learned at most once per router, and an observation is ignored if $u$ already holds a confident, non-repair route to $x_k$ with a strictly smaller recorded hop distance than~$h$.
+
+When $(x_k, h)$ passes deduplication and short-route protection, router $u$ reinforces neighbor $v_{\text{prev}}$ using a distance-attenuated step size $\alpha(h)$:
+\begin{equation}
+    \alpha(h) = \min\!\left( \alpha_0,\; 0.52 + \frac{\max(0,\, \alpha_0 - 0.52)}{h} \right), \qquad \alpha_0 = 0.85,
+    \label{eq:alpha}
+\end{equation}
+and updates the routing weights via convex combination (clearing $x_k$ from $\texttt{repair}_u$ once $\max_v w_u^+(x_k, v) > \theta$):
+\begin{equation}
+    w_u^+(x_k, v) = (1 - \alpha(h))\, w_u(x_k, v) + \alpha(h)\, \mathbb{I}(v = v_{\text{prev}}), \qquad \forall v \in \mathcal{N}_u(t).
+    \label{eq:update}
+\end{equation}
+Because $\alpha(h) \ge 0.52 + 0.33/16 = 0.5406 > \theta = 0.51$ for all $1\le h\le16$, a single validated observation elevates $v_{\text{prev}}$ strictly above $\theta$ in one pass. For example, from a four-neighbor uniform prior ($w=0.25$), a two-hop \texttt{ACK} ($h=2$) applies $\alpha(2)=0.685$ and raises the reinforced neighbor's weight to $w^+=0.764$ in one RTT (Figure~\ref{fig:stage2}b).
+
+\subsection{Stage 2: Confidence-Gated Next-Hop Selection and Bounded Cloning}
+\label{sec:stage2}
+Figure~\ref{fig:stage2} illustrates bounded exploration cloning and the single-pass confidence gate. For any transit packet ($\texttt{SL} > 0$, target $d \neq u$), Stage~2 forms the loop-free candidate set by excluding all routers already recorded in the traversed suffix $V_{\text{visited}} = \texttt{SRH.segment\_list}[\texttt{SL}..\texttt{LastEntry}]$:
+\begin{equation}
+    \mathcal{C}_u(d) = \left\{ v \in \mathcal{N}_u(t) \;\middle|\; \text{SID}(v) \notin V_{\text{visited}} \right\}.
+    \label{eq:candidates}
+\end{equation}
+Router $u$ is confident for $d$ when $d\notin\texttt{repair}_u$ and $\max_{v\in\mathcal{C}_u(d)} w_u(d,v) > \theta = 0.51$. For \texttt{DATA} packets, an unconfident source enqueues the payload in a per-destination FIFO buffer (bounded at $64$ packets with $1.0$-s expiration) and triggers an \texttt{EXPLORE} wave ($50$-ms source cooldown, retried every $250$~ms on maintenance ticks); any Stage~1 update that renders $d$ confident immediately releases all buffered \texttt{DATA}. Transit relays forward \texttt{DATA} greedily along the highest-weight candidate in $\mathcal{C}_u(d)$ and trigger a background \texttt{EXPLORE} probe ($250$-ms relay cooldown) if locally unconfident.
+
+For \texttt{EXPLORE} packets, each generation is forwarded at most once per relay. A confident transit relay steers the probe along its single best candidate without decrementing the split budget~$b$. At the source or an unconfident relay, Stage~2 ranks $\mathcal{C}_u(d)$ by ascending probe count $c_{\text{probe}}(d,v)$, descending weight, and a seeded tie-breaker. When $b>0$ and $|\mathcal{C}_u(d)| \ge 2$, the router clones the packet across the top two candidates and decrements the child budget:
+\begin{equation}
+    b_{\text{child}}=b-1\quad\text{when splitting},\qquad
+    c_{\text{probe}}(d,v)\leftarrow c_{\text{probe}}(d,v)+1.
+    \label{eq:cloning}
+\end{equation}
+With $b_{\max}=2$ at the source, binary splitting occurs at most twice along any path, bounding each discovery wave to at most $2^2=4$ leaf branches (Figure~\ref{fig:stage2}a).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig4_stage2_discovery.pdf}
+    \caption{\textbf{Stage 2: Bounded Exploration Cloning and Confidence-Gated Next-Hop Selection.} (\textbf{a})~Least-probed bounded binary exploration cloning tree ($\texttt{split\_rem}: 2\to1\to0$), restricting each unconfident exploration wave to at most $4$ leaf branches while excluding visited suffix nodes. (\textbf{b})~Single-pass confidence gate ($\theta=0.51$) crossed in one RTT (illustrated for a representative $h=2$ returning \texttt{SRH-ACK} with $\alpha(2)=0.685$, elevating $w_S(D,A_1)$ from $0.250$ to $0.764$; a three-hop $h=3$ return similarly yields $\alpha(3)=0.630$ and $w^+=0.723 > \theta$) to release buffered \texttt{DATA}.}
+    \label{fig:stage2}
+\end{figure}
+
+\subsection{Stage 3: \texorpdfstring{\texttt{SL}}{SL} Pointer Advancement and Deterministic \texorpdfstring{\texttt{SRH-ACK}}{SRH-ACK} Reversal}
+\label{sec:stage3}
+For each outbound forward branch $(q, v_{\text{next}})$ with positive $\texttt{HopLimit}$, Stage~3 saves a pre-transmission snapshot $\sigma = (\texttt{segment\_list}, \texttt{SL}, \texttt{IPv6.DA}, \texttt{HopLimit})$. If $v_{\text{next}} = d$, Stage~3 compacts unused slots into $\texttt{segment\_list} \leftarrow [d] \cup \texttt{suffix}$ and sets $\texttt{SL} \leftarrow 0$. Otherwise, if $v_{\text{next}} \neq d$ and $\texttt{SL} \le 1$ (meaning the branch has exhausted the $H_{\max}=16$ intermediate segment capacity without reaching $d$), or if $\texttt{HopLimit} \le 0$, the router drops the branch to enforce the strict path-depth bound. For a valid intermediate hop ($v_{\text{next}} \neq d$ and $\texttt{SL} > 1$), Stage~3 advances the pointer, decrements $\texttt{HopLimit}$, and writes the next-hop SID:
+\begin{equation}
+    \begin{aligned}
+    \texttt{SL}&\leftarrow\texttt{SL}-1,\\
+    \texttt{segment\_list}[\texttt{SL}]&\leftarrow\operatorname{SID}(v_{\text{next}}),\\
+    \texttt{IPv6.DA}&\leftarrow\texttt{segment\_list}[\texttt{SL}].
+    \end{aligned}
+    \label{eq:forward_sl}
+\end{equation}
+When the first \texttt{EXPLORE} branch of a generation reaches destination $D$ ($\texttt{SL}=0$) with compacted segment array $[D,r_1,\ldots,r_{L-1},S]$, $D$ reverses the array once into
+\begin{equation}
+    \texttt{segment\_list}_{\text{ACK}}=[S,r_{L-1},\ldots,r_1,D],
+    \label{eq:ack_reverse}
+\end{equation}
+sets $\texttt{SL}=L-1$ and $\texttt{IPv6.DA}=r_1$, and transmits the unicast \texttt{ACK}. Each returning hop executes Stage~1 suffix learning and decrements the pointer in place:
+\begin{equation}
+    \texttt{SL}\leftarrow\texttt{SL}-1,\qquad
+    \texttt{IPv6.DA}\leftarrow\texttt{segment\_list}_{\text{ACK}}[\texttt{SL}],
+    \label{eq:ack_step}
+\end{equation}
+until reaching source $S$ at $\texttt{SL}=0$ (Table~\ref{tab:srh_example}). \DIFaddbegin \DIFadd{Importantly, this lookup-free reverse traversal applies }\emph{\DIFadd{only}} \DIFadd{to returning }\texttt{\DIFadd{SRH-ACK}} \DIFadd{control packets so that reachability toward $D$ and intermediate relays $r_1,\dots,r_{L-1}$ is rapidly installed upstream; subsequent }\texttt{\DIFadd{DATA}} \DIFadd{packets are never pinned to $\texttt{segment\_list}_{\text{ACK}}$, but instead re-select the highest-weight loop-free neighbor greedily at each transit hop (Stage~2) so forwarding adapts continuously as topology evolves.
+}\DIFaddend 
+
+\subsection{Stage 4: Local Link-Down Failover and Table Aging}
+\label{sec:stage4}
+When the \DIFdelbegin \DIFdel{enqueue or dequeue check }\DIFdelend \DIFaddbegin \DIFadd{egress check or link-layer failure notification (e.g., IEEE~802.11 MAC retry exhaustion or BFD timeout~\mbox{%DIFAUXCMD
+\cite{rfc5880}}\hskip0pt%DIFAUXCMD
+) }\DIFaddend at router $u$ detects that next hop $v_{\text{fail}}$ is unreachable, Stage~4 executes immediate local failover (Algorithm~\ref{alg:failover} and Figure~\ref{fig:stage4}). First, $u$ removes $v_{\text{fail}}$ from $\mathcal{N}_u(t)$, marks \DIFdelbegin \DIFdel{$d \in \texttt{repair}_u$}\DIFdelend \DIFaddbegin \DIFadd{destinations whose primary confident hop was $v_{\text{fail}}$ in $\texttt{repair}_u$}\DIFaddend , and renormalizes remaining neighbor weights:
+\begin{equation}
+    w_u(d,v)\leftarrow
+    \begin{cases}
+    w_u(d,v)/\sum_{z\in\mathcal N_u(t)}w_u(d,z),&\text{positive sum},\\
+    1/|\mathcal N_u(t)|,&\text{zero sum and nonempty set}.
+    \end{cases}
+    \label{eq:failover_norm}
+\end{equation}
+Second, for a forward packet carrying snapshot $\sigma$, Stage~4 restores $\sigma$ (\texttt{segment\_list}, \texttt{SL}, \texttt{IPv6.DA}, and \texttt{HopLimit}) to its exact pre-hop arrival state. Because Stage~3 had already decremented $\texttt{SL}$ and written $\operatorname{SID}(v_{\text{fail}})$ into the header prior to \DIFdelbegin \DIFdel{the link check}\DIFdelend \DIFaddbegin \DIFadd{transmission}\DIFaddend , restoring $\sigma$ prevents the untraversed node $v_{\text{fail}}$ from polluting the suffix or consuming an extra segment slot. Third, $u$ recomputes the loop-free candidates $\mathcal{C}_u(d)$. A failed \texttt{EXPLORE} branch sets its split budget to zero and advances to the best surviving candidate; a failed \texttt{DATA} packet at a transit relay triggers a cooldown-bypassed \texttt{EXPLORE} probe and immediately re-advances the restored packet toward the highest-weight surviving candidate in $\mathcal{C}_u(d)$ (e.g., rerouting from failed hop $B$ to alternate $E$ in Figure~\ref{fig:stage4}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig5_stage4_failover.pdf}
+    \caption{\textbf{Stage 4: Local Link-Down Failover and Pre-Transmission SRH Snapshot Restoration.} (\textbf{a})~Relay $R$ detects a broken egress link to primary next hop $B$, removes $B$ from $\mathcal{N}_R(t)$, renormalizes surviving weights, and reroutes immediately to loop-free alternate $E$ while triggering a background probe (with idle entries aging exponentially at $\tau=8.0$~s). (\textbf{b})~Three-step header rollback and rewrite along the logical traversal chain: the failed attempt at $R \to B$ had decremented $\texttt{SL}$ from $14$ to $13$ (Step~1); restoring snapshot $\sigma$ resets $\texttt{SL}=14$ and expunges unsent hop $B$ (Step~2) before rewriting alternate $E$ at $\texttt{SL}=13$ (Step~3).}
+    \label{fig:stage4}
+\end{figure}
+
+\DIFaddbegin \subsection{\DIFadd{Analytical Properties of Confidence Gating, Aging, and Link-Quality Modulation}}
+\label{sec:analysis}
+\DIFadd{To ground the parameter choices ($\theta=0.51$, $\theta_{\text{floor}}=0.52$, $\tau=8.0$~s) and address sub-second link turnover, we characterize three analytical properties of the INC-SRv6 weight simplex and introduce a delay/link-longevity modulated variant (}\texttt{\DIFadd{INC-SRv6-LQ}}\DIFadd{).
+}
+
+\paragraph{\DIFadd{Simplex Majority Uniqueness and Single-Pass Gate Margin.}} \DIFadd{Because $w_u(d, v) \ge 0$ and $\sum_{v \in \mathcal{N}_u(t)} w_u(d, v) = 1$, any confidence threshold $\theta > 0.50$ guarantees }\emph{\DIFadd{strict majority uniqueness}}\DIFadd{: at most one neighbor $v^\star \in \mathcal{N}_u(t)$ can satisfy $w_u(d, v^\star) > \theta$ at any instant, preventing ambiguous multi-primary ties at the source admission gate. Furthermore, for any prior weight $w_0 \in [0, 1]$ and hop distance $1 \le h \le H_{\max}$, a single validated suffix observation under generalized floor $\theta_{\text{floor}} > \theta$ yields posterior weight
+}\begin{equation}
+    \begin{aligned}
+        w_u^+(d, v_{\text{prev}}) &= (1 - \alpha(h))\, w_0 + \alpha(h) \ge \alpha(h) = \min\!\left(\alpha_0,\; \theta_{\text{floor}} + \frac{\alpha_0 - \theta_{\text{floor}}}{h}\right) \\
+        &\ge \theta_{\text{floor}} + \frac{\alpha_0 - \theta_{\text{floor}}}{H_{\max}} > \theta.
+    \end{aligned}
+    \label{eq:margin}
+\end{equation}
+\DIFadd{Selecting $\theta = 0.51$ and $\theta_{\text{floor}} = 0.52$ is therefore not a fragile threshold assumption, but the smallest $0.01$-resolution strict majority gate above $0.50$ that maximizes the distance-attenuation dynamic range $[\theta_{\text{floor}}, \alpha_0] = [0.52, 0.85]$ so short paths ($h=1,2$) receive substantially higher posterior weight than long detours ($h=8..16$). Conversely, raising $\theta$ above $\alpha(h)$ breaks single-pass convergence and forces multi-round exploration stalls (verified empirically in Section~\ref{sec:sensitivity}).
+}
+
+\paragraph{\DIFadd{Timescale Separation and Idle Gate-Hold Duration.}} \DIFadd{INC-SRv6 separates active link-break handling from idle table forgetting across two distinct timescales. Sub-second link breaks on active flows are not handled by exponential aging $\tau$, but by Stage~4 transmit-failure detection (within milliseconds of MAC retry exhaustion or BFD expiration), which immediately purges $v_{\text{fail}}$ and renormalizes surviving weights via Equation~\eqref{eq:failover_norm}. Instead, $\tau$ governs the idle hold duration $T_{\text{hold}}$ over which an unused confident route ($w^+ > \theta > 1/m$, $m = |\mathcal{N}_u| \ge 2$) relaxes back to $\theta$ under Equation~\eqref{eq:aging}:
+}\begin{equation}
+    T_{\text{hold}}(w^+, m, \tau) = \tau \ln\!\left(\frac{w^+ - 1/m}{\theta - 1/m}\right).
+    \label{eq:thold}
+\end{equation}
+\DIFadd{At the nominal degree $m = 15$ ($1/m \approx 0.067$) and a typical 3-hop }\texttt{\DIFadd{ACK}} \DIFadd{posterior $w^+ = 0.723$, $\tau = 8.0$~s yields $T_{\text{hold}} = 3.14$~s—long enough to preserve pre-warmed backup routes across $4$-s outage waves without pinning obsolete entries across entire flight legs.
+}
+
+\paragraph{\DIFadd{Delay and Link-Longevity Modulated Reinforcement (}\texttt{\DIFadd{INC-SRv6-LQ}}\DIFadd{).}} \DIFadd{Pure hop-count reinforcement treats a receding neighbor near the $R = 220$~m link boundary identically to a close, low-delay neighbor until the edge link physically breaks. To incorporate link longevity and queuing delay without requiring GPS exchange, }\texttt{\DIFadd{INC-SRv6-LQ}} \DIFadd{tracks each neighbor's passive received signal strength $\gamma_v$ (dBm), EWMA signal slope $g_v = \Delta\gamma_v/\Delta t$ (dB/s), and EWMA one-hop frame delay $d_{u,v}$ (ms). Defining normalized link stability $s_{\text{link}}(v) = \operatorname{clip}(\widehat{T}_{\text{rem}}(v)/2.5,\, 0.25,\, 1.0)$ from estimated remaining fade margin $\widehat{T}_{\text{rem}}(v) = \max(0, \gamma_v - \gamma_{\text{rx}})/\max(0.5, -g_v)$ when $g_v < -0.5$~dB/s (and $0.8(\gamma_v - \gamma_{\text{rx}})+0.5$ otherwise) alongside delay factor $s_{\text{del}}(v) = (1 + \max(0, d_{u,v} - 0.5)/8.0)^{-1}$, }\texttt{\DIFadd{INC-SRv6-LQ}} \DIFadd{modulates both the reinforcement headroom above $\theta_{\text{floor}}$ and the effective decay constant:
+}\begin{equation}
+    \begin{aligned}
+        \alpha_{\text{LQ}}(h, v) &= \min\!\left(\alpha_0,\; \theta_{\text{floor}} + \frac{(\alpha_0 - \theta_{\text{floor}})\, s_{\text{link}}(v)\, s_{\text{del}}(v)}{h}\right), \\
+        \tau_{\text{eff}}(v) &= \max\!\left(1.2\text{ s},\; \tau \cdot s_{\text{link}}(v)\right).
+    \end{aligned}
+    \label{eq:lq_alpha}
+\end{equation}
+\DIFadd{Because $\alpha_{\text{LQ}}(h,v) > \theta_{\text{floor}} > \theta$ still holds for all $s_{\text{link}}, s_{\text{del}} > 0$, }\texttt{\DIFadd{INC-SRv6-LQ}} \DIFadd{preserves single-pass gate crossing while assigning higher weights to stable, low-latency links and aging receding links up to $4\times$ faster.
+}
+
+\section{\DIFadd{Standards Compliance, Brownfield Coexistence, and Security Threat Model}}
+\label{sec:standards}
+
+\subsection{\DIFadd{Normative RFC 8200, RFC 8754, and RFC 9800 Compliance Analysis}}
+\label{sec:rfc_audit}
+\DIFadd{Because INC-SRv6 repurposes the SRH from a read-only source-routed list into an in-flight state register, deploying it safely requires specifying which IETF IPv6 and SRv6 specifications remain intact and which clauses are intentionally relaxed within a controlled airborne SR domain (RFC~8754 Section~2~\mbox{%DIFAUXCMD
+\cite{rfc8754}}\hskip0pt%DIFAUXCMD
+). Table~\ref{tab:rfc_compliance} summarizes this clause-level audit across our wire profiles.
+}
+
+\begin{table}[H]
+\caption{\DIFaddFL{Normative IETF standards compliance and intentional domain-local deviations of INC-SRv6.}}
+\label{tab:rfc_compliance}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.5cm}LL@{}}
+\toprule
+\textbf{\DIFaddFL{Standard / Clause}} & \textbf{\DIFaddFL{Normative Requirement}} & \textbf{\DIFaddFL{INC-SRv6 Behavior}} & \textbf{\DIFaddFL{Compliance \& Deployment Scope}} \\
+\midrule
+\DIFaddFL{RFC~8754 }\S4\DIFaddFL{.3 }& \DIFaddFL{Active segment $\texttt{IPv6.DA} = \texttt{segment\_list}[\texttt{SL}]$; decrement }\texttt{\DIFaddFL{SL}} \DIFaddFL{at endpoint }& \DIFaddFL{Strictly enforced on all forward and }\texttt{\DIFaddFL{ACK}} \DIFaddFL{hops (Equations~\eqref{eq:sl_invariant}, \eqref{eq:forward_sl}, \eqref{eq:ack_step}) }& \textbf{\DIFaddFL{Compliant}} \DIFaddFL{across all wire profiles }\\
+\DIFaddFL{RFC~8754 }\S2 & \DIFaddFL{SRH confined to trusted SR domain; encapsulation at domain edges }& \DIFaddFL{Airborne swarm forms a closed SRv6 domain; edge gateways strip/encapsulate SRH }& \textbf{\DIFaddFL{Compliant}} \DIFaddFL{(domain-scoped) }\\
+\DIFaddFL{RFC~8200 }\S4\DIFaddFL{.4; RFC~8754 }\S2\DIFaddFL{.1 }& \DIFaddFL{Routing Header }\texttt{\DIFaddFL{segment\_list}} \DIFaddFL{treated as immutable in flight }& \DIFaddFL{Stage~3 writes selected next-hop SID into unvisited slot $\texttt{segment\_list}[\texttt{SL}]$ }& \textbf{\DIFaddFL{Domain Deviation}}\DIFaddFL{: requires INC-capable SR endpoints }\\
+\DIFaddFL{RFC~8200 }\S4 & \DIFaddFL{Extension header length (}\texttt{\DIFaddFL{HdrExtLen}}\DIFaddFL{) fixed end-to-end }& \DIFaddFL{Violated by compacted profile; preserved by }\texttt{\DIFaddFL{Pre-Allocated}} \DIFaddFL{and }\texttt{\DIFaddFL{C-SID}} \DIFaddFL{profiles }& \textbf{\DIFaddFL{Compliant}} \DIFaddFL{under }\texttt{\DIFaddFL{Adaptive-H Pre-Alloc}} \DIFaddFL{\& }\texttt{\DIFaddFL{NEXT-C-SID}} \\
+\DIFaddFL{RFC~8754 }\S2\DIFaddFL{.1.2; RFC~4302 }& \DIFaddFL{Optional SRH HMAC TLV / IPsec AH over full }\texttt{\DIFaddFL{segment\_list}} & \DIFaddFL{End-to-end HMAC cannot cover dynamically written transit slots $[1..\texttt{LastEntry}-1]$ }& \textbf{\DIFaddFL{Incompatible}} \DIFaddFL{over mutable slots; replaced by L2 mesh auth }\\
+\DIFaddFL{RFC~9800 }\S4 & \texttt{\DIFaddFL{NEXT-C-SID}} \DIFaddFL{128-bit container alignment of compact SIDs }& \texttt{\DIFaddFL{Adaptive-H C-SID}} \DIFaddFL{packs 32b block + 32b }\texttt{\DIFaddFL{uSID}}\DIFaddFL{s into 128-bit carriers }& \textbf{\DIFaddFL{Compliant}} \DIFaddFL{under }\texttt{\DIFaddFL{NEXT-C-SID}} \DIFaddFL{wire profile }\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\DIFadd{Specifically, INC-SRv6 introduces two deliberate domain-local departures from standard SRv6~\mbox{%DIFAUXCMD
+\cite{rfc8200,rfc8754,rfc4302}}\hskip0pt%DIFAUXCMD
+: (i)~}\emph{\DIFadd{in-flight slot mutation}} \DIFadd{at Stage~3 ($\texttt{segment\_list}[\texttt{SL}] \leftarrow \operatorname{SID}(v_{\text{next}})$) alongside domain-local bit allocation in }\texttt{\DIFadd{SRH.Flags}} \DIFadd{and }\texttt{\DIFadd{SRH.Tag}}\DIFadd{, which precludes end-to-end RFC~8754 HMAC TLV verification across intermediate slots; and (ii)~}\emph{\DIFadd{header compaction}} \DIFadd{in the baseline bandwidth-saving profile, which is eliminated whenever strict RFC~8200 }\texttt{\DIFadd{HdrExtLen}} \DIFadd{immutability is required by selecting the pre-allocated }\texttt{\DIFadd{Adaptive-H}} \DIFadd{or RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}} \DIFadd{profile.
+}
+
+\subsection{\DIFadd{Coexistence with Non-INC-SRv6 Routers}}
+\label{sec:brownfield}
+\DIFadd{In heterogeneous or incremental deployments (e.g., UAV swarms bridging through terrestrial gateways or legacy aerial relays), packets may encounter two classes of non-INC routers:
+}\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{\DIFadd{Plain IPv6 Transit Routers (RFC~8200~\mbox{%DIFAUXCMD
+\cite{rfc8200}}\hskip0pt%DIFAUXCMD
+):}} \DIFadd{Per RFC~8200 Section~4, extension headers (including Routing Type~4 SRH) are examined }\emph{\DIFadd{only}} \DIFadd{by the node identified in }\texttt{\DIFadd{IPv6.DA}}\DIFadd{. Because Stage~3 sets $\texttt{IPv6.DA} = \operatorname{SID}(v_{\text{next}})$ to the next INC-capable router, any intermediate plain IPv6 L3 switch or tunnel router forwards the packet solely via longest-prefix match on }\texttt{\DIFadd{IPv6.DA}} \DIFadd{without inspecting or modifying the SRH, preserving full suffix learning and failover across multi-hop plain-IPv6 underlays.
+    }\item \textbf{\DIFadd{Legacy Static SRv6 }\texttt{\DIFadd{End}} \DIFadd{Routers (RFC~8986~\mbox{%DIFAUXCMD
+\cite{rfc8986}}\hskip0pt%DIFAUXCMD
+):}} \DIFadd{If an INC-SRv6 router mistakenly wrote a legacy RFC~8986 }\texttt{\DIFadd{End}} \DIFadd{node into $\texttt{segment\_list}[\texttt{SL}]$ while $\texttt{SL} > 1$, that legacy node would decrement }\texttt{\DIFadd{SL}} \DIFadd{and copy the unpopulated slot $\texttt{segment\_list}[\texttt{SL}-1] = \texttt{::}$ into }\texttt{\DIFadd{IPv6.DA}}\DIFadd{, dropping the packet. INC-SRv6 prevents this by advertising a 1-bit }\texttt{\DIFadd{INC-Capable}} \DIFadd{flag in link-local }\texttt{\DIFadd{HELLO}} \DIFadd{beacons: Stage~2 excludes non-INC neighbors from dynamic single-hop slot assignment (routing around them via INC relays or encapsulating across legacy SRv6 islands via outer }\texttt{\DIFadd{H.Encaps.Red}}\DIFadd{~\mbox{%DIFAUXCMD
+\cite{rfc8986}}\hskip0pt%DIFAUXCMD
+), verified to produce zero null-SID drops in mixed-router unit tests.
+}\end{enumerate}
+
+\subsection{\DIFadd{Adversarial Threat Model and In-Band Mitigations}}
+\label{sec:security}
+\DIFadd{Airborne wireless meshes operate in open media where external adversaries may attempt frame injection and a physically captured UAV may act as a compromised insider~\mbox{%DIFAUXCMD
+\cite{rfc8754}}\hskip0pt%DIFAUXCMD
+. External unauthenticated injection is blocked at Layer~2 via standard IEEE~802.11s Simultaneous Authentication of Equals (SAE / WPA3-Mesh) and link-layer CCMP/MACsec encryption. Against an authenticated }\emph{\DIFadd{compromised insider UAV}} \DIFadd{holding valid link keys, we consider four protocol-specific attacks on the mutable SRH state and incorporate deterministic ingress guards (verified in both Python and eBPF }\texttt{\DIFadd{XDP}}\DIFadd{):
+}\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{\DIFadd{False Suffix Poisoning (Spoofed Reachability):}} \DIFadd{A malicious neighbor $m$ appends fabricated SIDs into $\texttt{segment\_list}[\texttt{SL}+1..\texttt{LastEntry}]$ to attract traffic (sinkhole/hijack). INC-SRv6 enforces three defenses: (i)~}\emph{\DIFadd{L2-to-SID immediate-sender binding}}\DIFadd{, dropping any arriving packet whose immediate suffix entry $\texttt{segment\_list}[\texttt{SL}+1]$ does not match the authenticated Layer-2 sender address of $m$; (ii)~}\emph{\DIFadd{suffix SID uniqueness}}\DIFadd{, dropping packets containing duplicate SIDs in $V_{\text{visited}}$; and (iii)~}\emph{\DIFadd{Stage~1 short-route protection}}\DIFadd{, which ignores unverified longer suffixes when a router already holds a confident shorter route ($h_u(x_k, v^\star) < h$).
+    }\item \textbf{\DIFadd{Segment Pointer (}\texttt{\DIFadd{SL}}\DIFadd{) and Bounds Tampering:}} \DIFadd{Malicious packets crafted with $\texttt{SL} > \texttt{LastEntry}$, $\texttt{LastEntry} > H_{\max}$, or $\texttt{IPv6.DA} \neq \texttt{segment\_list}[\texttt{SL}]$ are rejected at the stateless ingress parse guard prior to Stage~1 table access, preventing out-of-bounds memory reads or pointer wrap-around loops.
+    }\item \textbf{\DIFadd{Exploration Cloning Amplification (}\texttt{\DIFadd{split\_rem}} \DIFadd{Inflation):}} \DIFadd{A compromised node sets $b > b_{\max}$ or replays generation IDs to trigger exponential probe floods. Every router clamps $b \leftarrow \min(b, b_{\max}=2)$ on ingress and deduplicates $(\texttt{src}, \texttt{gen\_id})$ in }\texttt{\DIFadd{forwarded\_gen}}\DIFadd{, strictly bounding any injected wave to at most $4$ leaf branches.
+    }\item \textbf{\DIFadd{Selective Grayholing:}} \DIFadd{A colluding insider that returns valid }\texttt{\DIFadd{SRH-ACK}}\DIFadd{s while silently dropping }\texttt{\DIFadd{DATA}} \DIFadd{payloads cannot be detected by link-layer retries alone; mitigating Byzantine grayholes requires higher-layer end-to-end delivery watchdogs or cryptographic destination acknowledgments, which we note as an architectural boundary in Section~\ref{sec:conclusion}.
+}\end{enumerate}
+
+\DIFaddend \section{Performance Evaluation}
+\label{sec:evaluation}
+
+\subsection{Pure-L3 Simulation Setup, Baselines, and Timing Definitions}
+We implement the pure-L3 discrete-event simulator, the proposed INC-SRv6 mechanism, all baseline protocols, and the evaluation pipeline in Python~3.10 (verified by 64 deterministic unit tests; open-source repository details are provided in the Data Availability Statement). Table~\ref{tab:params} summarizes the physical, network-layer, and protocol parameters used across all experiments. Each simulation run spans $50.0$~s ($40.0$~s of active traffic generation followed by a $10.0$~s drain window) across $N=200$ UAVs. Traffic consists of $40$ concurrent constant-bit-rate (CBR) flows between randomly sampled distinct source-destination pairs, each generating $512$-byte UDP payloads at $8$~packets/s ($32.768$~kbps payload rate per flow, $125$~ms inter-packet interval), with flow start times staggered uniformly in $[2.0, 4.0]$~s. All periodic control messages (\texttt{HELLO}, \texttt{LSA}, \texttt{TC}, and \texttt{RREQ}) are transmitted via link-local L3 multicast, charging one serialization event at the sender's multicast FIFO and delivering independent copies to all currently connected L3 neighbors. Note that this collision-free pure-L3 multicast abstraction is intentionally conservative in favor of broadcast-heavy baselines (\texttt{AODV-L3}, \texttt{OLSR-L3}, \texttt{OSPF-SRv6}, and \texttt{AntHocNet-L3}): under realistic CSMA/CA wireless contention, network-wide \texttt{RREQ} and \texttt{LSA}/\texttt{TC} broadcasts suffer severe broadcast-storm collisions and contention backoffs, whereas INC-SRv6 relies on bounded unicast exploration ($\le 4$ leaf branches) and passive suffix extraction.
+
+\begin{table}[H]
+\caption{Pure-L3 3D UAV network simulation parameters and INC-SRv6 configuration.}
+\label{tab:params}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{llL}
+\toprule
+\textbf{Category} & \textbf{Parameter} & \textbf{Value / Engineering Description} \\
+\midrule
+\multirow{5}{*}{3D UAV Topology} & Number of UAV routers ($N$) & $200$ airborne SRv6 routers \\
+ & Operational airspace ($\mathcal{A}$) & $1500\text{ m} \times 1500\text{ m} \times 300\text{ m}$ (3D Random Waypoint) \\
+ & L3 communication range ($R$) & $220\text{ m}$ (mean geometric node degree $\approx 14.8$--$15.2$) \\
+ & Simulation horizon & $40.0\text{ s}$ active traffic + $10.0\text{ s}$ drain ($50.0\text{ s}$ total) \\
+ & Paired random seeds & $10$ paired seeds per scenario ($\texttt{seed} \in \{1001, \dots, 1010\}$) \\
+\midrule
+\multirow{5}{*}{Pure-L3 Forwarding} & Directed link capacity ($C_{\text{link}}$) & $10\text{ Mbps}$ point-to-point L3 pipe (zero MAC retry) \\
+ & Per-hop SRH processing ($d_{\text{proc}}$) & $20~\mu\text{s}$ per forwarded packet \\
+ & Interface FIFO queue ($Q_{\max}$) & $128$ packets per directed interface \\
+ & Offered CBR workload & $40$ concurrent flows, $8\text{ pkts/s/flow}$, $512\text{ B}$ payload \\
+ & Modeled byte accounting & $40\text{ B}$ IPv6 + $8\text{ B}$ SRH base + $B_{\text{stride}} \times N_{\text{pop}}$ ($16\text{ B}$ SID / $4\text{ B}$ uSID model) \\
+\midrule
+\multirow{6}{*}{INC-SRv6 Parameters} & Confidence gate ($\theta$) & $0.51$ (strict majority confidence at source) \\
+ & Reinforcement step ($\alpha_0, \alpha(h)$) & $\alpha_0 = 0.85$, $\alpha(h) = \min(\alpha_0, 0.52 + 0.33/h)$ (Equation~\eqref{eq:alpha}) \\
+ & Bounded cloning budget ($b_{\max}$) & $\texttt{split\_rem} = 2$ ($\le 4$ leaf branches per exploration wave) \\
+ & Maximum SRH path depth ($H_{\max}$) & $16$ hops ($17$ logical segment slots in \texttt{SRH.segment\_list}) \\
+ & Table aging \& active refresh & $\tau = 8.0\text{ s}$ lazy exponential decay; $250\text{ ms}$ active \texttt{DATA} window \\
+ & Source pending buffer & Max $64\text{ pkts/destination}$, $1.0\text{ s}$ wait expiration \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+Five pure-L3 engineering baselines share the common L3 forwarding engine (establishing controlled algorithmic reference baselines within the shared L3 discrete-event engine): (i)~\texttt{OSPF-SRv6}~\cite{rfc5340} disseminates neighbor LSAs every $2.0$~s (batched over a $10$-ms window), computes shortest-path source SRH segment lists from its local LSDB, and performs local LFA/TI-LFA style alternate repair upon egress link loss using a cached reverse shortest-path tree excluding the repair node; (ii)~\texttt{OLSR-L3} transmits $1.0$-s \texttt{HELLO} beacons and $2.0$-s MPR-relayed \texttt{TC} advertisements to maintain hop-by-hop shortest paths; (iii)~\texttt{AODV-L3} discovers scalar next-hop routes via flooded \texttt{RREQ} and unicast \texttt{RREP} messages ($8.0$-s active route lifetime, $500$-ms per-destination request cooldown) and propagates \texttt{RERR} notifications to upstream precursors upon link failure to trigger source rediscovery; (iv)~\texttt{Q-Routing-L3} updates per-destination/neighbor delivery delay estimates via charged one-hop feedback packets ($\eta=0.3$, $\epsilon=0.1$ exploration); and (v)~\texttt{AntHocNet-L3} combines reactive forward/backward ants with $2.0$-s proactive path probing, periodic pheromone evaporation ($0.9$ factor), and neighbor pheromone diffusion.
+
+To isolate the contribution of each design element in our workflow, four mechanism ablations modify exactly one component of full \texttt{INC-SRv6}: \texttt{INC-SRv6-OriginOnly} restricts Stage~1 suffix learning to the packet's origin node ($k = \texttt{LastEntry}$) rather than the full traversed suffix; \texttt{INC-SRv6-NoClone} disables Stage~2 binary exploration cloning ($b_{\max}=0$, single-branch probing); \texttt{INC-SRv6-SmallStep} replaces the single-pass reinforcement rule in Equation~\eqref{eq:alpha} with a weak step size $\alpha(h)=0.35/h < \theta$; and \texttt{INC-SRv6-NoFastFailover} disables Stage~4 immediate neighbor invalidation, snapshot restoration, and local rerouting upon link-down events, relying instead on periodic \texttt{HELLO} expiration. In addition, \texttt{INC-SRv6-uSID} evaluates the 4-byte compact SID stride ($B_{\text{stride}}=4$~bytes).
+
+End-to-end packet delivery ratio (PDR) is defined as unique delivered \texttt{DATA} payloads divided by total generated \texttt{DATA} payloads across the 40 flows. End-to-end delay $t_{\text{deliver}}-t_{\text{born}}$ is measured over all delivered \texttt{DATA} packets and includes source pending-buffer waiting time, interface FIFO queuing, $20~\mu\text{s}$ per-hop processing, serialization, and propagation delay. Each table entry reports the arithmetic mean across the $10$ paired seeds, where $p_{95}$ delay is computed per seed and averaged across seeds. \DIFdelbegin \DIFdel{Control overhead counts all on-wire control hop transmissions }\DIFdelend \DIFaddbegin \DIFadd{Because pure-L3 point-to-point pipes omit shared-medium CSMA/CA contention, pure-L3 control overhead strictly reports discrete }\emph{\DIFadd{control packet hop transmissions}} \DIFaddend (\texttt{HELLO}, \texttt{EXPLORE}, \texttt{ACK}, \texttt{LSA}, \texttt{TC}, \texttt{RREQ}, \texttt{RREP}, \texttt{RERR}, \texttt{FANT}, \texttt{BANT}, \texttt{DIFFUSE}, and \texttt{QFEEDBACK}) \DIFaddbegin \DIFadd{and }\emph{\DIFadd{modeled serialized control bytes}} \DIFaddend over the $50.0$-s \DIFdelbegin \DIFdel{simulation horizon }\DIFdelend \DIFaddbegin \DIFadd{horizon rather than wireless air-time; physical channel air-time and collision drops are evaluated separately in }\texttt{\DIFadd{ns-3.47}} \DIFadd{(Section~\ref{sec:ns3_eval})}\DIFaddend .
+
+Table~\ref{tab:scenarios} defines the ten evaluation scenarios ($\texttt{S1}$--$\texttt{S10}$), covering pure mobility scaling from $15$ to $45$~m/s ($\texttt{S1}$--$\texttt{S4}$), central high-degree relay hub failures ($\texttt{S5}$--$\texttt{S6}$), contiguous spatial area blackouts ($\texttt{S7}$), repeated multi-wave relay churn ($\texttt{S8}$--$\texttt{S9}$), and combined high-speed flight with repeated $20\%$ relay churn ($\texttt{S10}$). Relay failures affect only intermediate transit nodes while keeping all flow endpoints operational. Every protocol and variant executes on the exact same precomputed 3D trajectories, flow schedules, and failure cohorts for each seed, yielding $1,100$ paired simulation runs.
+
+\begin{table}[H]
+\caption{Experimental scenario matrix ($\texttt{S1}$--$\texttt{S10}$) for the 200-node 3D UAV network campaign.}
+\label{tab:scenarios}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{llccL}
+\toprule
+\textbf{Scenario ID} & \textbf{Category} & \thead{\textbf{Speed Range}\\\textbf{(m/s)}} & \thead{\textbf{Relay}\\\textbf{Outage}} & \textbf{Operational / Fault Injection Description} \\
+\midrule
+\texttt{S1} & Mobility & $15$ ($[10, 20]$) & $0\%$ & Normal patrol cruise speed, zero node failures \\
+\texttt{S2} & Mobility & $25$ ($[20, 30]$) & $0\%$ & Fast transit cruise speed, zero node failures \\
+\texttt{S3} & Mobility & $35$ ($[30, 40]$) & $0\%$ & High-speed dash maneuver, rapid link turnover \\
+\texttt{S4} & Mobility & $45$ ($[35, 50]$) & $0\%$ & Extreme aerial speed, severe link churn \\
+\midrule
+\texttt{S5} & Hub Outage & $25$ ($[20, 30]$) & $10\%$ ($20$ relays) & Top-$20$ highest-degree central relays fail at $t=15.0$~s \\
+\texttt{S6} & Hub Outage & $25$ ($[20, 30]$) & $20\%$ ($40$ relays) & Top-$40$ highest-degree central relays fail at $t=15.0$~s \\
+\texttt{S7} & Spatial Blackout & $25$ ($[20, 30]$) & $20\%$ ($40$ relays) & $40$ relays nearest a seeded reference UAV position fail at $t=15.0$~s \\
+\midrule
+\texttt{S8} & Churn & $25$ ($[20, 30]$) & $3 \times 10\%$ & Three $4$-s relay outage waves ($20$ relays each) at $t=12, 22, 32$~s \\
+\texttt{S9} & Churn & $25$ ($[20, 30]$) & $3 \times 20\%$ & Three $4$-s relay outage waves ($40$ relays each) at $t=12, 22, 32$~s \\
+\texttt{S10} & Combined & $35$ ($[30, 40]$) & $3 \times 20\%$ & High-speed flight ($35$~m/s) + three $4$-s, $40$-relay outage waves \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+\subsection{Mobility Scaling Analysis (\texorpdfstring{$\texttt{S1}$--$\texttt{S4}$}{S1--S4})}
+Figure~\ref{fig:mobility} and Table~\ref{tab:mobility_results} present the delivery ratio, mean delay, 95th-percentile ($p_{95}$) tail latency, and control overhead as nominal UAV speed scales from $15$~m/s (\texttt{S1}) to $45$~m/s (\texttt{S4}). Key performance figures are underlined in Table~\ref{tab:mobility_results} for ease of comparison. Across high-delivery regimes in Tables~\ref{tab:mobility_results} and~\ref{tab:fault_results}, arithmetic mean delay can slightly exceed $p_{95}$ delay (e.g., \texttt{INC-SRv6} in $\texttt{S3}$--$\texttt{S4}$ and \texttt{AODV-L3} in $\texttt{S6}$--$\texttt{S7}$): over $95\%$ of delivered payloads traverse established routes within a few milliseconds, whereas fewer than $5\%$ of initial or post-break packets wait hundreds of milliseconds (up to the $1.0$-s buffer cap) in the source pending queue during route discovery, pulling up the arithmetic mean without shifting the 95th percentile.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig3_mobility_scaling.pdf}
+    \caption{\textbf{Mobility scaling performance across $\texttt{S1}$ ($15$~m/s) to $\texttt{S4}$ ($45$~m/s).} (\textbf{a})~Mean packet delivery ratio (PDR, $\%$) with $95\%$ confidence intervals across 10 paired seeds. (\textbf{b})~95th-percentile ($p_{95}$) end-to-end tail delay (ms, log scale). (\textbf{c})~Total on-wire control packet transmissions ($\times 10^3$, log scale).}
+    \label{fig:mobility}
+\end{figure}
+
+\begin{table}[H]
+\caption{Mobility scaling performance comparison across $\texttt{S1}$ ($15$~m/s), $\texttt{S3}$ ($35$~m/s), and $\texttt{S4}$ ($45$~m/s) (10-seed arithmetic means; key comparison values are underlined).}
+\label{tab:mobility_results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{llRRRRR}
+\toprule
+\textbf{Scenario} & \textbf{Protocol} & \rheadcell{\textbf{PDR}\\\textbf{(\%)}} & \rheadcell{\textbf{Mean}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{$p_{95}$}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{Control}\\\textbf{Pkts}} & \rheadcell{\textbf{Control}\\\textbf{MB}} \\
+\midrule
+\multirow{7}{*}{\texttt{S1}} & \textbf{INC-SRv6} & $94.40$ & $8.11$ & $8.68$ & $81,930$ & $13.54$ \\
+ & \textbf{INC-SRv6-uSID} & \underline{$\mathbf{94.70}$} & $7.47$ & \underline{$7.29$} & \underline{$77,856$} & \underline{$\mathbf{6.44}$} \\
+ & AODV-L3 & \underline{$94.63$} & $4.86$ & \underline{$\mathbf{3.68}$} & \underline{$134,072$} & \underline{$8.02$} \\
+ & AntHocNet-L3 & $81.25$ & $19.19$ & $13.58$ & $1,723,589$ & $159.69$ \\
+ & OSPF-SRv6 & $79.67$ & $2.74$ & $5.85$ & $45,404$ & $78.61$ \\
+ & OLSR-L3 & $49.14$ & $1.57$ & $3.24$ & $38,148$ & $59.50$ \\
+ & Q-Routing-L3 & $30.60$ & $2.50$ & $6.15$ & $120,672$ & $7.68$ \\
+\midrule
+\multirow{7}{*}{\texttt{S3}} & \textbf{INC-SRv6} & \underline{$92.28$} & $9.89$ & \underline{$8.85$} & $162,155$ & $27.61$ \\
+ & \textbf{INC-SRv6-uSID} & \underline{$\mathbf{92.33}$} & $\mathbf{9.17}$ & \underline{$\mathbf{7.49}$} & \underline{$153,329$} & \underline{$\mathbf{12.51}$} \\
+ & AODV-L3 & \underline{$89.59$} & $14.47$ & \underline{$113.07$} & \underline{$260,248$} & $15.19$ \\
+ & AntHocNet-L3 & $74.31$ & $39.74$ & $263.81$ & $2,509,042$ & $230.87$ \\
+ & OSPF-SRv6 & $41.42$ & $2.24$ & $5.36$ & $45,799$ & $88.15$ \\
+ & OLSR-L3 & $21.22$ & $1.00$ & $1.94$ & $39,808$ & $67.05$ \\
+ & Q-Routing-L3 & $17.29$ & $2.04$ & $5.68$ & $93,126$ & $6.09$ \\
+\midrule
+\multirow{7}{*}{\texttt{S4}} & \textbf{INC-SRv6} & \underline{$\mathbf{90.63}$} & $11.55$ & \underline{$9.08$} & $191,806$ & $33.07$ \\
+ & \textbf{INC-SRv6-uSID} & \underline{$90.39$} & $\mathbf{11.19}$ & \underline{$\mathbf{7.59}$} & \underline{$189,864$} & \underline{$\mathbf{15.49}$} \\
+ & AODV-L3 & \underline{$87.81$} & $18.79$ & \underline{$129.37$} & \underline{$298,515$} & $17.37$ \\
+ & AntHocNet-L3 & $71.95$ & $46.36$ & $328.47$ & $2,784,461$ & $257.34$ \\
+ & OSPF-SRv6 & $34.51$ & $2.05$ & $5.20$ & $45,997$ & $91.01$ \\
+ & OLSR-L3 & $17.39$ & $0.86$ & $1.71$ & $40,236$ & $69.13$ \\
+ & Q-Routing-L3 & $15.88$ & $1.79$ & $5.31$ & $83,018$ & $5.51$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+The mobility scaling results in Figure~\ref{fig:mobility} and Table~\ref{tab:mobility_results} highlight two distinct operating regimes:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Moderate Cruise Regime ($\texttt{S1}$, $15$~m/s):} Both \texttt{INC-SRv6-uSID} ($94.70\%$ PDR; $94.40\%$ for 128-bit \texttt{INC-SRv6}) and reactive \texttt{AODV-L3} ($94.63\%$ PDR) achieve near-ceiling delivery. However, whereas \texttt{AODV-L3} floods \texttt{RREQ} broadcasts across all 200 nodes upon route expiration ($134,072$ control packets, $8.02$~MB), INC-SRv6 reuses suffixes learned from intersecting flows and restricts unconfident probing to at most four leaf branches, reducing control packets by $41.9\%$ ($77,856$) and control bytes by $19.7\%$ ($6.44$~MB) under \texttt{uSID}. Because \texttt{AODV-L3} pins scalar shortest-hop routes and drops packets upon link loss rather than rerouting locally, its surviving payloads exhibit lower $p_{95}$ delay ($3.68$~ms versus $7.29$~ms for \texttt{INC-SRv6-uSID}).
+    \item \textbf{High-Speed Maneuver Regime ($\texttt{S2}$--$\texttt{S4}$, $25$--$45$~m/s):} Rapid link turnover continuously breaks active paths. Under \texttt{AODV-L3}, intermediate link breaks drop in-flight packets, propagate \texttt{RERR} messages upstream, and stall sources behind discovery cooldowns until a new \texttt{RREQ}/\texttt{RREP} flood completes, degrading PDR to $87.81\%$ in $\texttt{S4}$ while inflating $p_{95}$ tail delay by over $30\times$ from $3.68$~ms ($\texttt{S1}$) to $113.07$~ms ($\texttt{S3}$) and $129.37$~ms ($\texttt{S4}$). Conversely, \texttt{INC-SRv6} executes Stage~4 snapshot rollback and local alternate forwarding at the detecting relay, sustaining $92.28\%$ ($\texttt{S3}$) and $90.63\%$ ($\texttt{S4}$) PDR while bounding $p_{95}$ delay tightly at $8.85$--$9.08$~ms ($7.49$--$7.59$~ms for \texttt{uSID}), achieving a $>92\%$ tail-latency reduction alongside $36.4\%$--$41.1\%$ fewer control packets than \texttt{AODV-L3}.
+    \item \textbf{Proactive, Learning, and Swarm Baselines:} Proactive \texttt{OSPF-SRv6} and \texttt{OLSR-L3} fall from $79.67\%$ and $49.14\%$ PDR in $\texttt{S1}$ to $34.51\%$ and $17.39\%$ in $\texttt{S4}$ while consuming $59.50$--$91.01$~MB of control traffic, as 2-s topology advertisements lag behind sub-second link changes. \texttt{Q-Routing-L3} delivers only $15.88\%$--$30.60\%$ because one-hop feedback propagates too slowly across multi-hop trajectories, whereas \texttt{AntHocNet-L3} achieves $71.95\%$--$81.25\%$ PDR at the cost of $13.58$--$328.47$~ms $p_{95}$ delay ($168.19$--$328.47$~ms across $25$--$45$~m/s) and $1.72$--$2.78$~million control packets ($159.69$--$257.34$~MB).
+\end{itemize}
+
+\subsection{Resilience Under Relay Hub Faults, Spatial Blackouts, and Repeated Churn (\texorpdfstring{$\texttt{S5}$--$\texttt{S10}$}{S5--S10})}
+Figure~\ref{fig:faults} and Table~\ref{tab:fault_results} evaluate protocol resilience across the relay failure scenarios ($\texttt{S5}$--$\texttt{S10}$). For each outage event, cohort recovery time measures the time required for two consecutive $1$-s payload generation cohorts over a $10$-s post-fault start window to recover at least $90\%$ of the pre-fault $4$-s baseline PDR (minimum recovery window $2.00$~s, observed completion up to $11.0$~s after single outages or $8.0$~s for the final $t=32$~s wave before the $40$-s generation cutoff; reported values are arithmetic means over uncensored events, and the censoring count denotes non-recovery within that window).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig4_fault_resilience.pdf}
+    \caption{\textbf{Fault resilience and post-outage recovery across $\texttt{S5}$--$\texttt{S10}$.} (\textbf{a})~Mean packet delivery ratio (PDR, $\%$) with $95\%$ confidence intervals under single hub faults ($\texttt{S5}$--$\texttt{S6}$), spatial area blackout ($\texttt{S7}$), repeated relay churn ($\texttt{S8}$--$\texttt{S9}$), and high-speed churn ($\texttt{S10}$). (\textbf{b})~Post-outage cohort recovery time (s) and fractions of events right-censored at the observation limit across the 30 outage events in $\texttt{S10}$.}
+    \label{fig:faults}
+\end{figure}
+
+\begin{table}[H]
+\caption{Fault resilience and post-outage recovery comparison across $20\%$ hub fault ($\texttt{S6}$), $20\%$ spatial blackout ($\texttt{S7}$), and $35$~m/s high-speed repeated $20\%$ relay churn ($\texttt{S10}$) (10-seed arithmetic means; key comparison values are underlined).}
+\label{tab:fault_results}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{llRRRRRR}
+\toprule
+\textbf{Scenario} & \textbf{Protocol} & \rheadcell{\textbf{PDR}\\\textbf{(\%)}} & \rheadcell{\textbf{Mean}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{$p_{95}$}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{Control}\\\textbf{Pkts}} & \rheadcell{\textbf{Control}\\\textbf{MB}} & \rheadcell{\textbf{Recovery}\\\textbf{s (cens./all)}} \\
+\midrule
+\multirow{7}{*}{\texttt{S6}} & \textbf{INC-SRv6} & \underline{$\mathbf{92.37}$} & $9.60$ & $8.80$ & $116,707$ & $19.51$ & $2.30\text{ s } (0/10)$ \\
+ & \textbf{INC-SRv6-uSID} & \underline{$92.31$} & $9.38$ & \underline{$7.28$} & \underline{$115,671$} & \underline{$\mathbf{9.30}$} & \underline{$\mathbf{2.00\text{ s }} (0/10)$} \\
+ & AODV-L3 & \underline{$91.25$} & $10.44$ & \underline{$4.22$} & \underline{$177,524$} & $10.31$ & $2.10\text{ s } (0/10)$ \\
+ & AntHocNet-L3 & $76.97$ & $30.75$ & $185.38$ & $1,827,881$ & $166.43$ & $2.40\text{ s } (0/10)$ \\
+ & OSPF-SRv6 & $56.72$ & $2.50$ & $5.71$ & $39,811$ & $52.75$ & $5.56\text{ s } (1/10)$ \\
+ & OLSR-L3 & $29.91$ & $1.20$ & $2.54$ & $33,317$ & $38.57$ & $5.00\text{ s } (1/10)$ \\
+ & Q-Routing-L3 & $25.38$ & $2.36$ & $6.05$ & $104,814$ & $6.58$ & $5.78\text{ s } (1/10)$ \\
+\midrule
+\multirow{7}{*}{\texttt{S7}} & \textbf{INC-SRv6} & \underline{$\mathbf{91.55}$} & $10.24$ & $8.84$ & $121,127$ & $20.27$ & \underline{$\mathbf{2.20\text{ s }} (0/10)$} \\
+ & \textbf{INC-SRv6-uSID} & \underline{$91.21$} & $9.90$ & \underline{$7.30$} & \underline{$120,354$} & \underline{$\mathbf{9.69}$} & $2.40\text{ s } (0/10)$ \\
+ & AODV-L3 & \underline{$90.25$} & $11.32$ & \underline{$4.35$} & \underline{$179,885$} & $10.47$ & $2.30\text{ s } (0/10)$ \\
+ & AntHocNet-L3 & $75.64$ & $32.93$ & $208.07$ & $1,799,634$ & $163.93$ & $3.70\text{ s } (0/10)$ \\
+ & OSPF-SRv6 & $55.67$ & $2.46$ & $5.62$ & $39,512$ & $55.00$ & $5.00\text{ s } (1/10)$ \\
+ & OLSR-L3 & $30.01$ & $1.20$ & $2.59$ & $33,100$ & $39.92$ & $3.57\text{ s } (3/10)$ \\
+ & Q-Routing-L3 & $24.26$ & $2.26$ & $5.87$ & $103,373$ & $6.52$ & $5.75\text{ s } (2/10)$ \\
+\midrule
+\multirow{7}{*}{\texttt{S10}} & \textbf{INC-SRv6} & \underline{$\mathbf{92.12}$} & $10.57$ & \underline{$8.84$} & \underline{$158,619$} & $26.87$ & \underline{$2.17\text{ s } (0/30)$} \\
+ & \textbf{INC-SRv6-uSID} & \underline{$91.78$} & $\mathbf{9.88}$ & \underline{$\mathbf{7.46}$} & \underline{$154,342$} & \underline{$\mathbf{12.51}$} & $2.30\text{ s } (0/30)$ \\
+ & AODV-L3 & \underline{$89.12$} & $16.02$ & \underline{$121.26$} & \underline{$247,062$} & \underline{$14.40$} & \underline{$\mathbf{2.07\text{ s }} (0/30)$} \\
+ & AntHocNet-L3 & $74.72$ & $40.98$ & $284.32$ & $2,426,164$ & $222.77$ & $2.17\text{ s } (0/30)$ \\
+ & OSPF-SRv6 & $39.28$ & $2.19$ & $5.33$ & $43,597$ & $76.43$ & $5.05\text{ s } (11/30)$ \\
+ & OLSR-L3 & $20.32$ & $0.98$ & $1.94$ & $37,515$ & $57.63$ & $3.95\text{ s } (9/30)$ \\
+ & Q-Routing-L3 & $16.80$ & $2.02$ & $5.73$ & $91,011$ & $5.91$ & $3.95\text{ s } (9/30)$ \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+Across all six fault-injection scenarios ($\texttt{S5}$--$\texttt{S10}$), \texttt{INC-SRv6} achieves the highest delivery ratio and recovers from $100\%$ of outage events ($0$ censored events across $10$ outage events per scenario in $\texttt{S5}$--$\texttt{S7}$ and $30$ outage events per scenario in $\texttt{S8}$--$\texttt{S10}$):
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Central Hub Outages ($\texttt{S5}$--$\texttt{S6}$) and Spatial Blackout ($\texttt{S7}$):} When $20$--$40$ central hubs or $40$ contiguous core relays fail simultaneously at $t=15.0$~s, \texttt{INC-SRv6} sustains $92.90\%$ ($\texttt{S5}$), $92.37\%$ ($\texttt{S6}$), and $91.55\%$ ($\texttt{S7}$) PDR, outperforming \texttt{AODV-L3} by $+1.12$ to $+1.54$~pp with $33.1\%$--$36.9\%$ fewer control packets. Because border routers already hold alternative next-hop weights learned from prior suffixes, Stage~4 detours in-flight packets around the void immediately and achieves $2.00$--$2.30$~s cohort recovery.
+    \item \textbf{Repeated Relay Churn and High-Speed Stress ($\texttt{S8}$--$\texttt{S10}$):} Under three $4$-s outage waves at $25$~m/s ($\texttt{S8}$--$\texttt{S9}$), \texttt{INC-SRv6} sustains $92.79\%$ and $92.74\%$ PDR with $8.81$~ms $p_{95}$ delay. In the combined stress scenario ($\texttt{S10}$: $35$~m/s flight plus three $40$-relay outage waves), standard \texttt{INC-SRv6} improves PDR from $89.12\%$ (\texttt{AODV-L3}) to $92.12\%$ ($+3.00 \pm 0.90$~pp), reduces mean delay from $16.02$ to $10.57$~ms ($9.88$~ms for \texttt{uSID}), and suppresses $p_{95}$ tail delay by an order of magnitude from $121.26$~ms (\texttt{AODV-L3}) and $284.32$~ms (\texttt{AntHocNet-L3}) to $8.84$~ms ($7.46$~ms for \texttt{uSID}), while recovering across all $30$ outage waves ($2.17$~s mean recovery versus $9$--$11$ censored events for \texttt{OSPF-SRv6}, \texttt{OLSR-L3}, and \texttt{Q-Routing-L3}).
+\end{itemize}
+
+\subsection{Control Overhead and 4-Byte Compact \texorpdfstring{\texttt{uSID}}{uSID} Identifier-Width Experiment}
+Figure~\ref{fig:overhead}a compares the modeled control byte volume across $\texttt{S1}$--$\texttt{S4}$ and $\texttt{S10}$, while Figure~\ref{fig:overhead}b illustrates the three-dimensional Pareto trade-off between delivery ratio, $p_{95}$ tail latency, and control byte volume in $\texttt{S10}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig5_overhead_usid.pdf}
+    \caption{\textbf{Control overhead and 4-byte compact \texttt{uSID} stride model efficiency.} (\textbf{a})~Modeled control byte volume (MB) across $\texttt{S1}$--$\texttt{S4}$ and $\texttt{S10}$, highlighting the $53.4\%$ byte reduction under the $B_{\text{stride}}=4$~B identifier-width model. (\textbf{b})~Pareto trade-off in $\texttt{S10}$ between PDR ($\%$), $p_{95}$ tail delay (ms, log scale), and modeled control byte volume (marker area).}
+    \label{fig:overhead}
+\end{figure}
+
+In $\texttt{S10}$, 128-bit \texttt{INC-SRv6} sends $35.8\%$ fewer control packets than \texttt{AODV-L3} ($158,619$ versus $247,062$), but incurs higher control byte volume ($26.87$ versus $14.40$~MB) due to $16$-byte SID entries. Adopting the 4-byte compact stride (\texttt{INC-SRv6-uSID}, $B_{\text{stride}}=4$~bytes) reduces control volume in $\texttt{S10}$ by $53.4\%$ to $12.51$~MB ($13.1\%$ below \texttt{AODV-L3}). Across all ten scenarios, \texttt{INC-SRv6-uSID} cuts SRv6 control bytes by $52.1\%$--$54.7\%$ and trims $p_{95}$ delay to $7.28$--$7.59$~ms via shorter serialization times. For a four-entry path (Table~\ref{tab:srh_example}) on a $552$-byte IPv6 \texttt{DATA} packet, SRH encapsulation adds $72$~bytes ($13.0\%$) with 128-bit SIDs and only $24$~bytes ($4.35\%$) with 4-byte \texttt{uSID}, placing \texttt{INC-SRv6-uSID} on the Pareto frontier of high delivery, sub-$10$-ms tail delay, and low overhead (Figure~\ref{fig:overhead}b).
+
+\subsection{Ablation Study of the Four-Stage Workflow}
+\label{sec:ablation}
+Figure~\ref{fig:ablation} and Table~\ref{tab:ablation} report paired differences ($\Delta\text{PDR} = \text{PDR}_{\text{Full}} - \text{PDR}_{\text{Ablated}}$ with $95\%$ Student-$t$ CIs and $\Delta\text{Control Bytes}$) between full \texttt{INC-SRv6} and its four mechanism ablations plus the compact-stride \texttt{uSID} variant.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig6_ablation_study.pdf}
+    \caption{\textbf{Ablation study of the four-stage INC-SRv6 workflow.} (\textbf{a})~Paired $\Delta\text{PDR}$ advantage (percentage points $\pm 95\%$ CI) of full INC-SRv6 over the four mechanism ablations across $\texttt{S1}$, $\texttt{S3}$, $\texttt{S4}$, $\texttt{S7}$, and $\texttt{S10}$. (\textbf{b})~Absolute PDR ($\%$) and $p_{95}$ tail delay (ms) across all six INC-SRv6 variants in $\texttt{S10}$.}
+    \label{fig:ablation}
+\end{figure}
+
+\begin{table}[H]
+\caption{Paired ablation study across representative scenarios ($\Delta\text{PDR}$ and $\Delta\text{Control Bytes}$ report paired $\text{INC-SRv6 (Full)} - \text{Comparator}$ differences across 10 paired seeds; negative $\Delta\text{Control Bytes}$ indicates that full INC-SRv6 incurs lower control overhead than the ablated variant; key ablation impacts are underlined).}
+\label{tab:ablation}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}lLRRRR@{}}
+\toprule
+\textbf{Scenario} & \textbf{Ablated Variant} & \rheadcell{\textbf{Variant}\\\textbf{PDR (\%)}} & \rheadcell{\textbf{$\Delta$PDR}\\\textbf{pp $\pm$ 95\% CI}} & \rheadcell{\textbf{Variant}\\\textbf{$p_{95}$ (ms)}} & \rheadcell{\textbf{$\Delta$Control}\\\textbf{Bytes (MB)}} \\
+\midrule
+\multirow{5}{*}{\texttt{S1}} & \texttt{OriginOnly} & $88.68$ & \underline{$+5.72 \pm 0.67$} & $9.45$ & $-7.80$ \\
+ & \texttt{NoClone} & $90.75$ & $+3.65 \pm 0.74$ & $9.15$ & $+1.96$ \\
+ & \texttt{SmallStep} & $31.55$ & \underline{$+62.85 \pm 3.18$} & $513.10$ & $-44.56$ \\
+ & \texttt{NoFastFailover} & $45.05$ & \underline{$+49.36 \pm 1.03$} & $32.77$ & $+6.90$ \\
+ & \texttt{uSID} & $94.70$ & $-0.30 \pm 0.81$ & $7.29$ & $+7.09$ \\
+\midrule
+\multirow{5}{*}{\texttt{S3}} & \texttt{OriginOnly} & $85.75$ & \underline{$+6.53 \pm 0.60$} & $9.63$ & $-14.64$ \\
+ & \texttt{NoClone} & $87.53$ & $+4.75 \pm 0.39$ & $9.58$ & $+4.09$ \\
+ & \texttt{SmallStep} & $27.26$ & \underline{$+65.02 \pm 2.44$} & $655.25$ & $-34.19$ \\
+ & \texttt{NoFastFailover} & $26.25$ & \underline{$+66.03 \pm 1.20$} & $605.31$ & $+21.42$ \\
+ & \texttt{uSID} & $92.33$ & $-0.05 \pm 0.45$ & $7.49$ & $+15.11$ \\
+\midrule
+\multirow{5}{*}{\texttt{S4}} & \texttt{OriginOnly} & $83.59$ & \underline{$+7.04 \pm 0.67$} & $10.07$ & $-15.78$ \\
+ & \texttt{NoClone} & $85.75$ & $+4.88 \pm 0.68$ & $9.77$ & $+4.97$ \\
+ & \texttt{SmallStep} & $27.96$ & \underline{$+62.66 \pm 2.58$} & $694.39$ & $-30.02$ \\
+ & \texttt{NoFastFailover} & $23.96$ & \underline{$+66.67 \pm 1.00$} & $668.53$ & $+26.94$ \\
+ & \texttt{uSID} & $90.39$ & $+0.24 \pm 0.52$ & $7.59$ & $+17.58$ \\
+\midrule
+\multirow{5}{*}{\texttt{S7}} & \texttt{OriginOnly} & $85.74$ & \underline{$+5.81 \pm 0.84$} & $9.53$ & $-9.95$ \\
+ & \texttt{NoClone} & $87.39$ & $+4.16 \pm 0.53$ & $9.39$ & $+3.16$ \\
+ & \texttt{SmallStep} & $32.89$ & \underline{$+58.66 \pm 2.83$} & $617.53$ & $-35.19$ \\
+ & \texttt{NoFastFailover} & $33.36$ & \underline{$+58.19 \pm 2.08$} & $390.20$ & $+14.10$ \\
+ & \texttt{uSID} & $91.21$ & $+0.34 \pm 0.50$ & $7.30$ & $+10.58$ \\
+\midrule
+\multirow{5}{*}{\texttt{S10}} & \texttt{OriginOnly} & \underline{$85.72$} & \underline{$+6.40 \pm 0.82$} & $9.62$ & \underline{$-14.49$} \\
+ & \texttt{NoClone} & $87.64$ & \underline{$+4.48 \pm 0.46$} & $9.64$ & $+3.39$ \\
+ & \texttt{SmallStep} & \underline{$29.16$} & \underline{$+62.95 \pm 2.28$} & \underline{$675.39$} & \underline{$-33.63$} \\
+ & \texttt{NoFastFailover} & \underline{$25.80$} & \underline{$+66.32 \pm 1.35$} & \underline{$627.01$} & $+20.87$ \\
+ & \texttt{uSID} & $91.78$ & $+0.33 \pm 0.30$ & \underline{$7.46$} & \underline{$+14.36$} \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+The ablation results verify that all four stages are essential and mutually reinforcing:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Stage~1 Full-Suffix Learning (\texttt{OriginOnly}):} Learning only the origin node reduces PDR by $5.10$--$7.04$~pp ($+6.40 \pm 0.82$~pp in $\texttt{S10}$) while \emph{increasing} control bytes by $7.80$--$15.78$~MB (saving $14.49$~MB in $\texttt{S10}$, i.e., $\Delta\text{Control Bytes}=-14.49$~MB), proving that intermediate suffix extraction both pre-populates backup routes and amortizes discovery across flows.
+    \item \textbf{Stage~2 Bounded Cloning (\texttt{NoClone}):} Disabling binary splitting ($b_{\max}=0$) reduces PDR by $3.59$--$4.88$~pp ($+4.48 \pm 0.46$~pp in $\texttt{S10}$), as single-branch probes stall in local topological pockets whereas $\le 4$-leaf cloning explores diverse corridors at modest cost ($1.96$--$4.97$~MB).
+    \item \textbf{Single-Pass Confidence Calibration (\texttt{SmallStep}):} Using $\alpha(h)=0.35/h < \theta=0.51$ collapses PDR to $27.26\%$--$32.89\%$ ($+62.95 \pm 2.28$~pp gap in $\texttt{S10}$) and inflates $p_{95}$ delay to $513.10$--$694.39$~ms because a single multi-hop \texttt{ACK} ($h \ge 2$, $\alpha(h) \le 0.175$) cannot open the source admission gate from a uniform prior.
+    \item \textbf{Stage~4 Fast Failover (\texttt{NoFastFailover}):} Disabling immediate egress-failure recovery drops PDR to $45.05\%$ in $\texttt{S1}$ and $23.96\%$--$25.80\%$ in $\texttt{S4}$/$\texttt{S10}$ ($+66.32 \pm 1.35$~pp in $\texttt{S10}$, $p_{95}$ delay $627.01$~ms), confirming that snapshot-restored local rerouting is the primary driver of high-churn resilience.
+\end{enumerate}
+
+\subsection{\DIFdelbegin \DIFdel{SRH Processing Pipeline CPU Microbenchmark}\DIFdelend \DIFaddbegin \DIFadd{Oracle Upper Bound, Reactive Local Salvaging Attribution, and Baseline Parameter Sweeps}\DIFaddend }
+\DIFdelbegin \DIFdel{Table~\ref{tab:microbench} reports per-packet CPU execution times on an x86-64 server ($48$ logical CPUs, Python~3.10.13, $7 \times 20,000$ operations via }\DIFdelend \DIFaddbegin \label{sec:upper_bound}
+\DIFadd{A critical question is how much of the pure-L3 tail-latency reduction in Tables~\ref{tab:mobility_results}--\ref{tab:fault_results} stems from baseline }\texttt{\DIFadd{AODV-L3}}\DIFadd{'s upstream }\texttt{\DIFadd{RERR}} \DIFadd{and source-rediscovery buffering stall versus INC-SRv6's multi-destination suffix learning, and whether alternative hyperparameter tunings allow the five pure-L3 baselines to close the delivery gap. To answer both questions, we implemented (i)~}\texttt{\DIFadd{Oracle-LocalReroute}}\DIFadd{, an idealized zero-overhead topological upper bound that computes instantaneous shortest loop-free paths over $\mathcal{E}(t)$ and immediately reroutes locally whenever any physical path exists; (ii)~}\texttt{\DIFadd{AODV-LocalRepair}}\DIFadd{, a tuned reactive comparator equipped with cached backup next-hop packet salvaging, TTL-bounded local repair (}\DIFaddend \texttt{\DIFdelbegin \DIFdel{time.process\_time\_ns}\DIFdelend \DIFaddbegin \DIFadd{TTL=3}\DIFaddend })\DIFdelbegin \DIFdel{. Median times are $10.84~\mu\text{s}$ ($92.26$~kpps) for }\DIFdelend \DIFaddbegin \DIFadd{, intermediate-node }\texttt{\DIFadd{RREP}} \DIFadd{replies, and $150$-ms discovery cooldowns; and (iii)~four-point parameter sweeps across all five pure-L3 baseline families ($5$ paired seeds across }\texttt{\DIFadd{S3}} \DIFadd{and }\texttt{\DIFadd{S10}}\DIFadd{). Figure~\ref{fig:r1_sweeps} summarizes the results.
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig8_upper_bound_and_baseline_sweeps.pdf}
+    \caption{\textbf{\DIFaddFL{Topological upper bound, local-salvaging tail-delay attribution, and five-baseline hyperparameter sweeps.}} \DIFaddFL{(}\textbf{\DIFaddFL{a}}\DIFaddFL{)~PDR ($\%$) across $\texttt{S1}$, $\texttt{S3}$, $\texttt{S4}$, $\texttt{S7}$, and $\texttt{S10}$ against }\texttt{\DIFaddFL{Oracle-LocalReroute}} \DIFaddFL{and }\texttt{\DIFaddFL{AODV-LocalRepair}}\DIFaddFL{. (}\textbf{\DIFaddFL{b}}\DIFaddFL{)~$p_{95}$ end-to-end delay attribution (ms, log scale), showing how reactive local salvaging removes pure-L3 rediscovery stalls while leaving the delivery gap intact. (}\textbf{\DIFaddFL{c}}\DIFaddFL{)~Four-point hyperparameter sweeps across all five baseline families in $\texttt{S10}$ (PDR versus modeled control MB).}}
+    \label{fig:r1_sweeps}
+\end{figure}
+
+\DIFadd{Figure~\ref{fig:r1_sweeps} yields three clear conclusions:
+}\begin{enumerate}[leftmargin=1.6em]
+    \item \textbf{\DIFadd{Honest Attribution of Pure-L3 Tail Latency:}} \DIFadd{Equipping reactive routing with cached-route packet salvaging and local repair (}\texttt{\DIFadd{AODV-LocalRepair}}\DIFadd{) cuts pure-L3 $p_{95}$ tail delay from $113.07$~ms (}\texttt{\DIFadd{S3}}\DIFadd{) and $121.26$~ms (}\texttt{\DIFadd{S10}}\DIFadd{) down to $\mathbf{4.92}$~}\textbf{\DIFadd{ms}} \DIFadd{and $\mathbf{4.98}$~}\textbf{\DIFadd{ms}} \DIFadd{($3.28$~ms for }\DIFaddend \texttt{\DIFdelbegin \DIFdel{ACK}\DIFdelend \DIFaddbegin \DIFadd{Oracle-LocalReroute}\DIFaddend }\DIFdelbegin \DIFdel{processing (Stages~1 and ~3) }\DIFdelend \DIFaddbegin \DIFadd{), confirming that the $>100$-ms pure-L3 tail of baseline }\texttt{\DIFadd{AODV-L3}} \DIFadd{reflects source-rediscovery buffering stalls rather than header format alone.
+    }\item \textbf{\DIFadd{Substantive Avoidable-Loss Reduction Toward the Topological Ceiling:}} \DIFadd{In }\texttt{\DIFadd{S10}}\DIFaddend , \DIFdelbegin \DIFdel{$33.87~\mu\text{s}$ ($29.52$~kpps)}\DIFdelend \DIFaddbegin \texttt{\DIFadd{Oracle-LocalReroute}} \DIFadd{achieves $99.01\%$ PDR, demonstrating that $0.99\%$ of generated packets face inescapable topological disconnection. Notably, }\texttt{\DIFadd{AODV-LocalRepair}} \DIFadd{delivers $89.07\%$ PDR in }\texttt{\DIFadd{S10}} \DIFadd{($89.12\%$ }\DIFaddend for \DIFdelbegin \DIFdel{exploratory forwarding with Stage~2 cloning (Stages~1--3), and $52.24~\mu\text{s}$ ($19.14$~kpps)}\DIFdelend \DIFaddbegin \texttt{\DIFadd{AODV-L3}}\DIFadd{; $89.67\%$ vs.\ $92.28\%$ }\DIFaddend for \DIFdelbegin \DIFdel{link-down failover with snapshot rollback (Stages~1--4) }\DIFdelend \DIFaddbegin \DIFadd{INC-SRv6 in }\texttt{\DIFadd{S3}}\DIFadd{): reactive local salvaging avoids buffering stalls on surviving routes }\emph{\DIFadd{without}} \DIFadd{recovering packets dropped when scalar backup routes are unpopulated or simultaneously broken. By pre-populating multi-destination weights passively from intersecting SRH suffixes, }\texttt{\DIFadd{INC-SRv6}} \DIFadd{($92.12\%$ PDR; $92.07\%$ for }\texttt{\DIFadd{INC-SRv6-LQ}}\DIFadd{) eliminates $\mathbf{27.6\%}$ of the remaining avoidable topological loss relative to }\texttt{\DIFadd{AODV-LocalRepair}}\DIFadd{.
+    }\item \textbf{\DIFadd{Five-Baseline Hyperparameter Sweeps (Refuting Untuned Baseline Artifacts):}} \DIFadd{Sweeping }\texttt{\DIFadd{HELLO}}\DIFadd{/}\texttt{\DIFadd{LSA}} \DIFadd{timers in }\texttt{\DIFadd{OSPF-SRv6}} \DIFadd{from $2/4$~s to $0.25/0.5$~s raises }\texttt{\DIFadd{S10}} \DIFadd{PDR monotonically from $22.37\%$ ($46.16$~MB) to $\mathbf{88.23\%}$—proving that the link-state implementation is sound—but requires $\mathbf{272.14}$~}\textbf{\DIFadd{MB}} \DIFadd{of control volume ($21.8\times$ }\texttt{\DIFadd{INC-SRv6-uSID}}\DIFadd{'s $12.51$~MB). Similarly, accelerating }\texttt{\DIFadd{OLSR-L3}} \DIFadd{to $0.25/0.5$~s triples PDR from $20.00\%$ to $60.59\%$ ($201.56$~MB), adding $0.5$-s active Q-value beacons to }\texttt{\DIFadd{Q-Routing-L3}} \DIFadd{raises PDR from $35.00\%$ to $65.92\%$ ($26.30$~MB), and $0.5$-s proactive ants in }\texttt{\DIFadd{AntHocNet-L3}} \DIFadd{reach $82.04\%$ PDR ($10.94$~ms $p_{95}$) at $555.42$~MB. None of the $20$ swept baseline configurations simultaneously reaches INC-SRv6's $>92\%$ PDR and low control footprint (Figure~\ref{fig:r1_sweeps}c).
+}\end{enumerate}
+
+\subsection{\DIFadd{Parameter Sensitivity, Churn Oscillation Diagnostics, and Swarm-Size Scalability}}
+\label{sec:sensitivity}
+\DIFadd{Figure~\ref{fig:r1_sensitivity} evaluates sensitivity to the confidence gate $\theta \in \{0.35, 0.45, 0.51, 0.60, 0.70\}$, table decay time constant $\tau \in \{1, 2, 4, 8, 16, 32\}$~s (alongside per-run route oscillations and pre-detection stale next-hop mis-selections), and swarm size $N \in \{50, 100, 200, 300\}$ at constant volumetric density ($5$ paired seeds across }\texttt{\DIFadd{S3}} \DIFadd{and }\texttt{\DIFadd{S10}}\DIFadd{).
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig9_sensitivity_and_churn_analysis.pdf}
+    \caption{\textbf{\DIFaddFL{Parameter sensitivity, churn diagnostics, and constant-density swarm scalability in $\texttt{S10}$.}} \DIFaddFL{(}\textbf{\DIFaddFL{a}}\DIFaddFL{)~Confidence gate $\theta$ sweep comparing calibrated single-pass reinforcement ($\theta_{\text{floor}}=\theta+0.01$) against fixed $\alpha(h)$ ($\theta_{\text{floor}}=0.52$). (}\textbf{\DIFaddFL{b}}\DIFaddFL{)~Aging constant $\tau$ sweep showing PDR ($\%$), route oscillations ($\times 10^3$), and stale next-hop selections ($\times 10^3$). (}\textbf{\DIFaddFL{c}}\DIFaddFL{)~Swarm-size scaling across $N \in \{50, 100, 200, 300\}$ at constant node density.}}
+    \label{fig:r1_sensitivity}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{\DIFadd{Confidence Threshold $\theta$:}} \DIFadd{Consistent with Equation~\eqref{eq:margin}, when $\theta_{\text{floor}} = \theta + 0.01$ maintains single-pass gate crossing, }\texttt{\DIFadd{S10}} \DIFadd{PDR is flat across $\theta \in [0.35, 0.70]$ ($92.01\%$--$93.00\%$). Conversely, holding $\theta_{\text{floor}}=0.52$ fixed while raising $\theta$ to $0.70$ violates $\alpha(h) > \theta$ for $h \ge 2$ ($\alpha(2)=0.685 < 0.70$), inflating $p_{95}$ delay from $8.82$ to $369.37$~ms, doubling route oscillations ($2{,}298 \to 5{,}127$), and doubling control volume ($26.17 \to 54.61$~MB). Thus $\theta=0.51$ ($\theta_{\text{floor}}=0.52$) is robust rather than razor-thin.
+    }\item \textbf{\DIFadd{Aging Constant $\tau$ and Churn Diagnostics:}} \DIFadd{Across a $32\times$ range $\tau \in [1, 32]$~s, }\texttt{\DIFadd{S10}} \DIFadd{PDR stays tightly bounded within $91.82\%$--$93.43\%$, revealing a clear oscillation--staleness trade-off: aggressive forgetting ($\tau = 1$~s, $T_{\text{hold}} \approx 0.39$~s) minimizes stale next-hop hits ($1{,}532.0$) and reaches $93.43\%$ PDR at the cost of higher route-switching oscillations ($2{,}567.8$) and $+16.7\%$ more control bytes ($30.53$~MB), whereas slow decay ($\tau = 32$~s) retains obsolete weights longer ($1{,}654.6$ stale hits, $91.82\%$ PDR). Selecting $\tau = 8.0$~s achieves the global minimum in route oscillations ($2{,}298.2$) and low control overhead ($26.17$~MB) at $92.65\%$ PDR, while passive RSSI-longevity and delay modulation (}\texttt{\DIFadd{INC-SRv6-LQ}}\DIFadd{) cuts pre-detection stale mis-selections to $1{,}550.5$ without raising control cost ($92.07\%$ PDR).
+    }\item \textbf{\DIFadd{Swarm-Size Scalability ($N = 50..300$):}} \DIFadd{Scaling horizontal area $\propto N/200$ keeps mean node degree constant ($\approx 15$) while increasing average path length from $\sim 2.6$ hops ($N=50$) to $\sim 6.4$ hops ($N=300$). }\texttt{\DIFadd{INC-SRv6}} \DIFadd{and }\texttt{\DIFadd{INC-SRv6-uSID}} \DIFadd{maintain $\mathbf{97.80\%}$ ($N=50$), $\mathbf{96.08\%}$--$\mathbf{96.17\%}$ ($N=100$), $\mathbf{92.06\%}$--$\mathbf{92.65\%}$ ($N=200$), and $\mathbf{85.17\%}$ ($N=300$}\DIFaddend , \DIFdelbegin \DIFdel{confirming that per-packet SRH processing requires only tens of microseconds even }\DIFdelend \DIFaddbegin \DIFadd{$9.63$~ms $p_{95}$ delay vs.\ $147.69$~ms for }\texttt{\DIFadd{AODV-L3}} \DIFadd{and $83.21\%$ PDR for }\texttt{\DIFadd{AODV-LocalRepair}}\DIFadd{).
+}\end{itemize}
+
+\subsection{\DIFadd{Payload-Size Overhead, Path-Depth Bounds, and Adaptive C-SID Encodings}}
+\label{sec:payload_overhead}
+\DIFadd{Table~\ref{tab:payload_overhead} and Figure~\ref{fig:r1_dataplane}a--b quantify SRH encapsulation overhead across UDP payloads from $64$~B (compact MAVLink telemetry) to $1400$~B (video/lidar chunks) and evaluate fixed path-depth bounds $H_{\max} \in \{6, 8, 12, 16\}$ against per-destination }\texttt{\DIFadd{INC-SRv6-AdaptiveH}} \DIFadd{and RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}}\DIFadd{.
+}
+
+\begin{table}[H]
+\caption{\DIFaddFL{Analytical 5-hop SRH header overhead across payload sizes ($64$--$1400$~B) relative to plain IPv6 ($40\text{ B}+B_{\text{payload}}$), together with simulated $\texttt{S10}$ delivery under RFC~9800 }\texttt{\DIFaddFL{NEXT-C-SID}} \DIFaddFL{and 128-bit profiles.}}
+\label{tab:payload_overhead}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}rrRRRRc@{}}
+\toprule
+\textbf{\DIFaddFL{Payload (B)}} & \textbf{\DIFaddFL{IPv6 Base (B)}} & \rheadcell{\textbf{Static Pre-16}\\\textbf{280 B (\%)}} & \rheadcell{\textbf{Adaptive-H Pre}\\\textbf{136 B (\%)}} & \rheadcell{\textbf{Compacted 128b}\\\textbf{104 B (\%)}} & \rheadcell{\textbf{RFC 9800 C-SID}\\\textbf{56 B (\%)}} & \thead{\textbf{1500 B MTU}\\\textbf{(Pre128 / C-SID)}} \\
+\midrule
+\DIFaddFL{$64$ }& \DIFaddFL{$104$ }& \DIFaddFL{$269.2\%$ }& \DIFaddFL{$130.8\%$ }& \DIFaddFL{$100.0\%$ }& \DIFaddFL{$\mathbf{53.8\%}$ }& \DIFaddFL{Yes / Yes }\\
+\DIFaddFL{$128$ }& \DIFaddFL{$168$ }& \DIFaddFL{$166.7\%$ }& \DIFaddFL{$81.0\%$ }& \DIFaddFL{$61.9\%$ }& \DIFaddFL{$\mathbf{33.3\%}$ }& \DIFaddFL{Yes / Yes }\\
+\DIFaddFL{$256$ }& \DIFaddFL{$296$ }& \DIFaddFL{$94.6\%$ }& \DIFaddFL{$45.9\%$ }& \DIFaddFL{$35.1\%$ }& \DIFaddFL{$\mathbf{18.9\%}$ }& \DIFaddFL{Yes / Yes }\\
+\DIFaddFL{$512$ }& \DIFaddFL{$552$ }& \DIFaddFL{$50.7\%$ }& \DIFaddFL{$24.6\%$ }& \DIFaddFL{$18.8\%$ }& \DIFaddFL{$\mathbf{10.1\%}$ }& \DIFaddFL{Yes / Yes }\\
+\DIFaddFL{$1024$ }& \DIFaddFL{$1064$ }& \DIFaddFL{$26.3\%$ }& \DIFaddFL{$12.8\%$ }& \DIFaddFL{$9.8\%$ }& \DIFaddFL{$\mathbf{5.3\%}$ }& \DIFaddFL{Yes / Yes }\\
+\DIFaddFL{$1400$ }& \DIFaddFL{$1440$ }& \DIFaddFL{$19.4\%$ }& \DIFaddFL{$9.4\%$ }& \DIFaddFL{$7.2\%$ }& \DIFaddFL{$\mathbf{3.9\%}$ }& \DIFaddFL{No / }\textbf{\DIFaddFL{Yes}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\DIFadd{As Reviewer analysis of 128-bit SRH headers highlights, statically pre-allocating $17$ 128-bit slots ($280$~B) incurs $50.7\%$ overhead on $512$-B payloads and $269.2\%$ on $64$-B telemetry frames. Sweeping fixed $H_{\max}$ }\DIFaddend in \DIFdelbegin \DIFdel{pure Python}\DIFdelend \DIFaddbegin \texttt{\DIFadd{S10}} \DIFadd{(Figure~\ref{fig:r1_dataplane}b) shows that truncating all packets to $H_{\max}=6$ or $8$ degrades PDR to $54.31\%$ and $68.12\%$ when detours around $20\%$ outage voids exceed $6$ hops, whereas }\texttt{\DIFadd{INC-SRv6-AdaptiveH}} \DIFadd{dynamically allocates slots from learned hop distance, retaining $86.50\%$ PDR ($8.27$~ms $p_{95}$ delay) while cutting pre-allocated 128-bit SRH overhead to $24.6\%$ at $512$~B. Combining }\texttt{\DIFadd{Adaptive-H}} \DIFadd{with RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}} \DIFadd{carrier packing ($56$~B SRH) reduces 5-hop overhead to $\mathbf{10.1\%}$ at $512$~B and $\mathbf{3.9\%}$ at $1400$~B without exceeding the $1500$-B link MTU, while sustaining $91.92\%$--$92.92\%$ PDR across all payload sizes under full-depth compacted }\texttt{\DIFadd{INC-SRv6}}\DIFaddend .
+
+\DIFaddbegin \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig10_header_overhead_and_dataplane.pdf}
+    \caption{\textbf{\DIFaddFL{SRH header overhead across payload sizes, adaptive path-depth bounds, and native C99/eBPF data-plane latency.}} \DIFaddFL{(}\textbf{\DIFaddFL{a}}\DIFaddFL{)~5-hop SRH header overhead ($\%$) across $64$--$1400$~B payloads under four wire profiles. (}\textbf{\DIFaddFL{b}}\DIFaddFL{)~Fixed path-depth sweep ($H_{\max} \in \{6, 8, 12, 16\}$) versus }\texttt{\DIFaddFL{Adaptive-H}} \DIFaddFL{in $\texttt{S10}$. (}\textbf{\DIFaddFL{c}}\DIFaddFL{)~Per-packet CPU latency (ns, log scale) comparing the compiled fixed-point }\texttt{\DIFaddFL{Q16.16}} \DIFaddFL{C99 kernel against the Python~3.10 discrete-event reference.}}
+    \label{fig:r1_dataplane}
+\end{figure}
+
+\subsection{\DIFadd{Full-Stack Wireless Validation in }\texorpdfstring{\texttt{ns-3.47}}{ns-3.47} \DIFadd{Under IEEE 802.11a/802.11s and Nakagami-}\texorpdfstring{$m$}{m} \DIFadd{Fading}}
+\label{sec:ns3_eval}
+\DIFadd{To validate INC-SRv6 beyond collision-free L3 pipes under realistic wireless contention, collisions, multipath fading, and non-instantaneous link-break detection, we implemented INC-SRv6 in C++ inside }\texttt{\DIFadd{ns-3.47}}\DIFadd{~\mbox{%DIFAUXCMD
+\cite{riley2010ns3} }\hskip0pt%DIFAUXCMD
+(}\texttt{\DIFadd{ns3\_wireless/inc\_srv6\_wireless\_sim.cc}}\DIFadd{) and evaluated scenarios }\texttt{\DIFadd{S1}} \DIFadd{($15$~m/s), }\texttt{\DIFadd{S3}} \DIFadd{($35$~m/s), and }\texttt{\DIFadd{S10}} \DIFadd{($35$~m/s + $3\times 20\%$ physical RF transceiver outages) across $5$ paired seeds ($N=30$ constant-density 3D UAV mesh, $6$ concurrent CBR flows at $2.5$~pkts/s, $512$-B payloads), alongside a 5-speed ($5$--$45$~m/s) 3D FANET calibration curve~\mbox{%DIFAUXCMD
+\cite{rosati2016fanet,oudi2023fanet}}\hskip0pt%DIFAUXCMD
+. All $11$ evaluated protocols share the exact same physical and MAC stack: }\texttt{\DIFadd{YansWifiPhy}} \DIFadd{at $12$~Mbps OFDM ($22.0$~dBm transmit power, $-87$~dBm Rx sensitivity, $-84$~dBm CCA threshold), IEEE~802.11a CSMA/CA DCF (}\texttt{\DIFadd{FrameRetryLimit=7}}\DIFadd{), }\texttt{\DIFadd{LogDistancePropagationLossModel}} \DIFadd{($\gamma = 2.4$), and three-zone }\texttt{\DIFadd{NakagamiPropagationLossModel}} \DIFadd{($m_0=1.5$ within $80$~m, $m_1=1.0$ Rayleigh over $80$--$160$~m, $m_2=0.75$ beyond $160$~m). Unicast link failures are detected }\emph{\DIFadd{strictly}} \DIFadd{after $7$ consecutive failed IEEE~802.11 MAC retries (}\texttt{\DIFadd{WIFI\_MAC\_DROP\_REACHED\_RETRY\_LIMIT}}\DIFadd{)—or solely via asynchronous RFC~5880 BFD timeouts~\mbox{%DIFAUXCMD
+\cite{rfc5880} }\hskip0pt%DIFAUXCMD
+in }\texttt{\DIFadd{INC-SRv6-BFD150}} \DIFadd{($200$~ms timeout) and }\texttt{\DIFadd{INC-SRv6-BFD300}} \DIFadd{($400$~ms timeout)—against upstream }\texttt{\DIFadd{ns-3.47}} \DIFadd{C++ modules for }\texttt{\DIFadd{AODV}}\DIFadd{, tuned }\texttt{\DIFadd{AODV-LR}} \DIFadd{(intermediate }\texttt{\DIFadd{RREP}} \DIFadd{+ gratuitous reply), }\texttt{\DIFadd{DSR}} \DIFadd{(RFC~4728 route-cache salvaging), }\texttt{\DIFadd{OLSR}}\DIFadd{, }\texttt{\DIFadd{OLSR-Fast}} \DIFadd{($0.5/1.0$~s), and Layer-2 IEEE~}\texttt{\DIFadd{802.11s}} \DIFadd{(}\texttt{\DIFadd{Dot11s}} \DIFadd{HWMP~\mbox{%DIFAUXCMD
+\cite{hiertz2010ieee80211s}}\hskip0pt%DIFAUXCMD
+). Figure~\ref{fig:ns3_wireless} and Table~\ref{tab:ns3_wireless} present the wireless results.
+}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/fig7_ns3_wireless_validation.pdf}
+    \caption{\textbf{\DIFaddFL{Full-stack wireless validation in }\texttt{\DIFaddFL{ns-3.47}} \DIFaddFL{(IEEE~802.11a CSMA/CA + Nakagami-$m$ fading).}} \DIFaddFL{(}\textbf{\DIFaddFL{a}}\DIFaddFL{)~Mean PDR ($\% \pm 95\%$ CI) across $\texttt{S1}$, $\texttt{S3}$, and $\texttt{S10}$. (}\textbf{\DIFaddFL{b}}\DIFaddFL{)~$\texttt{S10}$ $p_{95}$ tail delay (ms, log scale) versus cumulative swarm PHY channel air-time (s). (}\textbf{\DIFaddFL{c}}\DIFaddFL{)~3D FANET speed-scaling calibration curve ($5$--$45$~m/s) against upstream }\texttt{\DIFaddFL{ns-3.47}} \DIFaddFL{protocols.}}
+    \label{fig:ns3_wireless}
+\end{figure}
+
+\DIFaddend \begin{table}[H]
+\DIFaddbeginFL \caption{\DIFaddFL{Full-stack }\texttt{\DIFaddFL{ns-3.47}} \DIFaddFL{wireless performance under IEEE~802.11a CSMA/CA contention, Nakagami-$m$ fading, and MAC-retry/BFD failure detection across $\texttt{S1}$, $\texttt{S3}$, and $\texttt{S10}$ (5-seed means).}}
+\label{tab:ns3_wireless}
+\centering\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\linewidth}{@{}llRRRRR@{}}
+\toprule
+\textbf{\DIFaddFL{Scenario}} & \textbf{\DIFaddFL{Protocol}} & \rheadcell{\textbf{PDR}\\\textbf{(\%)}} & \rheadcell{\textbf{Mean}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{$p_{95}$}\\\textbf{Delay (ms)}} & \rheadcell{\textbf{PHY Ctrl}\\\textbf{Frames}} & \rheadcell{\textbf{PHY Air-}\\\textbf{Time (s)}} \\
+\midrule
+\multirow{10}{*}{\texttt{S1}} & \textbf{\DIFaddFL{INC-SRv6 (MAC-7)}} & \underline{\DIFaddFL{$95.24$}} & \DIFaddFL{$53.8$ }& \DIFaddFL{$384.5$ }& \DIFaddFL{$33,556$ }& \DIFaddFL{$7.24$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-uSID}} & \underline{\DIFaddFL{$\mathbf{95.76}$}} & \DIFaddFL{$53.1$ }& \DIFaddFL{$368.8$ }& \DIFaddFL{$34,000$ }& \DIFaddFL{$6.32$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-LQ}} & \underline{\DIFaddFL{$93.72$}} & \DIFaddFL{$75.9$ }& \DIFaddFL{$515.6$ }& \DIFaddFL{$40,578$ }& \DIFaddFL{$8.05$ }\\
+ & \DIFaddFL{INC-SRv6 (BFD-200ms) }& \underline{\DIFaddFL{$71.93$}} & \DIFaddFL{$62.1$ }& \DIFaddFL{$431.6$ }& \DIFaddFL{$41,016$ }& \DIFaddFL{$5.75$ }\\
+ & \DIFaddFL{ns-3 DSR (Salvage) }& \DIFaddFL{$67.12$ }& \DIFaddFL{$244.6$ }& \DIFaddFL{$1601.1$ }& \DIFaddFL{$3,644$ }& \DIFaddFL{$1.28$ }\\
+ & \DIFaddFL{ns-3 AODV-LR (Tuned) }& \DIFaddFL{$45.58$ }& \DIFaddFL{$123.5$ }& \DIFaddFL{$1040.4$ }& \DIFaddFL{$27,815$ }& \DIFaddFL{$2.31$ }\\
+ & \DIFaddFL{ns-3 AODV (Default) }& \DIFaddFL{$56.41$ }& \DIFaddFL{$310.1$ }& \DIFaddFL{$2235.5$ }& \DIFaddFL{$5,210$ }& \DIFaddFL{$0.95$ }\\
+ & \DIFaddFL{ns-3 IEEE 802.11s }& \DIFaddFL{$48.03$ }& \DIFaddFL{$114.6$ }& \DIFaddFL{$710.5$ }& \DIFaddFL{$182,227$ }& \DIFaddFL{$10.00$ }\\
+ & \DIFaddFL{ns-3 OLSR-Fast }& \DIFaddFL{$74.70$ }& \DIFaddFL{$327.1$ }& \DIFaddFL{$2409.5$ }& \DIFaddFL{$5,604$ }& \DIFaddFL{$1.54$ }\\
+ & \DIFaddFL{ns-3 OLSR (Default) }& \DIFaddFL{$65.77$ }& \DIFaddFL{$215.4$ }& \DIFaddFL{$1655.6$ }& \DIFaddFL{$2,231$ }& \DIFaddFL{$0.93$ }\\
+\midrule
+\multirow{10}{*}{\texttt{S3}} & \textbf{\DIFaddFL{INC-SRv6 (MAC-7)}} & \underline{\DIFaddFL{$94.24$}} & \DIFaddFL{$56.5$ }& \DIFaddFL{$409.4$ }& \DIFaddFL{$33,709$ }& \DIFaddFL{$7.26$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-uSID}} & \underline{\DIFaddFL{$\mathbf{94.43}$}} & \DIFaddFL{$53.1$ }& \DIFaddFL{$399.0$ }& \DIFaddFL{$33,474$ }& \DIFaddFL{$6.26$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-LQ}} & \underline{\DIFaddFL{$94.28$}} & \DIFaddFL{$66.2$ }& \DIFaddFL{$447.2$ }& \DIFaddFL{$38,714$ }& \DIFaddFL{$7.55$ }\\
+ & \DIFaddFL{INC-SRv6 (BFD-200ms) }& \underline{\DIFaddFL{$73.06$}} & \DIFaddFL{$66.0$ }& \DIFaddFL{$459.7$ }& \DIFaddFL{$43,709$ }& \DIFaddFL{$6.17$ }\\
+ & \DIFaddFL{ns-3 DSR (Salvage) }& \DIFaddFL{$69.83$ }& \DIFaddFL{$1087.2$ }& \DIFaddFL{$5120.6$ }& \DIFaddFL{$4,804$ }& \DIFaddFL{$1.69$ }\\
+ & \DIFaddFL{ns-3 AODV-LR (Tuned) }& \DIFaddFL{$52.38$ }& \DIFaddFL{$90.0$ }& \DIFaddFL{$644.6$ }& \DIFaddFL{$31,334$ }& \DIFaddFL{$2.62$ }\\
+ & \DIFaddFL{ns-3 AODV (Default) }& \DIFaddFL{$55.27$ }& \DIFaddFL{$425.1$ }& \DIFaddFL{$3117.4$ }& \DIFaddFL{$4,795$ }& \DIFaddFL{$0.97$ }\\
+ & \DIFaddFL{ns-3 IEEE 802.11s }& \DIFaddFL{$56.11$ }& \DIFaddFL{$131.2$ }& \DIFaddFL{$737.3$ }& \DIFaddFL{$187,507$ }& \DIFaddFL{$10.63$ }\\
+ & \DIFaddFL{ns-3 OLSR-Fast }& \DIFaddFL{$75.01$ }& \DIFaddFL{$251.3$ }& \DIFaddFL{$1801.0$ }& \DIFaddFL{$5,564$ }& \DIFaddFL{$1.55$ }\\
+ & \DIFaddFL{ns-3 OLSR (Default) }& \DIFaddFL{$59.56$ }& \DIFaddFL{$175.0$ }& \DIFaddFL{$1359.6$ }& \DIFaddFL{$2,246$ }& \DIFaddFL{$0.96$ }\\
+\midrule
+\multirow{10}{*}{\texttt{S10}} & \textbf{\DIFaddFL{INC-SRv6 (MAC-7)}} & \underline{\DIFaddFL{$93.07$}} & \DIFaddFL{$65.5$ }& \DIFaddFL{$452.8$ }& \DIFaddFL{$31,726$ }& \DIFaddFL{$6.82$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-uSID}} & \underline{\DIFaddFL{$\mathbf{95.60}$}} & \DIFaddFL{$55.5$ }& \DIFaddFL{$365.3$ }& \DIFaddFL{$31,760$ }& \DIFaddFL{$6.12$ }\\
+ & \textbf{\DIFaddFL{INC-SRv6-LQ}} & \underline{\DIFaddFL{$93.31$}} & \DIFaddFL{$70.4$ }& \DIFaddFL{$482.9$ }& \DIFaddFL{$35,674$ }& \DIFaddFL{$7.13$ }\\
+ & \DIFaddFL{INC-SRv6 (BFD-200ms) }& \underline{\DIFaddFL{$73.26$}} & \DIFaddFL{$65.3$ }& \DIFaddFL{$463.7$ }& \DIFaddFL{$40,961$ }& \DIFaddFL{$5.82$ }\\
+ & \DIFaddFL{ns-3 DSR (Salvage) }& \DIFaddFL{$72.45$ }& \DIFaddFL{$1349.3$ }& \DIFaddFL{$9738.7$ }& \DIFaddFL{$4,443$ }& \DIFaddFL{$1.75$ }\\
+ & \DIFaddFL{ns-3 AODV-LR (Tuned) }& \DIFaddFL{$53.01$ }& \DIFaddFL{$82.3$ }& \DIFaddFL{$501.9$ }& \DIFaddFL{$28,194$ }& \DIFaddFL{$2.46$ }\\
+ & \DIFaddFL{ns-3 AODV (Default) }& \DIFaddFL{$54.84$ }& \DIFaddFL{$215.9$ }& \DIFaddFL{$1539.1$ }& \DIFaddFL{$4,472$ }& \DIFaddFL{$0.91$ }\\
+ & \DIFaddFL{ns-3 IEEE 802.11s }& \DIFaddFL{$53.63$ }& \DIFaddFL{$151.3$ }& \DIFaddFL{$898.3$ }& \DIFaddFL{$173,075$ }& \DIFaddFL{$9.83$ }\\
+ & \DIFaddFL{ns-3 OLSR-Fast }& \DIFaddFL{$72.69$ }& \DIFaddFL{$232.2$ }& \DIFaddFL{$1735.5$ }& \DIFaddFL{$5,485$ }& \DIFaddFL{$1.52$ }\\
+ & \DIFaddFL{ns-3 OLSR (Default) }& \DIFaddFL{$56.76$ }& \DIFaddFL{$230.2$ }& \DIFaddFL{$1716.7$ }& \DIFaddFL{$2,235$ }& \DIFaddFL{$0.96$ }\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\DIFadd{Across all three wireless scenarios in Table~\ref{tab:ns3_wireless} and Figure~\ref{fig:ns3_wireless}, realistic CSMA/CA contention and Nakagami-$m$ multipath fading widen—rather than narrow—INC-SRv6's advantage over broadcast-driven baselines. In }\texttt{\DIFadd{S1}} \DIFadd{($15$~m/s), }\texttt{\DIFadd{INC-SRv6}} \DIFadd{and }\texttt{\DIFadd{INC-SRv6-uSID}} \DIFadd{deliver $95.24\%$ and $95.76\%$ of payloads. Under $35$~m/s flight (}\texttt{\DIFadd{S3}}\DIFadd{) and combined $35$~m/s flight with repeated $20\%$ RF outages (}\texttt{\DIFadd{S10}}\DIFadd{), }\texttt{\DIFadd{INC-SRv6}} \DIFadd{and }\texttt{\DIFadd{INC-SRv6-uSID}} \DIFadd{sustain $94.24\%$--$94.43\%$ (}\texttt{\DIFadd{S3}}\DIFadd{) and $93.07\%$--$95.60\%$ (}\texttt{\DIFadd{S10}}\DIFadd{) PDR with $452.8$~ms $p_{95}$ delay ($93.31\%$ PDR for }\texttt{\DIFadd{INC-SRv6-LQ}} \DIFadd{and $73.26\%$ under pure BFD session detection), significantly outperforming upstream }\texttt{\DIFadd{OLSR-Fast}} \DIFadd{($72.69\%$), }\texttt{\DIFadd{AODV}} \DIFadd{($54.84\%$, $1539.1$~ms $p_{95}$), IEEE~}\texttt{\DIFadd{802.11s}} \DIFadd{HWMP ($53.63\%$, $9.83$~s channel air-time), }\texttt{\DIFadd{DSR}} \DIFadd{($72.45\%$), and broadcast-heavy }\texttt{\DIFadd{AODV-LR}} \DIFadd{($53.01\%$). Because unacknowledged 802.11 broadcast frames lack link-layer retries and trigger hidden-terminal collisions, local }\texttt{\DIFadd{RREQ}}\DIFadd{/}\texttt{\DIFadd{PREQ}} \DIFadd{floods degrade under fading, whereas INC-SRv6's acknowledged unicast binary cloning ($\le 4$ leaves) and two-strike MAC-retry failover preserve high delivery at $6.12$~s cumulative air-time under }\texttt{\DIFadd{uSID}}\DIFadd{. Finally, across the 5--45~m/s FANET speed sweep (Figure~\ref{fig:ns3_wireless}c), proactive }\texttt{\DIFadd{OLSR}} \DIFadd{degrades monotonically from $66.50\%$ ($15$~m/s) to $51.71\%$ ($45$~m/s) as TC/MPR state lags topology turnover, whereas }\texttt{\DIFadd{INC-SRv6}} \DIFadd{and }\texttt{\DIFadd{INC-SRv6-uSID}} \DIFadd{sustain $91.42\%$ and $92.54\%$ PDR even at $45$~m/s.
+}
+
+\subsection{\DIFadd{Native Fixed-Point C99 and Linux eBPF XDP Data-Plane Evaluation}}
+\label{sec:microbench}
+\DIFadd{Because pure-Python timing reflects interpreter overhead rather than packet-processing pipelines, we implemented the four-stage INC-SRv6 forwarding and learning engine in zero-floating-point }\texttt{\DIFadd{Q16.16}} \DIFadd{fixed-point C99 (in }\texttt{\DIFadd{dataplane\_c/}} \texttt{\DIFadd{benchmark\_srh\_c99.c}}\DIFadd{, compiled with }\texttt{\DIFadd{gcc -O3}}\DIFadd{) and as a Linux kernel eBPF }\texttt{\DIFadd{XDP}} \DIFadd{program (in }\texttt{\DIFadd{dataplane\_c/}} \texttt{\DIFadd{srh\_inc\_xdp.bpf.c}}\DIFadd{, compiled with }\texttt{\DIFadd{clang -O2 -target bpf}} \DIFadd{into a verified }\texttt{\DIFadd{xdp}} \DIFadd{ELF section of $92{,}288$~bytes / $11{,}536$ unrolled 64-bit BPF instructions using bounded integer reciprocal step-size tables and approximated piecewise-linear decay). A per-router table supporting $256$ active destinations across $16$ neighbors occupies exactly $41{,}032$~bytes ($40.07$~KiB), fitting comfortably within L1/L2 CPU cache. Table~\ref{tab:microbench} and Figure~\ref{fig:r1_dataplane}c compare single-core x86-64 execution times across $7 \times 500{,}000$ packets against the Python~3.10 discrete-event reference.
+}
+
+\begin{table}[H]
+\DIFaddendFL \caption{\DIFdelbeginFL \DIFdelFL{Per-packet CPU }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Single-core x86-64 per-packet }\DIFaddendFL execution microbenchmark \DIFdelbeginFL \DIFdelFL{of the INC-SRv6 processing pipeline on the benchmark host }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{comparing compiled fixed-point }\texttt{\DIFaddFL{Q16.16}} \DIFaddFL{C99 }\DIFaddendFL (\DIFdelbeginFL \DIFdelFL{pure }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$7 \times 500{,}000$ packets; $40.07$~KiB state; eBPF }\texttt{\DIFaddFL{XDP}} \DIFaddFL{object: $11{,}536$ BPF instructions) against the }\DIFaddendFL Python~3.10 reference implementation\DIFdelbeginFL \DIFdelFL{, 7 repeats $\times$ 20,000 packets)}\DIFdelendFL .}
+\label{tab:microbench}
+\centering
+\footnotesize
+\DIFdelbeginFL %DIFDELCMD < \setlength{\tabcolsep}{4.5pt}
+%DIFDELCMD < \begin{tabularx}{\linewidth}{lLrr}
+%DIFDELCMD < %%%
+\DIFdelendFL \DIFaddbeginFL \setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lLrrrr@{}}
+\DIFaddendFL \toprule
+\textbf{Operation} & \textbf{Stages} & \DIFdelbeginFL %DIFDELCMD < \rheadcell{\textbf{Median CPU}\\\textbf{Time (ns/pkt)}} %%%
+\DIFdelendFL \DIFaddbeginFL \rheadcell{\textbf{C99 Median}\\\textbf{(ns/pkt)}} \DIFaddendFL & \DIFdelbeginFL %DIFDELCMD < \rheadcell{\textbf{Pure-Python}\\\textbf{Rate (kpps)}} %%%
+\DIFdelendFL \DIFaddbeginFL \rheadcell{\textbf{C99 Rate}\\\textbf{(Mpps)}} & \rheadcell{\textbf{Python Ref.}\\\textbf{(ns/pkt)}} & \rheadcell{\textbf{Speedup}\\\textbf{($\times$)}} \DIFaddendFL \\
+\midrule
+ACK processing \DIFaddbeginFL \DIFaddFL{(128b) }\DIFaddendFL & 1 + 3 & \DIFdelbeginFL \DIFdelFL{$10,839.4$ }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$137.28$ }\DIFaddendFL & \DIFdelbeginFL \DIFdelFL{$92.26$ }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$7.28$ }& \DIFaddFL{$10{,}839.4$ }& \DIFaddFL{$79.0\times$ }\DIFaddendFL \\
+Forwarding \DIFaddbeginFL \DIFaddFL{+ clone (128b) }\DIFaddendFL & 1--3 & \DIFdelbeginFL \DIFdelFL{$33,870.9$ }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$280.90$ }\DIFaddendFL & \DIFdelbeginFL \DIFdelFL{$29.52$ }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$3.56$ }& \DIFaddFL{$33{,}870.9$ }& \DIFaddFL{$120.6\times$ }\DIFaddendFL \\
+\DIFdelbeginFL \DIFdelFL{Failure branch }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{Forwarding + clone (32b C-SID) }\DIFaddendFL & \DIFaddbeginFL \DIFaddFL{1--3 }& \DIFaddFL{$205.00$ }& \DIFaddFL{$4.88$ }& \DIFaddFL{--- }& \DIFaddFL{--- }\\
+\DIFaddFL{Link-down failover (128b) }& \DIFaddendFL 1--4 & \underline{\DIFdelbeginFL \DIFdelFL{$52,242.3$}\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$254.44$}\DIFaddendFL } & \DIFdelbeginFL \DIFdelFL{$19.14$ }\DIFdelendFL \DIFaddbeginFL \DIFaddFL{$3.93$ }& \DIFaddFL{$52{,}242.3$ }& \DIFaddFL{$205.3\times$ }\DIFaddendFL \\
+\bottomrule
+\end{tabularx}
+\DIFdelbeginFL %DIFDELCMD < 
+
+%DIFDELCMD < %%%
+\DIFdelendFL \end{table}
+
+\DIFaddbegin \DIFadd{Eliminating interpreter overhead reduces per-packet latency by $79\times$--$205\times$ to $137.28$--$280.90$~ns/pkt ($205.00$~ns/pkt with 32-bit C-SID stride), confirming that dual-zone SRH suffix learning and snapshot restoration require minimal integer arithmetic per hop. At the same time, we emphasize that these figures measure user-space/XDP instruction complexity on an x86-64 server rather than physical onboard ARM companion computers under concurrent flight-control and Wi-Fi driver interrupt loads.
+}
+
+\DIFaddend \section{Discussion\DIFaddbegin \DIFadd{, Limitations, }\DIFaddend and Conclusions}
+\label{sec:conclusion}
+
+This paper presented \textbf{INC-SRv6}, an in-network computing \DIFaddbegin \DIFadd{routing }\DIFaddend mechanism that repurposes the \DIFdelbegin \DIFdel{standard }\DIFdelend IPv6 Segment Routing Header (SRH) and its \texttt{SL} pointer into a distributed route exploration, multi-destination learning, and fast-failover control plane for dynamic UAV networks. By partitioning \texttt{SRH.segment\_list} around the active \texttt{SL} pointer into \DIFdelbegin \DIFdel{pre-allocated forward }\DIFdelend \DIFaddbegin \DIFadd{forward next-hop recording }\DIFaddend slots and a traversed path suffix, transit routers extract multiple \DIFdelbegin \DIFdel{destination/next-hop observations from every arriving }\DIFdelend \DIFaddbegin \DIFadd{distance-attenuated reachability updates per }\DIFaddend packet, gate \DIFdelbegin \DIFdel{admission by }\DIFdelend \DIFaddbegin \DIFadd{source admission via }\DIFaddend single-pass \DIFaddbegin \DIFadd{majority }\DIFaddend confidence ($\theta=0.51$) with bounded binary probing ($\le 4$ leaves), reverse the \DIFdelbegin \DIFdel{SRH array }\DIFdelend \DIFaddbegin \DIFadd{compacted SRH }\DIFaddend at the destination for lookup-free \texttt{\DIFaddbegin \DIFadd{SRH-}\DIFaddend ACK } \DIFdelbegin \DIFdel{return}\DIFdelend \DIFaddbegin \DIFadd{discovery while routing }\texttt{\DIFadd{DATA}} \DIFadd{greedily per hop}\DIFaddend , and restore pre-transmission SRH snapshots ($\sigma$) \DIFaddbegin \DIFadd{upon link failure }\DIFaddend for immediate loop-free local repair\DIFdelbegin \DIFdel{upon link failure}\DIFdelend .
+
+Across \DIFdelbegin \DIFdel{$1,100$ }\DIFdelend \DIFaddbegin \DIFadd{$2{,}370$ }\DIFaddend pure-L3 \DIFdelbegin \DIFdel{simulation runs in $200$-node 3D UAV networks, }\DIFdelend \DIFaddbegin \DIFadd{runs ($1{,}100$ core campaign runs and $1{,}270$ upper-bound, baseline-sweep, and sensitivity runs) and 340 full-stack }\DIFaddend \texttt{\DIFdelbegin \DIFdel{INC-SRv6-uSID}\DIFdelend \DIFaddbegin \DIFadd{ns-3.47}\DIFaddend } \DIFdelbegin \DIFdel{matches the delivery of reactive }\texttt{\DIFdel{AODV-L3}} %DIFAUXCMD
+\DIFdel{at $15$~m/s cruise speed ($94.70\%$ versus $94.63\%$)while cutting control packets by $41.9\%$ and control bytes by $19.7\%$. Under $35$~m/s high-speed flight with repeated $20\%$ relay churn ($\texttt{S10}$), }\texttt{\DIFdel{INC-SRv6}} %DIFAUXCMD
+\DIFdel{improves delivery from $89.12\%$ to }\DIFdelend \DIFaddbegin \DIFadd{wireless simulations over IEEE~802.11a/}\texttt{\DIFadd{802.11s}} \DIFadd{and Nakagami-$m$ fading, our evaluation establishes three core findings: (i)~while adding cached local salvaging to reactive routing (}\texttt{\DIFadd{AODV-LocalRepair}}\DIFadd{) removes pure-L3 rediscovery tail stalls on surviving packets ($4.98$~ms $p_{95}$ in }\texttt{\DIFadd{S10}}\DIFadd{), INC-SRv6 eliminates $27.6\%$ of the remaining avoidable topological delivery loss (}\DIFaddend $92.12\%$ \DIFaddbegin \DIFadd{vs.\ $89.07\%$ against a $99.01\%$ oracle ceiling) without incurring the $200$--$555$~MB broadcast cost required by fast-timer link-state or ant-colony sweeps; (ii)~under realistic CSMA/CA contention, hidden terminals, and 7-retry MAC or BFD failure detection in }\texttt{\DIFadd{ns-3.47}}\DIFaddend , \DIFdelbegin \DIFdel{reduces $p_{95}$ tail delay by an order of magnitude from $121.26$ to $8.84$~ms ($7.46$~ms with }%DIFDELCMD < \texttt{%%%
+\DIFdel{uSID}%DIFDELCMD < \MBLOCKRIGHTBRACE%%%
+\DIFdel{)}\DIFdelend \DIFaddbegin \DIFadd{INC-SRv6 sustains higher delivery and lower tail latency than upstream }\texttt{\DIFadd{AODV}}\DIFaddend , \DIFdelbegin \DIFdel{and achieves $100\%$ post-outage cohort recovery, while the 4-byte }\texttt{\DIFdel{uSID}} %DIFAUXCMD
+\DIFdel{encoding reduces }\DIFdelend \DIFaddbegin \texttt{\DIFadd{AODV-LR}}\DIFadd{, }\texttt{\DIFadd{DSR}}\DIFadd{, }\texttt{\DIFadd{OLSR-Fast}}\DIFadd{, and IEEE~}\texttt{\DIFadd{802.11s}} \DIFadd{HWMP; and (iii)~combining per-destination }\texttt{\DIFadd{Adaptive-H}} \DIFadd{slot sizing with RFC~9800 }\texttt{\DIFadd{NEXT-C-SID}} \DIFadd{carrier packing lowers 5-hop $512$-B SRH overhead from $50.7\%$ to $10.1\%$ ($3.9\%$ at $1400$~B, preserving $1500$-B MTU compatibility).
+}
+
+\paragraph{\DIFadd{Limitations and Future Work.}} \DIFadd{Several limitations bound the scope of the present study. First, our C99 and eBPF }\texttt{\DIFadd{XDP}} \DIFadd{microbenchmarks were executed on an x86-64 host; we did not benchmark per-packet latency, NIC ring-buffer DMA interactions, or power draw on resource-constrained embedded ARM flight computers (such as Raspberry Pi or NVIDIA Jetson modules) or outdoor multi-rotor radio testbeds. Second, because Stage~3 mutates $\texttt{segment\_list}[\texttt{SL}]$ in flight, INC-SRv6 must operate within a capability-aware }\DIFaddend SRv6 \DIFdelbegin \DIFdel{control byte volume by $52.1\%$--$54.7\%$ across all scenarios. In practical wireless deployments, Stage~4 local failover can be gated by a small link-layer retry threshold }\DIFdelend \DIFaddbegin \DIFadd{domain where non-INC static SRv6 }\texttt{\DIFadd{End}} \DIFadd{routers are bypassed via }\texttt{\DIFadd{HELLO}} \DIFadd{capability gating or outer }\texttt{\DIFadd{H.Encaps.Red}} \DIFadd{encapsulation, and where hop-by-hop link authentication }\DIFaddend (e.g., \DIFdelbegin \DIFdel{triggering neighbor removal and SRH snapshot rollback after $K$ consecutive short MAC retry failures rather than a single lost frame) to filter transient multipath fading without sacrificing millisecond-scale repair. }\DIFdelend \DIFaddbegin \DIFadd{WPA3-Mesh/SAE) replaces end-to-end SRH HMAC coverage over mutable slots. Third, while ingress L2-to-SID binding and budget clamping block spoofing and probe amplification, defending against colluding insider grayholes that return valid }\texttt{\DIFadd{ACK}}\DIFadd{s while dropping }\texttt{\DIFadd{DATA}} \DIFadd{requires end-to-end data delivery watchdogs. }\DIFaddend Future work will \DIFdelbegin \DIFdel{integrate cross-layer }\DIFdelend \DIFaddbegin \DIFadd{deploy the eBPF }\texttt{\DIFadd{XDP}} \DIFadd{C-SID data plane on embedded ARM64 companion computers integrated with }\DIFaddend IEEE~802.11ax/be \DIFdelbegin \DIFdel{MAC link-quality hints, implement C-SID wire serialization in eBPF/XDP, and validate INC-SRv6 on a hardware-in-the-loop UAV testbed}\DIFdelend \DIFaddbegin \DIFadd{radios in outdoor multi-UAV flight trials}\DIFaddend .
+
+\vspace{6pt}
+
+\DIFdelbegin %DIFDELCMD < \authorcontributions{Conceptualization, Z.R.; methodology, Z.R. and Z.L.; software, Z.R.; validation, Z.R. and Z.L.; formal analysis, Z.R.; investigation, Z.R.; data curation, Z.R.; writing---original draft preparation, Z.R.; writing---review and editing, Z.R.; visualization, Z.R. All authors have read and agreed to the published version of the manuscript.}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \authorcontributions{Conceptualization, Z.R.; methodology, Z.R. and Z.L.; software, Z.R.; validation, Z.R. and Z.L.; formal analysis, Z.R.; investigation, Z.R.; data curation, Z.R.; writing---original draft preparation, Z.R.; writing---review and editing, Z.R. and Z.L.; visualization, Z.R. All authors have read and agreed to the published version of the manuscript.}
+\DIFaddend 
+
+\funding{This work was supported by the National Key Research and Development Program of China (No.~2024YFE0200302).}
+
+\institutionalreview{Not applicable.}
+
+\informedconsent{Not applicable.}
+
+\DIFdelbegin %DIFDELCMD < \dataavailability{All source code for the pure-L3 discrete-event simulator, the INC-SRv6 protocol implementation, the 64 deterministic unit tests, the CPU microbenchmark, and the 1,100-run simulation dataset are openly available at \url{https://github.com/Computing-in-Network/INC-SRv6}.}
+%DIFDELCMD < %%%
+\DIFdelend \DIFaddbegin \dataavailability{All source code for the pure-L3 discrete-event simulator, the Round-1 analytical/sensitivity extensions (\texttt{src/inc\_srv6\_r1}), the \texttt{ns-3.47} wireless C++ simulator (\texttt{ns3\_wireless}), the fixed-point C99 and eBPF \texttt{XDP} data-plane kernels (\texttt{dataplane\_c}), the 71 deterministic unit tests, and the simulation summary datasets are openly available at \url{https://github.com/Computing-in-Network/INC-SRv6}.}
+\DIFaddend 
+
+\conflictsofinterest{The authors declare no conflicts of interest.}
+
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{References}
+\externalbibliography{yes}
+\bibliography{references}
+\PublishersNote{}
+\end{adjustwidth}
+
+\end{document}
+
