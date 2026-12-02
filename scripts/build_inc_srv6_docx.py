@@ -136,6 +136,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
         vol = get_field("volume")
         num = get_field("number") if get_field("journal") or get_field("booktitle") else ""
         pages = get_field("pages").replace("--", "–")
+        doi = get_field("doi")
         parts = [
             p
             for p in [
@@ -146,6 +147,7 @@ def parse_bib(bib_path: Path) -> dict[str, str]:
                 f"no. {num}" if num else "",
                 f"pp. {pages}" if pages else "",
                 year,
+                f"https://doi.org/{doi}" if doi else "",
             ]
             if p
         ]
