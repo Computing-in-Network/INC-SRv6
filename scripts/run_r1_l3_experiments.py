@@ -93,6 +93,7 @@ def build_task_list(seeds):
     suite_a_protos = [
         ("Oracle-LocalReroute", "Oracle-LocalReroute", {}, 512, "compacted"),
         ("AODV-LocalRepair", "AODV-LocalRepair", {}, 512, "compacted"),
+        ("Q-FANET", "Q-FANET", {}, 512, "compacted"),
         ("INC-SRv6-LQ", "INC-SRv6-LQ", {"lq_mode": True}, 512, "compacted"),
         ("INC-SRv6-AdaptiveH", "INC-SRv6-AdaptiveH", {"adaptive_h": True}, 512, "compacted"),
         ("INC-SRv6-Diag", "INC-SRv6", {}, 512, "compacted"),
@@ -125,6 +126,10 @@ def build_task_list(seeds):
         ("Ant_med10", "AntHocNet-L3", {"proactive_interval": 1.0, "evap": 0.90, "rreq_cooldown": 0.25}),
         ("Ant_def20", "AntHocNet-L3", {"proactive_interval": 2.0, "evap": 0.90, "rreq_cooldown": 0.50}),
         ("Ant_slow40", "AntHocNet-L3", {"proactive_interval": 4.0, "evap": 0.95, "rreq_cooldown": 0.50}),
+        ("QFANET_slow100", "Q-FANET", {"hello_interval": 2.00, "window_k": 5, "alpha": 0.50}),
+        ("QFANET_def050", "Q-FANET", {"hello_interval": 1.00, "window_k": 5, "alpha": 0.60}),
+        ("QFANET_fast025", "Q-FANET", {"hello_interval": 0.50, "window_k": 5, "alpha": 0.60}),
+        ("QFANET_aggr025", "Q-FANET", {"hello_interval": 0.25, "window_k": 3, "alpha": 0.80}),
     ]
     for sc in sweep_scenarios:
         for seed in sweep_seeds:

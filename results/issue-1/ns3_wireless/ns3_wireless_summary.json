@@ -11,8 +11,8 @@
     1004,
     1005
   ],
-  "total_runs": 340,
-  "wall_seconds": 1816.5234865609964,
+  "total_runs": 445,
+  "wall_seconds": 516.2031816040399,
   "scenarios": {
     "FANET36_15mps": {
       "80211s": {
@@ -2970,6 +2970,1356 @@
         "recovery_events_total": 15
       }
     },
+    "S10_Load_10pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.52524,
+          "ci95_halfwidth": 0.12004358070964727,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 148.13964,
+          "ci95_halfwidth": 48.1804055776086,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 847.59208,
+          "ci95_halfwidth": 243.94881174734525,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 10583.6,
+          "ci95_halfwidth": 759.5678802241179,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 6244324,
+          "ci95_halfwidth": 448145.04933222954,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 181149.8,
+          "ci95_halfwidth": 7479.099869734955,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 7926758.2,
+          "ci95_halfwidth": 322998.2330375644,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 13.28206,
+          "ci95_halfwidth": 0.5496152520385815,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 1168163.2,
+          "ci95_halfwidth": 58653.25240861842,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 7600.8,
+          "ci95_halfwidth": 342.9943190722551,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.9,
+          "ci95_halfwidth": 2.789845472423159,
+          "n": 5
+        },
+        "recovery_censored_total": 3,
+        "recovery_events_total": 15
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.53882,
+          "ci95_halfwidth": 0.031699732183701486,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 95.09052,
+          "ci95_halfwidth": 48.46908310943374,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 557.67386,
+          "ci95_halfwidth": 541.5822038556261,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 5964.4,
+          "ci95_halfwidth": 1551.9482669406734,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 3435494.4,
+          "ci95_halfwidth": 893922.2017578278,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 6241.6,
+          "ci95_halfwidth": 1119.7042025689461,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 350062,
+          "ci95_halfwidth": 63783.08458964978,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 2.76784,
+          "ci95_halfwidth": 0.6083631683934274,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 64913.4,
+          "ci95_halfwidth": 7424.446257494341,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 552.8,
+          "ci95_halfwidth": 221.3908296651873,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.4,
+          "ci95_halfwidth": 1.7654113571285486,
+          "n": 5
+        },
+        "recovery_censored_total": 3,
+        "recovery_events_total": 15
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.47924,
+          "ci95_halfwidth": 0.07447851246952775,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 52.58008,
+          "ci95_halfwidth": 19.033541271608897,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 75.32866,
+          "ci95_halfwidth": 94.89895120693342,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 6011,
+          "ci95_halfwidth": 980.0935236974071,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 3462336,
+          "ci95_halfwidth": 564533.8696497065,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 36361.6,
+          "ci95_halfwidth": 7077.377815755844,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 2240486.4,
+          "ci95_halfwidth": 444256.6233528303,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 4.64934,
+          "ci95_halfwidth": 0.7817434725235494,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 255196,
+          "ci95_halfwidth": 41971.02286504348,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 1515.2,
+          "ci95_halfwidth": 302.9815472833948,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.93334,
+          "ci95_halfwidth": 1.6133875942746632,
+          "n": 5
+        },
+        "recovery_censored_total": 4,
+        "recovery_events_total": 15
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.66652,
+          "ci95_halfwidth": 0.16499569755895577,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 126.49322000000001,
+          "ci95_halfwidth": 175.4408785755364,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 580.4848199999999,
+          "ci95_halfwidth": 1146.5843473105722,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 11362.6,
+          "ci95_halfwidth": 3982.7173029778746,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 6841285.6,
+          "ci95_halfwidth": 2408526.7510757907,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 8450.2,
+          "ci95_halfwidth": 2720.2918203488093,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 331463.6,
+          "ci95_halfwidth": 126808.73951115341,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 5.1781,
+          "ci95_halfwidth": 1.8212281588744226,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 104692,
+          "ci95_halfwidth": 38982.22920660951,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 935.4,
+          "ci95_halfwidth": 446.8192548144719,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.23334,
+          "ci95_halfwidth": 1.4454207239635748,
+          "n": 5
+        },
+        "recovery_censored_total": 4,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6": {
+        "pdr": {
+          "mean": 0.89924,
+          "ci95_halfwidth": 0.021381976692008618,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 154.64112,
+          "ci95_halfwidth": 27.477763170566362,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 726.3212,
+          "ci95_halfwidth": 81.0594968978375,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 33632.8,
+          "ci95_halfwidth": 4467.836940686246,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 22737721.6,
+          "ci95_halfwidth": 3079077.8588259607,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 64896.4,
+          "ci95_halfwidth": 6862.549291193714,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 6545994.8,
+          "ci95_halfwidth": 687742.4415500517,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 21.49306,
+          "ci95_halfwidth": 2.7199299063279265,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 635937.2,
+          "ci95_halfwidth": 77082.50314522574,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 5223.2,
+          "ci95_halfwidth": 577.2047022877065,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 4541.6,
+          "ci95_halfwidth": 489.7548509980885,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.46666,
+          "ci95_halfwidth": 0.8066730993205274,
+          "n": 5
+        },
+        "recovery_censored_total": 1,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.89918,
+          "ci95_halfwidth": 0.040211909911447866,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 128.85624,
+          "ci95_halfwidth": 36.25246471589402,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 660.36212,
+          "ci95_halfwidth": 112.637777016375,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 34017.8,
+          "ci95_halfwidth": 5434.108838364487,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 21286544.8,
+          "ci95_halfwidth": 3424308.3684926936,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 63976.2,
+          "ci95_halfwidth": 9688.070869331737,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 4693942,
+          "ci95_halfwidth": 744621.6309460684,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 19.28022,
+          "ci95_halfwidth": 3.0699222562107362,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 612474.2,
+          "ci95_halfwidth": 105074.61857757313,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 5054.6,
+          "ci95_halfwidth": 948.3921134666609,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 4385.8,
+          "ci95_halfwidth": 831.9628002552998,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.4,
+          "ci95_halfwidth": 0.7402551004879763,
+          "n": 5
+        },
+        "recovery_censored_total": 1,
+        "recovery_events_total": 15
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.6477,
+          "ci95_halfwidth": 0.12234676361149893,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 130.20254,
+          "ci95_halfwidth": 50.10697504315024,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1015.00406,
+          "ci95_halfwidth": 307.3119193389628,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 7648.8,
+          "ci95_halfwidth": 1321.4425989939325,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 4405708.8,
+          "ci95_halfwidth": 761150.9370205053,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 7971,
+          "ci95_halfwidth": 683.1470351600744,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 840480.4,
+          "ci95_halfwidth": 14331.817389168844,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 3.80984,
+          "ci95_halfwidth": 0.5535365759676388,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 78444,
+          "ci95_halfwidth": 9154.359687407874,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 492.8,
+          "ci95_halfwidth": 85.70335228356005,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.53334,
+          "ci95_halfwidth": 0.6275943300312595,
+          "n": 5
+        },
+        "recovery_censored_total": 3,
+        "recovery_events_total": 15
+      }
+    },
+    "S10_Load_20pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.42414,
+          "ci95_halfwidth": 0.0975364340001499,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 143.72878,
+          "ci95_halfwidth": 38.60112659559139,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 802.02266,
+          "ci95_halfwidth": 237.64353854794834,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 15813.2,
+          "ci95_halfwidth": 3328.013409137024,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 9329788,
+          "ci95_halfwidth": 1963527.911390844,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 181976.2,
+          "ci95_halfwidth": 7482.7471296027525,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 7869971.4,
+          "ci95_halfwidth": 310503.0432982388,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 15.4223,
+          "ci95_halfwidth": 1.6062001561635983,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 1219216.8,
+          "ci95_halfwidth": 78112.71616948061,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 7681,
+          "ci95_halfwidth": 347.76754790980715,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.4,
+          "ci95_halfwidth": 1.8367575314881557,
+          "n": 5
+        },
+        "recovery_censored_total": 0,
+        "recovery_events_total": 15
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.54964,
+          "ci95_halfwidth": 0.14160665787272012,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 133.92298,
+          "ci95_halfwidth": 117.17478469064815,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 839.9352200000001,
+          "ci95_halfwidth": 1472.9941915867794,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 12968,
+          "ci95_halfwidth": 4096.939734769063,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 7469568,
+          "ci95_halfwidth": 2359837.28722698,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 8191.4,
+          "ci95_halfwidth": 992.2845297188502,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 372622,
+          "ci95_halfwidth": 60989.68303822273,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 5.65132,
+          "ci95_halfwidth": 1.5967563568271195,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 109578.8,
+          "ci95_halfwidth": 13777.648668323656,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 1179.8,
+          "ci95_halfwidth": 617.7204452221408,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.53334,
+          "ci95_halfwidth": 0.6924461689444527,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.42416,
+          "ci95_halfwidth": 0.18308890344396514,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 35.8964,
+          "ci95_halfwidth": 19.3339764974483,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 107.56952,
+          "ci95_halfwidth": 219.57433930960914,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 10935.8,
+          "ci95_halfwidth": 2298.963033131033,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 6299020.8,
+          "ci95_halfwidth": 1324202.707083475,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 37503.6,
+          "ci95_halfwidth": 2682.799360928386,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 2226996,
+          "ci95_halfwidth": 146973.95035522364,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 6.65278,
+          "ci95_halfwidth": 0.988566205963804,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 290138.6,
+          "ci95_halfwidth": 38992.280145395125,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 1864,
+          "ci95_halfwidth": 292.4289049570852,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.8666400000000003,
+          "ci95_halfwidth": 1.997508131459641,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.5461,
+          "ci95_halfwidth": 0.06701979236064523,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 79.75012,
+          "ci95_halfwidth": 49.64088809223641,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 341.0095,
+          "ci95_halfwidth": 326.87952047867077,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 17014.6,
+          "ci95_halfwidth": 1626.0893856177033,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 10237116.8,
+          "ci95_halfwidth": 984672.7993578874,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 11591.8,
+          "ci95_halfwidth": 541.2106572644702,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 401411.6,
+          "ci95_halfwidth": 24989.836037274916,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 7.66448,
+          "ci95_halfwidth": 0.6897715591599575,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 156144.2,
+          "ci95_halfwidth": 12923.782721544301,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 1219.2,
+          "ci95_halfwidth": 130.26333782549867,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.46666,
+          "ci95_halfwidth": 1.6707517944463948,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6": {
+        "pdr": {
+          "mean": 0.77344,
+          "ci95_halfwidth": 0.05460284035536613,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 432.0686,
+          "ci95_halfwidth": 69.11885723726536,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1369.58432,
+          "ci95_halfwidth": 99.64460479790507,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 63747,
+          "ci95_halfwidth": 4494.176562415321,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 42942108,
+          "ci95_halfwidth": 3132619.4127388583,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 79756,
+          "ci95_halfwidth": 4425.3377425822755,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 7540546,
+          "ci95_halfwidth": 501110.1757847065,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 36.5252,
+          "ci95_halfwidth": 2.5889708492275356,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 1013753.6,
+          "ci95_halfwidth": 72491.17494399895,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 8275,
+          "ci95_halfwidth": 736.3650690900538,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 7353.4,
+          "ci95_halfwidth": 638.2093429809374,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.73332,
+          "ci95_halfwidth": 1.321618975054111,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.78422,
+          "ci95_halfwidth": 0.03964837488329627,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 397.58524,
+          "ci95_halfwidth": 108.76601062731501,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1273.5072,
+          "ci95_halfwidth": 199.88741365936238,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 64574.6,
+          "ci95_halfwidth": 10423.246513075555,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 40370221.6,
+          "ci95_halfwidth": 6553783.275396623,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 81249.6,
+          "ci95_halfwidth": 10772.136410143316,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 5635322,
+          "ci95_halfwidth": 823244.4248392865,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 33.58682,
+          "ci95_halfwidth": 5.340315300635883,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 1001012.6,
+          "ci95_halfwidth": 177820.6941893709,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 8151.4,
+          "ci95_halfwidth": 1591.8755550887008,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 7232.4,
+          "ci95_halfwidth": 1382.4752023026524,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.7,
+          "ci95_halfwidth": 1.9431999999999998,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.63668,
+          "ci95_halfwidth": 0.08077012314348912,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 84.59394,
+          "ci95_halfwidth": 16.92656791772391,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 281.67284,
+          "ci95_halfwidth": 303.5250042432497,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 14586.6,
+          "ci95_halfwidth": 1566.7643170476406,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 8401881.6,
+          "ci95_halfwidth": 902456.246619441,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 10913.6,
+          "ci95_halfwidth": 447.44487353255033,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 885262.8,
+          "ci95_halfwidth": 23715.84657978071,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 6.70142,
+          "ci95_halfwidth": 0.6449952599985883,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 133084.4,
+          "ci95_halfwidth": 9317.257721497035,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 938.4,
+          "ci95_halfwidth": 219.05190675307986,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.33334,
+          "ci95_halfwidth": 0.5852395012910403,
+          "n": 5
+        },
+        "recovery_censored_total": 2,
+        "recovery_events_total": 15
+      }
+    },
+    "S10_Load_5pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.5569,
+          "ci95_halfwidth": 0.05992174601461476,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 158.99052,
+          "ci95_halfwidth": 56.91685120335238,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 861.81682,
+          "ci95_halfwidth": 335.75647500019556,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 5993.4,
+          "ci95_halfwidth": 617.1670476927295,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 3536106,
+          "ci95_halfwidth": 364128.5581387104,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 177689.8,
+          "ci95_halfwidth": 4821.971163436695,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 7829351.4,
+          "ci95_halfwidth": 229191.60112256327,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 11.25064,
+          "ci95_halfwidth": 0.4407773728239245,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 1107931,
+          "ci95_halfwidth": 44235.56214275489,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 7412.6,
+          "ci95_halfwidth": 345.3410944688743,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.33332,
+          "ci95_halfwidth": 1.3725129687567772,
+          "n": 5
+        },
+        "recovery_censored_total": 0,
+        "recovery_events_total": 15
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.49044,
+          "ci95_halfwidth": 0.08261473942967804,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 260.39468,
+          "ci95_halfwidth": 181.0965316555454,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1981.45496,
+          "ci95_halfwidth": 1391.2886527659196,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 2993.4,
+          "ci95_halfwidth": 1019.5952105698416,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 1724198.4,
+          "ci95_halfwidth": 587286.8412882288,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 5383.6,
+          "ci95_halfwidth": 631.0108740763188,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 337590.8,
+          "ci95_halfwidth": 40707.21306120107,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 1.54208,
+          "ci95_halfwidth": 0.4252616945163135,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 45721,
+          "ci95_halfwidth": 6778.777089631905,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 302,
+          "ci95_halfwidth": 110.9184835092871,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 3.6,
+          "ci95_halfwidth": 2.077368181136892,
+          "n": 5
+        },
+        "recovery_censored_total": 5,
+        "recovery_events_total": 15
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.5087,
+          "ci95_halfwidth": 0.17864730109307556,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 75.02114,
+          "ci95_halfwidth": 45.18895050642379,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 408.9525,
+          "ci95_halfwidth": 356.3441100407666,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 3351.8,
+          "ci95_halfwidth": 217.2446591376644,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 1930636.8,
+          "ci95_halfwidth": 125132.9236632947,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 28798,
+          "ci95_halfwidth": 3152.7709188113236,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 1782543.6,
+          "ci95_halfwidth": 195809.74447992787,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 3.11844,
+          "ci95_halfwidth": 0.21449546099893502,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 195696.4,
+          "ci95_halfwidth": 27676.281176910325,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 1092,
+          "ci95_halfwidth": 135.8369162429713,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.33334,
+          "ci95_halfwidth": 0.5852395012910403,
+          "n": 5
+        },
+        "recovery_censored_total": 3,
+        "recovery_events_total": 15
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.60366,
+          "ci95_halfwidth": 0.029067198939175396,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 336.8199,
+          "ci95_halfwidth": 445.57511024638234,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 2508.1584,
+          "ci95_halfwidth": 3845.4107103691013,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 5819.6,
+          "ci95_halfwidth": 1956.9068565679254,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 3503591.2,
+          "ci95_halfwidth": 1183845.6365365384,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 5817.4,
+          "ci95_halfwidth": 2086.667811792418,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 278730,
+          "ci95_halfwidth": 113211.41332348417,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 2.75426,
+          "ci95_halfwidth": 0.9375748949254098,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 59911.8,
+          "ci95_halfwidth": 19047.31011753705,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 569.4,
+          "ci95_halfwidth": 265.3057344260768,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 4.43332,
+          "ci95_halfwidth": 2.5991830956342947,
+          "n": 5
+        },
+        "recovery_censored_total": 5,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6": {
+        "pdr": {
+          "mean": 0.94938,
+          "ci95_halfwidth": 0.028942033362263954,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 69.67366,
+          "ci95_halfwidth": 19.11015143364198,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 472.3924,
+          "ci95_halfwidth": 101.57073204451416,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 16393.8,
+          "ci95_halfwidth": 2868.924940503644,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 11077751.2,
+          "ci95_halfwidth": 1959862.5965619956,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 42730,
+          "ci95_halfwidth": 8290.550328503314,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 4445366,
+          "ci95_halfwidth": 942850.2971857184,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 11.53122,
+          "ci95_halfwidth": 2.11185495201181,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 352217.8,
+          "ci95_halfwidth": 69376.58964346728,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 2960,
+          "ci95_halfwidth": 718.0348174733589,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 2531.2,
+          "ci95_halfwidth": 600.2212737668001,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.46666,
+          "ci95_halfwidth": 0.6275943300312595,
+          "n": 5
+        },
+        "recovery_censored_total": 0,
+        "recovery_events_total": 15
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.9273,
+          "ci95_halfwidth": 0.026948941325996435,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 62.443580000000004,
+          "ci95_halfwidth": 15.617739532120096,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 409.93762,
+          "ci95_halfwidth": 123.09653207400574,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 15730,
+          "ci95_halfwidth": 2986.0741798475133,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 9848001.6,
+          "ci95_halfwidth": 1891126.5357963603,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 42672.2,
+          "ci95_halfwidth": 6689.192038988073,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 3294750.4,
+          "ci95_halfwidth": 514468.54558574967,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 9.92988,
+          "ci95_halfwidth": 1.7958770953462324,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 345612,
+          "ci95_halfwidth": 58146.38681926699,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 2877,
+          "ci95_halfwidth": 570.4602325505257,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 2471,
+          "ci95_halfwidth": 499.1854730642709,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.8000000000000003,
+          "ci95_halfwidth": 1.3910748699471442,
+          "n": 5
+        },
+        "recovery_censored_total": 0,
+        "recovery_events_total": 15
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.7145,
+          "ci95_halfwidth": 0.08238081098119876,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 194.05138,
+          "ci95_halfwidth": 32.09952501814562,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1622.0538,
+          "ci95_halfwidth": 465.60026834573017,
+          "n": 5
+        },
+        "phy_tx_data_frames": {
+          "mean": 3994.6,
+          "ci95_halfwidth": 444.6417217699661,
+          "n": 5
+        },
+        "phy_tx_data_bytes": {
+          "mean": 2300889.6,
+          "ci95_halfwidth": 256113.63173950044,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 6278.6,
+          "ci95_halfwidth": 289.61756687493937,
+          "n": 5
+        },
+        "phy_tx_ctrl_bytes": {
+          "mean": 817735.2,
+          "ci95_halfwidth": 13647.48622152416,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 2.2845400000000002,
+          "ci95_halfwidth": 0.192347046830487,
+          "n": 5
+        },
+        "phy_rx_drops": {
+          "mean": 51681.6,
+          "ci95_halfwidth": 4420.4097436659595,
+          "n": 5
+        },
+        "mac_retry_exhaust_drops": {
+          "mean": 282.6,
+          "ci95_halfwidth": 52.271423957646306,
+          "n": 5
+        },
+        "inc_fast_failovers": {
+          "mean": 0,
+          "ci95_halfwidth": 0.0,
+          "n": 5
+        },
+        "recovery_s_observed": {
+          "mean": 2.93334,
+          "ci95_halfwidth": 0.7960029078074083,
+          "n": 5
+        },
+        "recovery_censored_total": 0,
+        "recovery_events_total": 15
+      }
+    },
     "S1_Cruise_15mps": {
       "80211s": {
         "pdr": {
@@ -5472,6 +6822,498 @@
         "phy_airtime_s": {
           "mean": 5.306039999999999,
           "ci95_halfwidth": 0.4846503798610723,
+          "n": 5
+        }
+      }
+    },
+    "S10_Load_10pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.374,
+          "ci95_halfwidth": 0.13147506440727075,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 26.285349999999994,
+          "ci95_halfwidth": 15.69099856022702,
+          "n": 4
+        },
+        "p95_delay_ms": {
+          "mean": 74.7278,
+          "ci95_halfwidth": 0.0,
+          "n": 1
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_airtime_s": {
+          "mean": 8.211,
+          "ci95_halfwidth": 2.768115094320464,
+          "n": 5
+        }
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.36041999999999996,
+          "ci95_halfwidth": 0.028842279304770558,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 77.5307,
+          "ci95_halfwidth": 41.05735610641369,
+          "n": 4
+        },
+        "p95_delay_ms": {
+          "mean": 493.5151333333334,
+          "ci95_halfwidth": 205.14115849719548,
+          "n": 3
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 58654.8,
+          "ci95_halfwidth": 7268.509499259764,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 18.72522,
+          "ci95_halfwidth": 2.239663314613838,
+          "n": 5
+        }
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.42,
+          "ci95_halfwidth": 0.07810383423110549,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 102.06104,
+          "ci95_halfwidth": 30.916761104608455,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 650.9925400000001,
+          "ci95_halfwidth": 146.36845658753836,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 28534.8,
+          "ci95_halfwidth": 9344.753532485307,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 16.843719999999998,
+          "ci95_halfwidth": 2.5912671906960423,
+          "n": 5
+        }
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.23272,
+          "ci95_halfwidth": 0.1831534325773623,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 81.38335000000001,
+          "ci95_halfwidth": 38.27701131139313,
+          "n": 4
+        },
+        "p95_delay_ms": {
+          "mean": 533.1469500000001,
+          "ci95_halfwidth": 83.53273173812893,
+          "n": 4
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 56446.2,
+          "ci95_halfwidth": 5298.716016528139,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 16.31496,
+          "ci95_halfwidth": 2.0483775376748703,
+          "n": 5
+        }
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.05449999999999999,
+          "ci95_halfwidth": 0.0,
+          "n": 1
+        },
+        "mean_delay_ms": {
+          "mean": 37.67845,
+          "ci95_halfwidth": 37.65869018461845,
+          "n": 4
+        },
+        "p95_delay_ms": {
+          "mean": 137.66443333333333,
+          "ci95_halfwidth": 163.28446459814884,
+          "n": 3
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 3953.3333333333335,
+          "ci95_halfwidth": 4003.423401062868,
+          "n": 3
+        },
+        "phy_airtime_s": {
+          "mean": 2.2128399999999995,
+          "ci95_halfwidth": 1.930808172085467,
+          "n": 5
+        }
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.25154,
+          "ci95_halfwidth": 0.1169082202411858,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 50.658766666666665,
+          "ci95_halfwidth": 11.355395070285917,
+          "n": 3
+        },
+        "p95_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 56925.4,
+          "ci95_halfwidth": 6336.786187487736,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 17.68322,
+          "ci95_halfwidth": 2.4407833881088914,
+          "n": 5
+        }
+      }
+    },
+    "S10_Load_20pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.3493,
+          "ci95_halfwidth": 0.06798304412178083,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 288.33982,
+          "ci95_halfwidth": 79.73675237670058,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 567.5616600000001,
+          "ci95_halfwidth": 237.07542417482188,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_airtime_s": {
+          "mean": 21.102899999999998,
+          "ci95_halfwidth": 4.002865334814297,
+          "n": 5
+        }
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.2238,
+          "ci95_halfwidth": 0.09994297831191543,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 298.14562,
+          "ci95_halfwidth": 112.70534186542659,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1039.8029000000001,
+          "ci95_halfwidth": 277.8564602293708,
+          "n": 4
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 71564.6,
+          "ci95_halfwidth": 4980.436802139442,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 30.87388,
+          "ci95_halfwidth": 2.6868026722068414,
+          "n": 5
+        }
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.34928,
+          "ci95_halfwidth": 0.16559456386180796,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 396.1722,
+          "ci95_halfwidth": 68.80280289106196,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1262.0148,
+          "ci95_halfwidth": 245.5960926712015,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 42252.4,
+          "ci95_halfwidth": 6293.1943021080915,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 29.872419999999998,
+          "ci95_halfwidth": 2.5650783558474455,
+          "n": 5
+        }
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.22734,
+          "ci95_halfwidth": 0.04333100362587509,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 352.31847999999997,
+          "ci95_halfwidth": 102.53117192038059,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1028.57482,
+          "ci95_halfwidth": 403.70475236054716,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 68164.2,
+          "ci95_halfwidth": 4586.319267569653,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 28.86072,
+          "ci95_halfwidth": 3.117045119512204,
+          "n": 5
+        }
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.023350000000000037,
+          "ci95_halfwidth": 0.0053899999999999495,
+          "n": 2
+        },
+        "mean_delay_ms": {
+          "mean": 48.35542499999998,
+          "ci95_halfwidth": 34.19701882811664,
+          "n": 4
+        },
+        "p95_delay_ms": {
+          "mean": 137.61970000000002,
+          "ci95_halfwidth": 64.00666341346862,
+          "n": 4
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 3759.5,
+          "ci95_halfwidth": 2658.74,
+          "n": 2
+        },
+        "phy_airtime_s": {
+          "mean": 2.9383799999999987,
+          "ci95_halfwidth": 2.79847075121068,
+          "n": 5
+        }
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.13675999999999996,
+          "ci95_halfwidth": 0.0662794983529115,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 347.47466,
+          "ci95_halfwidth": 58.67861566281528,
+          "n": 5
+        },
+        "p95_delay_ms": {
+          "mean": 1087.91148,
+          "ci95_halfwidth": 230.8122514475976,
+          "n": 5
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 68842.4,
+          "ci95_halfwidth": 4227.969628243911,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 29.82378,
+          "ci95_halfwidth": 2.2133902882163246,
+          "n": 5
+        }
+      }
+    },
+    "S10_Load_5pps": {
+      "80211s": {
+        "pdr": {
+          "mean": 0.39248,
+          "ci95_halfwidth": 0.05158061987287862,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "p95_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_airtime_s": {
+          "mean": 2.1894,
+          "ci95_halfwidth": 1.356123999999999,
+          "n": 2
+        }
+      },
+      "AODV": {
+        "pdr": {
+          "mean": 0.45893999999999996,
+          "ci95_halfwidth": 0.08300739479285925,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "p95_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 37346.4,
+          "ci95_halfwidth": 7860.089100320794,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 9.98914,
+          "ci95_halfwidth": 1.8196779321663332,
+          "n": 5
+        }
+      },
+      "AODV-LR": {
+        "pdr": {
+          "mean": 0.44067999999999996,
+          "ci95_halfwidth": 0.16923326593789537,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 27.5794,
+          "ci95_halfwidth": 10.823707999999991,
+          "n": 2
+        },
+        "p95_delay_ms": {
+          "mean": 328.07175,
+          "ci95_halfwidth": 31.45927399999992,
+          "n": 2
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 13932,
+          "ci95_halfwidth": 10030.39277036715,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 8.41278,
+          "ci95_halfwidth": 2.2212799678077584,
+          "n": 5
+        }
+      },
+      "DSR": {
+        "pdr": {
+          "mean": 0.34571999999999997,
+          "ci95_halfwidth": 0.03604049913847471,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": 9.953599999999998,
+          "ci95_halfwidth": 11.16102400000001,
+          "n": 2
+        },
+        "p95_delay_ms": {
+          "mean": 281.21305,
+          "ci95_halfwidth": 65.45155399999999,
+          "n": 2
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 36912.6,
+          "ci95_halfwidth": 6711.8590244086145,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 8.77696,
+          "ci95_halfwidth": 1.6034832585531773,
+          "n": 5
+        }
+      },
+      "INC-SRv6-uSID": {
+        "pdr": {
+          "mean": 0.028599999999999987,
+          "ci95_halfwidth": 0.020483484794666468,
+          "n": 4
+        },
+        "mean_delay_ms": {
+          "mean": 20.784466666666663,
+          "ci95_halfwidth": 14.461021297622993,
+          "n": 3
+        },
+        "p95_delay_ms": {
+          "mean": 143.21810000000002,
+          "ci95_halfwidth": 76.46390668512055,
+          "n": 3
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 3683,
+          "ci95_halfwidth": 4566.799999999999,
+          "n": 2
+        },
+        "phy_airtime_s": {
+          "mean": 1.60134,
+          "ci95_halfwidth": 0.8774091769094328,
+          "n": 5
+        }
+      },
+      "OLSR-Fast": {
+        "pdr": {
+          "mean": 0.23487999999999998,
+          "ci95_halfwidth": 0.08568538501232516,
+          "n": 5
+        },
+        "mean_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "p95_delay_ms": {
+          "mean": null,
+          "ci95_halfwidth": null,
+          "n": 0
+        },
+        "phy_tx_ctrl_frames": {
+          "mean": 36451.4,
+          "ci95_halfwidth": 8153.730626608813,
+          "n": 5
+        },
+        "phy_airtime_s": {
+          "mean": 9.24668,
+          "ci95_halfwidth": 2.041905811482699,
           "n": 5
         }
       }

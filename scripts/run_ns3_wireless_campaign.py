@@ -174,7 +174,7 @@ def main():
                 ojson = runs_dir / sc / f"seed{seed}_{proto}.json"
                 jobs.append((binary, str(tpath), sc, proto, seed, str(ojson), args.resume))
 
-    # 2. Canonical 36-node FANET speed-sweep calibration curve (R1-2: 5..45 m/s x 5 seeds)
+    # 2. Canonical 30-node FANET speed-sweep calibration curve (R1-2: 5..45 m/s x 5 seeds)
     calib_speeds = [5, 15, 25, 35, 45]
     calib_protos = ["INC-SRv6", "INC-SRv6-uSID", "AODV", "AODV-LR", "DSR", "OLSR", "80211s"]
     calib_seeds = args.seeds[:5]
@@ -185,6 +185,28 @@ def main():
             if not tpath.exists():
                 export_fanet_calibration_traj(seed, float(spd), tpath, n_nodes=args.nodes)
             for proto in calib_protos:
+                ojson = runs_dir / sc_lbl / f"seed{seed}_{proto}.json"
+                jobs.append((binary, str(tpath), sc_lbl, proto, seed, str(ojson), args.resume))
+
+    # 3. S10 Wireless Offered-Load Sweep (5, 10, 20 pkts/s/flow alongside baseline 2.5 pkts/s)
+    load_rates_pps = [5, 10, 20]
+    load_protos = ["INC-SRv6", "INC-SRv6-uSID", "AODV", "AODV-LR", "DSR", "OLSR-Fast", "80211s"]
+    nflows_load = max(6, round(40 * args.nodes / 200))
+    for pps in load_rates_pps:
+        sc_lbl = f"S10_Load_{pps}pps"
+        pkt_int = 1.0 / float(pps)
+        for seed in args.seeds:
+            tpath = traj_dir / f"{sc_lbl}_N{args.nodes}_seed{seed}.txt"
+            if not tpath.exists():
+                top = TopologyScaled(
+                    seed,
+                    "S10_HighSpeed_Churn_20pct",
+                    n=args.nodes,
+                    scale_mode="constant_density",
+                    num_flows=nflows_load,
+                )
+                export_trajectory_from_topology(top, tpath, payload_bytes=512, pkt_interval=pkt_int)
+            for proto in load_protos:
                 ojson = runs_dir / sc_lbl / f"seed{seed}_{proto}.json"
                 jobs.append((binary, str(tpath), sc_lbl, proto, seed, str(ojson), args.resume))
 

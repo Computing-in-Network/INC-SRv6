@@ -55,6 +55,7 @@ PALETTE = {
     "OLSR": "#7F7F7F",
     "OSPF": "#B8860B",
     "QRouting": "#8C564B",
+    "QFANET": "#17BECF",
     "AntHocNet": "#9467BD",
 }
 
@@ -68,25 +69,25 @@ def save_all(fig, stem: str) -> None:
 
 
 def plot_fig7_ns3_wireless(ns3: dict) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.4))
+    fig, axes = plt.subplots(2, 2, figsize=(13.6, 8.2))
 
     # Panel (a): Grouped bar chart of PDR across S1, S3, S10 in ns-3.47
-    ax = axes[0]
+    ax = axes[0, 0]
     sc_list = [
         ("S1_Cruise_15mps", "S1\n(15 m/s)"),
         ("S3_HighSpeed_35mps", "S3\n(35 m/s)"),
         ("S10_HighSpeed_Churn_20pct", "S10\n(35 m/s + Churn)"),
     ]
     protos = [
-        ("INC-SRv6", "INC-SRv6 (MAC-7)", PALETTE["INC-SRv6"]),
+        ("INC-SRv6", "INC-SRv6", PALETTE["INC-SRv6"]),
         ("INC-SRv6-uSID", "INC-SRv6-uSID", PALETTE["INC-SRv6-uSID"]),
         ("INC-SRv6-LQ", "INC-SRv6-LQ", PALETTE["INC-SRv6-LQ"]),
         ("INC-SRv6-BFD150", "INC-SRv6 (BFD-200ms)", PALETTE["INC-SRv6-BFD150"]),
-        ("DSR", "ns-3 DSR (Salvage)", "#9467BD"),
-        ("AODV-LR", "ns-3 AODV (Tuned)", PALETTE["AODV-LR"]),
-        ("AODV", "ns-3 AODV (Default)", PALETTE["AODV"]),
-        ("80211s", "ns-3 802.11s (HWMP)", PALETTE["80211s"]),
-        ("OLSR-Fast", "ns-3 OLSR (Fast)", PALETTE["OLSR-Fast"]),
+        ("DSR", "DSR (Salvage)", "#9467BD"),
+        ("AODV-LR", "AODV-LR (Tuned)", PALETTE["AODV-LR"]),
+        ("AODV", "AODV (Default)", PALETTE["AODV"]),
+        ("80211s", "IEEE 802.11s (HWMP)", PALETTE["80211s"]),
+        ("OLSR-Fast", "OLSR-Fast", PALETTE["OLSR-Fast"]),
     ]
     x = np.arange(len(sc_list))
     w = 0.088
@@ -96,26 +97,26 @@ def plot_fig7_ns3_wireless(ns3: dict) -> None:
         cis = [100.0 * (ns3["scenarios"][sc][pk]["pdr"]["ci95_halfwidth"] or 0.0) for sc, _ in sc_list]
         ax.bar(x + offs[idx], means, width=w, yerr=cis, label=lbl, color=col,
                edgecolor="black", linewidth=0.35, capsize=1.8)
-    ax.set_title("(a) ns-3.47 Wireless PDR (802.11a + Nakagami-m)")
+    ax.set_title("(a) Wireless PDR Under 802.11a + Nakagami-m Fading")
     ax.set_ylabel("Packet Delivery Ratio (%)")
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in sc_list])
     ax.set_ylim(0, 128)
-    ax.legend(ncol=3, loc="upper center", fontsize=6.4, frameon=True)
+    ax.legend(ncol=3, loc="upper center", fontsize=6.8, frameon=True)
 
-    # Panel (b): S10 Wireless p95 Delay vs Total PHY Control Air-Time / Frames
-    ax = axes[1]
+    # Panel (b): S10 Wireless p95 Delay vs Total PHY Air-Time
+    ax = axes[0, 1]
     s10 = ns3["scenarios"]["S10_HighSpeed_Churn_20pct"]
     scatter_items = [
         ("INC-SRv6", "INC-SRv6", "o", PALETTE["INC-SRv6"]),
         ("INC-SRv6-uSID", "INC-SRv6-uSID", "s", PALETTE["INC-SRv6-uSID"]),
         ("INC-SRv6-LQ", "INC-SRv6-LQ", "P", PALETTE["INC-SRv6-LQ"]),
-        ("INC-SRv6-BFD150", "BFD-150ms", "v", PALETTE["INC-SRv6-BFD150"]),
-        ("INC-SRv6-BFD300", "BFD-300ms", "<", "#6A994E"),
+        ("INC-SRv6-BFD150", "BFD-200ms", "v", PALETTE["INC-SRv6-BFD150"]),
+        ("INC-SRv6-BFD300", "BFD-400ms", "<", "#6A994E"),
         ("DSR", "DSR", "p", "#9467BD"),
         ("AODV-LR", "AODV-LR", "^", PALETTE["AODV-LR"]),
         ("AODV", "AODV", "D", PALETTE["AODV"]),
-        ("80211s", "802.11s", "X", PALETTE["80211s"]),
+        ("80211s", "IEEE 802.11s", "X", PALETTE["80211s"]),
         ("OLSR-Fast", "OLSR-Fast", "*", PALETTE["OLSR-Fast"]),
     ]
     for pk, lbl, mk, col in scatter_items:
@@ -126,22 +127,22 @@ def plot_fig7_ns3_wireless(ns3: dict) -> None:
         pdr = 100.0 * s10[pk]["pdr"]["mean"]
         ax.scatter(air, p95, s=max(45, pdr * 1.4), color=col, marker=mk, edgecolor="black", linewidth=0.6, zorder=4, label=f"{lbl} ({pdr:.1f}%)")
     ax.set_yscale("log")
-    ax.set_title("(b) S10 Tail Delay vs. Channel Air-Time")
-    ax.set_xlabel("Cumulative Swarm PHY Air-Time (s)")
+    ax.set_title("(b) S10 Tail Delay vs. Cumulative PHY Air-Time")
+    ax.set_xlabel("Cumulative Swarm PHY Air-Time Over 50 s (s)")
     ax.set_ylabel("p95 End-to-End Delay (ms, Log Scale)")
-    ax.legend(loc="best", fontsize=6.8, frameon=True)
+    ax.legend(ncol=2, loc="best", fontsize=7.0, frameon=True)
 
-    # Panel (c): Canonical 36-Node 3D FANET Speed-Sweep Calibration Curve (R1-2)
-    ax = axes[2]
+    # Panel (c): 3D FANET Speed-Sweep Calibration Curve (5..45 m/s)
+    ax = axes[1, 0]
     speeds = [5, 15, 25, 35, 45]
     cal_protos = [
         ("INC-SRv6", "INC-SRv6", "o", "-", PALETTE["INC-SRv6"]),
         ("INC-SRv6-uSID", "INC-SRv6-uSID", "s", "--", PALETTE["INC-SRv6-uSID"]),
-        ("DSR", "ns-3 DSR", "p", "-", "#9467BD"),
-        ("AODV-LR", "ns-3 AODV-LR", "^", "-", PALETTE["AODV-LR"]),
-        ("AODV", "ns-3 AODV", "v", "-.", PALETTE["AODV"]),
-        ("80211s", "ns-3 802.11s", "X", "-", PALETTE["80211s"]),
-        ("OLSR", "ns-3 OLSR", "D", ":", PALETTE["OLSR"]),
+        ("DSR", "DSR", "p", "-", "#9467BD"),
+        ("AODV-LR", "AODV-LR", "^", "-", PALETTE["AODV-LR"]),
+        ("AODV", "AODV", "v", "-.", PALETTE["AODV"]),
+        ("80211s", "IEEE 802.11s", "X", "-", PALETTE["80211s"]),
+        ("OLSR", "OLSR", "D", ":", PALETTE["OLSR"]),
     ]
     for pk, lbl, mk, ls, col in cal_protos:
         ys, es = [], []
@@ -156,17 +157,51 @@ def plot_fig7_ns3_wireless(ns3: dict) -> None:
     ax.set_ylabel("Packet Delivery Ratio (%)")
     ax.set_xticks(speeds)
     ax.set_ylim(15, 102)
-    ax.legend(loc="lower left", fontsize=7.2, frameon=True)
+    ax.legend(ncol=2, loc="lower left", fontsize=7.2, frameon=True)
+
+    # Panel (d): S10 Wireless Offered-Load Sweep (2.5, 5, 10, 20 pkts/s/flow)
+    ax = axes[1, 1]
+    rates = [2.5, 5.0, 10.0, 20.0]
+    rate_keys = [
+        "S10_HighSpeed_Churn_20pct",
+        "S10_Load_5pps",
+        "S10_Load_10pps",
+        "S10_Load_20pps",
+    ]
+    load_protos = [
+        ("INC-SRv6-uSID", "INC-SRv6-uSID", "s", "--", PALETTE["INC-SRv6-uSID"]),
+        ("INC-SRv6", "INC-SRv6", "o", "-", PALETTE["INC-SRv6"]),
+        ("OLSR-Fast", "OLSR-Fast", "*", ":", PALETTE["OLSR-Fast"]),
+        ("DSR", "DSR", "p", "-", "#9467BD"),
+        ("AODV", "AODV", "v", "-.", PALETTE["AODV"]),
+        ("80211s", "IEEE 802.11s", "X", "-", PALETTE["80211s"]),
+        ("AODV-LR", "AODV-LR", "^", "-", PALETTE["AODV-LR"]),
+    ]
+    for pk, lbl, mk, ls, col in load_protos:
+        if not all(rk in ns3["scenarios"] and pk in ns3["scenarios"][rk] for rk in rate_keys):
+            continue
+        ys = [100.0 * ns3["scenarios"][rk][pk]["pdr"]["mean"] for rk in rate_keys]
+        es = [100.0 * (ns3["scenarios"][rk][pk]["pdr"]["ci95_halfwidth"] or 0.0) for rk in rate_keys]
+        ax.errorbar(rates, ys, yerr=es, label=lbl, color=col, marker=mk, linestyle=ls,
+                    linewidth=1.9 if pk.startswith("INC") else 1.4, markersize=5.5, capsize=2.5)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(rates)
+    ax.set_xticklabels(["2.5\n(61 kbps)", "5\n(123 kbps)", "10\n(246 kbps)", "20\n(492 kbps)"])
+    ax.set_title("(d) S10 Wireless Offered-Load Scaling")
+    ax.set_xlabel("Per-Flow Packet Rate (pkts/s; Aggregate Payload)")
+    ax.set_ylabel("Packet Delivery Ratio (%)")
+    ax.set_ylim(15, 102)
+    ax.legend(ncol=2, loc="lower left", fontsize=7.0, frameon=True)
 
     fig.tight_layout()
     save_all(fig, "fig7_ns3_wireless_validation")
 
 
 def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(15.0, 4.3))
+    fig, axes = plt.subplots(1, 3, figsize=(15.2, 4.4))
     suite_a = r1["aggregated"]["suite_a"]
 
-    # Panel (a): Avoidable loss & Oracle upper bound across S1, S3, S4, S7, S10
+    # Panel (a): Avoidable loss, Oracle upper bound, Local Salvaging, and Q-FANET across S1, S3, S4, S7, S10
     ax = axes[0]
     scs = [
         ("S1_Cruise_15mps", "S1"),
@@ -180,11 +215,12 @@ def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
         ("INC-SRv6-LQ", "INC-SRv6-LQ (Delay/RSSI)", PALETTE["INC-SRv6-LQ"], "suite_a"),
         ("INC-SRv6-Diag", "INC-SRv6 (Proposed)", PALETTE["INC-SRv6"], "suite_a"),
         ("AODV-LocalRepair", "AODV-LocalRepair (Salvage)", PALETTE["AODV-LR"], "suite_a"),
-        ("AODV-L3", "AODV-L3 (Source RERR)", PALETTE["AODV"], "base"),
+        ("AODV-L3", "AODV (Source RERR)", PALETTE["AODV"], "base"),
+        ("Q-FANET", "Q-FANET (Q-learning+)", PALETTE["QFANET"], "suite_a"),
     ]
     x = np.arange(len(scs))
-    w = 0.15
-    offs = (np.arange(len(comp_items)) - 2.0) * w
+    w = 0.13
+    offs = (np.arange(len(comp_items)) - (len(comp_items) - 1) / 2.0) * w
     for idx, (pk, lbl, col, src) in enumerate(comp_items):
         vals = []
         errs = []
@@ -193,13 +229,13 @@ def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
             vals.append(100.0 * d["pdr"]["mean"])
             errs.append(100.0 * (d["pdr"]["ci95_halfwidth"] or 0.0))
         ax.bar(x + offs[idx], vals, width=w, yerr=errs, label=lbl, color=col,
-               edgecolor="black", linewidth=0.4, capsize=2)
-    ax.set_title("(a) Delivery vs. Oracle Bound & Local Salvaging")
+               edgecolor="black", linewidth=0.4, capsize=1.8)
+    ax.set_title("(a) Delivery vs. Oracle Bound, Salvaging & Q-FANET")
     ax.set_ylabel("Packet Delivery Ratio (%)")
     ax.set_xticks(x)
     ax.set_xticklabels([l for _, l in scs])
-    ax.set_ylim(75, 104)
-    ax.legend(loc="lower left", fontsize=7.0, frameon=True)
+    ax.set_ylim(35, 122)
+    ax.legend(ncol=2, loc="upper center", fontsize=6.4, frameon=True)
 
     # Panel (b): Tail Latency (p95 ms) attribution across S1, S3, S4, S7, S10
     ax = axes[1]
@@ -213,10 +249,10 @@ def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
     ax.set_yscale("log")
     ax.set_title("(b) p95 Tail-Delay Attribution (Log Scale)")
     ax.set_ylabel("p95 End-to-End Delay (ms)")
-    ax.set_ylim(1.5, 420.0)
-    ax.legend(loc="upper left", fontsize=6.8, frameon=True)
+    ax.set_ylim(1.5, 450.0)
+    ax.legend(loc="upper left", fontsize=6.6, frameon=True)
 
-    # Panel (c): 5-Baseline Hyperparameter Sweep Pareto Curves in S10 (R1-2)
+    # Panel (c): Six-Baseline Hyperparameter Sweep Pareto Curves in S10
     ax = axes[2]
     sb = r1["aggregated"]["suite_b_baselines"]["S10_HighSpeed_Churn_20pct"]
     families = [
@@ -224,13 +260,16 @@ def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
         ("OSPF-SRv6 Sweep", ["OSPF_slow200", "OSPF_def100", "OSPF_med050", "OSPF_fast025"], "v", PALETTE["OSPF"]),
         ("AODV Sweep", ["AODV_cd100", "AODV_def050", "AODV_cd015", "AODV_cd005"], "^", PALETTE["AODV"]),
         ("Q-Routing Sweep", ["QRouting_def", "QRouting_pess", "QRouting_bcn06", "QRouting_bcn08"], "X", PALETTE["QRouting"]),
+        ("Q-FANET Sweep", ["QFANET_slow100", "QFANET_def050", "QFANET_fast025", "QFANET_aggr025"], "s", PALETTE["QFANET"]),
         ("AntHocNet Sweep", ["Ant_slow40", "Ant_def20", "Ant_med10", "Ant_fast05"], "D", PALETTE["AntHocNet"]),
     ]
     for flbl, keys, mk, col in families:
+        if not all(k in sb for k in keys):
+            continue
         xs = [sb[k]["control_bytes"]["mean"] / 1e6 for k in keys]
         ys = [100.0 * sb[k]["pdr"]["mean"] for k in keys]
-        ax.plot(xs, ys, marker=mk, color=col, linewidth=1.5, markersize=5.5, label=flbl)
-    # Add AODV-LocalRepair, INC-SRv6, and INC-SRv6-uSID reference stars
+        ax.plot(xs, ys, marker=mk, color=col, linewidth=1.5, markersize=5.2, label=flbl)
+    # Add AODV-LocalRepair, INC-SRv6, and INC-SRv6-uSID reference points
     lr_d = suite_a["S10_HighSpeed_Churn_20pct"]["AODV-LocalRepair"]
     inc_d = base["scenarios"]["S10_HighSpeed_Churn_20pct"]["INC-SRv6"]
     usid_d = base["scenarios"]["S10_HighSpeed_Churn_20pct"]["INC-SRv6-uSID"]
@@ -245,7 +284,7 @@ def plot_fig8_upper_bound_and_sweeps(base: dict, r1: dict) -> None:
     ax.set_xlabel("Control Volume Over 50 s (MB, Log Scale)")
     ax.set_ylabel("Packet Delivery Ratio (%)")
     ax.set_ylim(10, 100)
-    ax.legend(loc="lower right", fontsize=6.6, frameon=True)
+    ax.legend(loc="lower right", fontsize=6.3, frameon=True)
 
     fig.tight_layout()
     save_all(fig, "fig8_upper_bound_and_baseline_sweeps")

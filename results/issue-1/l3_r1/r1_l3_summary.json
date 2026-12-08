@@ -4,7 +4,7 @@
   "manuscript_id": "electronics-4731716",
   "host": "SCIserver",
   "python": "3.10.13",
-  "workers": 32,
+  "workers": 44,
   "seeds": [
     1001,
     1002,
@@ -17,9 +17,9 @@
     1009,
     1010
   ],
-  "total_runs": 1270,
-  "wall_seconds": 11687.375797189,
-  "r1_source_sha256": "dd4b72f896a226b0376a06ca22364d5a82c640e4daf69445631e05d98f06ec7f",
+  "total_runs": 1410,
+  "wall_seconds": 523.0147314479109,
+  "r1_source_sha256": "3b45aeb06507531192e67aaf7391a971ab5edaec9eabaa70ee4325fe53611b94",
   "aggregated": {
     "suite_a": {
       "S10_HighSpeed_Churn_20pct": {
@@ -442,6 +442,90 @@
           },
           "recovery_censored": 0,
           "recovery_fault_events": 30
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.4811486365542367,
+            "ci95_halfwidth": 0.017350059881974144,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 1.932791510346401,
+            "ci95_halfwidth": 0.05531497675798451,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.481617605182597,
+            "ci95_halfwidth": 0.22265607681510863,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 71528.2,
+            "ci95_halfwidth": 1727.956649955826,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6440710.2,
+            "ci95_halfwidth": 114725.60504335735,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 62011.2,
+            "ci95_halfwidth": 1727.7302429509532,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 34230182.4,
+            "ci95_halfwidth": 953707.0941089261,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 34230182.4,
+            "ci95_halfwidth": 953707.0941089261,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 34230182.4,
+            "ci95_halfwidth": 953707.0941089261,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 4.625,
+            "ci95_halfwidth": 0.5876744267739222,
+            "n": 24
+          },
+          "recovery_censored": 6,
+          "recovery_fault_events": 30
         }
       },
       "S1_Cruise_15mps": {
@@ -855,6 +939,90 @@
           "data_tx_csid_rfc9800_bytes": {
             "mean": 26165352,
             "ci95_halfwidth": 818807.8083199433,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.6638695935166721,
+            "ci95_halfwidth": 0.03185545270533383,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.102386868385538,
+            "ci95_halfwidth": 0.08336346366278904,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.52780508871129,
+            "ci95_halfwidth": 0.20871748145241723,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 92968.7,
+            "ci95_halfwidth": 4950.369162593711,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 7575936.4,
+            "ci95_halfwidth": 296415.89649700886,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 82970.2,
+            "ci95_halfwidth": 4950.064448492621,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 45799550.4,
+            "ci95_halfwidth": 2732435.5755679267,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 45799550.4,
+            "ci95_halfwidth": 2732435.5755679267,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 45799550.4,
+            "ci95_halfwidth": 2732435.5755679267,
             "n": 10
           },
           "recovery_s_observed": {
@@ -1286,6 +1454,90 @@
           },
           "recovery_censored": 0,
           "recovery_fault_events": 0
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5812710374829523,
+            "ci95_halfwidth": 0.025817293035043244,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.0285920827199875,
+            "ci95_halfwidth": 0.13776719532218082,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.6665643849079785,
+            "ci95_halfwidth": 0.2891758062102678,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 82562.4,
+            "ci95_halfwidth": 4390.362932031,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 7154426.4,
+            "ci95_halfwidth": 269520.71474157745,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 72564.1,
+            "ci95_halfwidth": 4390.560522360037,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 40055383.2,
+            "ci95_halfwidth": 2423589.40834274,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 40055383.2,
+            "ci95_halfwidth": 2423589.40834274,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 40055383.2,
+            "ci95_halfwidth": 2423589.40834274,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
         }
       },
       "S3_HighSpeed_35mps": {
@@ -1699,6 +1951,90 @@
           "data_tx_csid_rfc9800_bytes": {
             "mean": 25037064,
             "ci95_halfwidth": 754788.0613243887,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.4777364945740035,
+            "ci95_halfwidth": 0.01924466955036291,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 1.9299180579866437,
+            "ci95_halfwidth": 0.05784099060061144,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.481725796481051,
+            "ci95_halfwidth": 0.22276415673446798,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 72986,
+            "ci95_halfwidth": 1652.6965886032438,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6697634,
+            "ci95_halfwidth": 122504.70115264617,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 62988.6,
+            "ci95_halfwidth": 1652.1230596954451,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 34769707.2,
+            "ci95_halfwidth": 911971.9289518858,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 34769707.2,
+            "ci95_halfwidth": 911971.9289518858,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 34769707.2,
+            "ci95_halfwidth": 911971.9289518858,
             "n": 10
           },
           "recovery_s_observed": {
@@ -2130,6 +2466,90 @@
           },
           "recovery_censored": 0,
           "recovery_fault_events": 0
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.4172576785617234,
+            "ci95_halfwidth": 0.014945619764805214,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 1.7594202909598238,
+            "ci95_halfwidth": 0.057198017052334696,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.112440343929258,
+            "ci95_halfwidth": 0.2437624457082624,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 68022.9,
+            "ci95_halfwidth": 1677.7903719835915,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6464766.4,
+            "ci95_halfwidth": 98898.09402264988,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 58024.8,
+            "ci95_halfwidth": 1678.1873651387557,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 32029689.6,
+            "ci95_halfwidth": 926359.4255565932,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 32029689.6,
+            "ci95_halfwidth": 926359.4255565932,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 32029689.6,
+            "ci95_halfwidth": 926359.4255565932,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
         }
       },
       "S5_SingleHubFault_10pct": {
@@ -2548,6 +2968,90 @@
           "recovery_s_observed": {
             "mean": 2.0,
             "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 10
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5892298146464614,
+            "ci95_halfwidth": 0.0241057317987517,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.0471029058197954,
+            "ci95_halfwidth": 0.13795293939015257,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.666734317600785,
+            "ci95_halfwidth": 0.28915384560915514,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 82060.2,
+            "ci95_halfwidth": 4251.262625310669,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6860464,
+            "ci95_halfwidth": 258349.35242119833,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 72762.9,
+            "ci95_halfwidth": 4251.2512670448505,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 40165120.8,
+            "ci95_halfwidth": 2346690.6994087566,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 40165120.8,
+            "ci95_halfwidth": 2346690.6994087566,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 40165120.8,
+            "ci95_halfwidth": 2346690.6994087566,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 3.4,
+            "ci95_halfwidth": 0.6910524147993407,
             "n": 10
           },
           "recovery_censored": 0,
@@ -2974,6 +3478,90 @@
           },
           "recovery_censored": 0,
           "recovery_fault_events": 10
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5994806938134498,
+            "ci95_halfwidth": 0.02197559702368631,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.06353627063671,
+            "ci95_halfwidth": 0.13886096147463345,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.759067735209221,
+            "ci95_halfwidth": 0.2719679653768546,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 81330.9,
+            "ci95_halfwidth": 4108.560604659306,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6580673,
+            "ci95_halfwidth": 249025.906779434,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 72733.1,
+            "ci95_halfwidth": 4108.2415444416165,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 40148671.2,
+            "ci95_halfwidth": 2267749.332531772,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 40148671.2,
+            "ci95_halfwidth": 2267749.332531772,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 40148671.2,
+            "ci95_halfwidth": 2267749.332531772,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 3.9,
+            "ci95_halfwidth": 0.5277999999999999,
+            "n": 10
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 10
         }
       },
       "S7_SingleAreaFault_20pct": {
@@ -3392,6 +3980,90 @@
           "recovery_s_observed": {
             "mean": 2.1,
             "ci95_halfwidth": 0.22619999999999998,
+            "n": 10
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 10
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5879026312426883,
+            "ci95_halfwidth": 0.02377979500076205,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.0603581088404437,
+            "ci95_halfwidth": 0.1446511545680028,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.6668088567793475,
+            "ci95_halfwidth": 0.32820654985641273,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 81662.3,
+            "ci95_halfwidth": 4240.27235547694,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6629360.8,
+            "ci95_halfwidth": 253465.09168561225,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 73065.3,
+            "ci95_halfwidth": 4239.759043744863,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 40332045.6,
+            "ci95_halfwidth": 2340346.9921471644,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 40332045.6,
+            "ci95_halfwidth": 2340346.9921471644,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 40332045.6,
+            "ci95_halfwidth": 2340346.9921471644,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 3.8,
+            "ci95_halfwidth": 0.7387661064234063,
             "n": 10
           },
           "recovery_censored": 0,
@@ -3818,6 +4490,90 @@
           },
           "recovery_censored": 0,
           "recovery_fault_events": 30
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5765756740997191,
+            "ci95_halfwidth": 0.02484651518080886,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.008615992300644,
+            "ci95_halfwidth": 0.13988736797488321,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.620529331760448,
+            "ci95_halfwidth": 0.3112773462198739,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 81265.3,
+            "ci95_halfwidth": 4312.209929970056,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6995003.8,
+            "ci95_halfwidth": 265073.38983246335,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 71508.2,
+            "ci95_halfwidth": 4312.597251277072,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 39472526.4,
+            "ci95_halfwidth": 2380553.6827049437,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 39472526.4,
+            "ci95_halfwidth": 2380553.6827049437,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 39472526.4,
+            "ci95_halfwidth": 2380553.6827049437,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 3.24,
+            "ci95_halfwidth": 0.6017763925800568,
+            "n": 25
+          },
+          "recovery_censored": 5,
+          "recovery_fault_events": 30
         }
       },
       "S9_RepeatedChurn_20pct": {
@@ -4239,6 +4995,90 @@
             "n": 30
           },
           "recovery_censored": 0,
+          "recovery_fault_events": 30
+        },
+        "Q-FANET": {
+          "pdr": {
+            "mean": 0.5729832065427555,
+            "ci95_halfwidth": 0.026425037645600825,
+            "n": 10
+          },
+          "mean_delay_ms": {
+            "mean": 2.001454764442091,
+            "ci95_halfwidth": 0.13984762223883065,
+            "n": 10
+          },
+          "p95_delay_ms": {
+            "mean": 4.620400790353685,
+            "ci95_halfwidth": 0.3114425416339654,
+            "n": 10
+          },
+          "control_packets": {
+            "mean": 80072.6,
+            "ci95_halfwidth": 4424.602331631876,
+            "n": 10
+          },
+          "control_bytes": {
+            "mean": 6841692.2,
+            "ci95_halfwidth": 264370.7409728573,
+            "n": 10
+          },
+          "data_tx_packets": {
+            "mean": 70555.4,
+            "ci95_halfwidth": 4424.490544146551,
+            "n": 10
+          },
+          "data_tx_bytes": {
+            "mean": 38946580.8,
+            "ci95_halfwidth": 2442318.780368896,
+            "n": 10
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 10
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 38946580.8,
+            "ci95_halfwidth": 2442318.780368896,
+            "n": 10
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 38946580.8,
+            "ci95_halfwidth": 2442318.780368896,
+            "n": 10
+          },
+          "recovery_s_observed": {
+            "mean": 4.041666666666667,
+            "ci95_halfwidth": 0.6070908494755198,
+            "n": 24
+          },
+          "recovery_censored": 6,
           "recovery_fault_events": 30
         }
       }
@@ -5587,6 +6427,342 @@
             "n": 10
           },
           "recovery_censored": 5,
+          "recovery_fault_events": 15
+        },
+        "QFANET_aggr025": {
+          "pdr": {
+            "mean": 0.6879227340333031,
+            "ci95_halfwidth": 0.011109893868507682,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 2.24570480895372,
+            "ci95_halfwidth": 0.11380107716911417,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.989377967103081,
+            "ci95_halfwidth": 0.25603192520548845,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 103114.2,
+            "ci95_halfwidth": 3160.101077559741,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 14671608.4,
+            "ci95_halfwidth": 622142.3463454843,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 65037.8,
+            "ci95_halfwidth": 3159.4191755408206,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 35900865.6,
+            "ci95_halfwidth": 1743999.384898533,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 35900865.6,
+            "ci95_halfwidth": 1743999.384898533,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 35900865.6,
+            "ci95_halfwidth": 1743999.384898533,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": 3.1333333333333333,
+            "ci95_halfwidth": 0.2613333333333333,
+            "n": 15
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 15
+        },
+        "QFANET_def050": {
+          "pdr": {
+            "mean": 0.4882760329792224,
+            "ci95_halfwidth": 0.017775794699211298,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 1.9245610221975642,
+            "ci95_halfwidth": 0.08583062352111778,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.435472789495876,
+            "ci95_halfwidth": 0.31362075215751334,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 70868,
+            "ci95_halfwidth": 2616.2288251285663,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 6368151.6,
+            "ci95_halfwidth": 163569.77920240472,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 61350.8,
+            "ci95_halfwidth": 2616.006634495073,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 33865641.6,
+            "ci95_halfwidth": 1444035.6622412803,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 33865641.6,
+            "ci95_halfwidth": 1444035.6622412803,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 33865641.6,
+            "ci95_halfwidth": 1444035.6622412803,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": 4.666666666666667,
+            "ci95_halfwidth": 0.9750379427996584,
+            "n": 12
+          },
+          "recovery_censored": 3,
+          "recovery_fault_events": 15
+        },
+        "QFANET_fast025": {
+          "pdr": {
+            "mean": 0.6002611770040788,
+            "ci95_halfwidth": 0.017379197565302748,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 2.1024004963715743,
+            "ci95_halfwidth": 0.12141658666360397,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.713064795228483,
+            "ci95_halfwidth": 0.2562117849726204,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 82720.6,
+            "ci95_halfwidth": 3360.2395381752413,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 9180672.4,
+            "ci95_halfwidth": 274916.56251705566,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 63683.6,
+            "ci95_halfwidth": 3362.5546713151534,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 35153347.2,
+            "ci95_halfwidth": 1856130.1785659648,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 35153347.2,
+            "ci95_halfwidth": 1856130.1785659648,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 35153347.2,
+            "ci95_halfwidth": 1856130.1785659648,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": 3.3333333333333335,
+            "ci95_halfwidth": 0.3123530765727215,
+            "n": 15
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 15
+        },
+        "QFANET_slow100": {
+          "pdr": {
+            "mean": 0.38265778011249324,
+            "ci95_halfwidth": 0.02078738713479856,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 1.7574157460832098,
+            "ci95_halfwidth": 0.10574069693383599,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 3.9741806683430525,
+            "ci95_halfwidth": 0.3138640403799568,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 64229.4,
+            "ci95_halfwidth": 1889.9134811560446,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 4902386.4,
+            "ci95_halfwidth": 86486.27404614585,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 59472.8,
+            "ci95_halfwidth": 1890.797445699311,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 32828985.6,
+            "ci95_halfwidth": 1043720.1900260197,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 32828985.6,
+            "ci95_halfwidth": 1043720.1900260197,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 32828985.6,
+            "ci95_halfwidth": 1043720.1900260197,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": 4.5,
+            "ci95_halfwidth": 1.0476640682967036,
+            "n": 8
+          },
+          "recovery_censored": 7,
           "recovery_fault_events": 15
         },
         "QRouting_bcn06": {
@@ -7261,6 +8437,342 @@
           "data_tx_csid_rfc9800_bytes": {
             "mean": 49039641.6,
             "ci95_halfwidth": 1500431.5052178756,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "QFANET_aggr025": {
+          "pdr": {
+            "mean": 0.6974292743140832,
+            "ci95_halfwidth": 0.013365042508249173,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 2.282700036455369,
+            "ci95_halfwidth": 0.11598667105758308,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 5.081593095520276,
+            "ci95_halfwidth": 0.0006778250207396612,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 106367.8,
+            "ci95_halfwidth": 3230.1916278270296,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 15481876.4,
+            "ci95_halfwidth": 643432.6309047109,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 66370.6,
+            "ci95_halfwidth": 3230.4813784880043,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 36636571.2,
+            "ci95_halfwidth": 1783225.7209253784,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 36636571.2,
+            "ci95_halfwidth": 1783225.7209253784,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 36636571.2,
+            "ci95_halfwidth": 1783225.7209253784,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "QFANET_def050": {
+          "pdr": {
+            "mean": 0.48521344412138745,
+            "ci95_halfwidth": 0.025082538424990555,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 1.9276509207726218,
+            "ci95_halfwidth": 0.08138972429820916,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.435559952855073,
+            "ci95_halfwidth": 0.3135303759065095,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 72259.4,
+            "ci95_halfwidth": 2155.4560496858567,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 6621246.4,
+            "ci95_halfwidth": 190838.97610203535,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 62262,
+            "ci95_halfwidth": 2153.1478118394007,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 34368624,
+            "ci95_halfwidth": 1188537.5921353493,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 34368624,
+            "ci95_halfwidth": 1188537.5921353493,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 34368624,
+            "ci95_halfwidth": 1188537.5921353493,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "QFANET_fast025": {
+          "pdr": {
+            "mean": 0.6077110208428161,
+            "ci95_halfwidth": 0.01999943869481778,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 2.1340510874653607,
+            "ci95_halfwidth": 0.10427992110427176,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.805022115285595,
+            "ci95_halfwidth": 0.3136286335967382,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 85409.6,
+            "ci95_halfwidth": 3099.510053071381,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 9658466.8,
+            "ci95_halfwidth": 311649.11633494805,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 65410.8,
+            "ci95_halfwidth": 3098.8461267031375,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 36106761.6,
+            "ci95_halfwidth": 1710563.061940132,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 36106761.6,
+            "ci95_halfwidth": 1710563.061940132,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 36106761.6,
+            "ci95_halfwidth": 1710563.061940132,
+            "n": 5
+          },
+          "recovery_s_observed": {
+            "mean": null,
+            "ci95_halfwidth": null,
+            "n": 0
+          },
+          "recovery_censored": 0,
+          "recovery_fault_events": 0
+        },
+        "QFANET_slow100": {
+          "pdr": {
+            "mean": 0.3822539040213997,
+            "ci95_halfwidth": 0.019663295414412304,
+            "n": 5
+          },
+          "mean_delay_ms": {
+            "mean": 1.7536201049339248,
+            "ci95_halfwidth": 0.11139441495114533,
+            "n": 5
+          },
+          "p95_delay_ms": {
+            "mean": 4.018616326320501,
+            "ci95_halfwidth": 0.2572342659224888,
+            "n": 5
+          },
+          "control_packets": {
+            "mean": 65176.6,
+            "ci95_halfwidth": 1498.2081515653824,
+            "n": 5
+          },
+          "control_bytes": {
+            "mean": 5047470.8,
+            "ci95_halfwidth": 67745.3114315047,
+            "n": 5
+          },
+          "data_tx_packets": {
+            "mean": 60178.4,
+            "ci95_halfwidth": 1499.013936217859,
+            "n": 5
+          },
+          "data_tx_bytes": {
+            "mean": 33218476.8,
+            "ci95_halfwidth": 827455.6927922582,
+            "n": 5
+          },
+          "route_oscillations": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_stale_misselections": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "fast_failovers": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_salvages": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "local_repairs_initiated": {
+            "mean": 0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "born_connected_ratio": {
+            "mean": 1.0,
+            "ci95_halfwidth": 0.0,
+            "n": 5
+          },
+          "data_tx_prealloc128_bytes": {
+            "mean": 33218476.8,
+            "ci95_halfwidth": 827455.6927922582,
+            "n": 5
+          },
+          "data_tx_csid_rfc9800_bytes": {
+            "mean": 33218476.8,
+            "ci95_halfwidth": 827455.6927922582,
             "n": 5
           },
           "recovery_s_observed": {
@@ -15371,53 +16883,53 @@
         },
         "pld_1024_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8488373019068318,
-            "ci95_halfwidth": 0.01708378967995229,
+            "mean": 0.8531158560426787,
+            "ci95_halfwidth": 0.01770833556296197,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 13.865913107463173,
-            "ci95_halfwidth": 2.4323031831352906,
+            "mean": 14.081447814392487,
+            "ci95_halfwidth": 1.7474816630858079,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 13.146306104724026,
-            "ci95_halfwidth": 0.18232909627276853,
+            "mean": 13.290154822477618,
+            "ci95_halfwidth": 0.11337027599207432,
             "n": 5
           },
           "control_packets": {
-            "mean": 138964.8,
-            "ci95_halfwidth": 6729.4461929929885,
+            "mean": 137456.6,
+            "ci95_halfwidth": 4374.10265298209,
             "n": 5
           },
           "control_bytes": {
-            "mean": 16168225.6,
-            "ci95_halfwidth": 872605.1010132737,
+            "mean": 17447847.2,
+            "ci95_halfwidth": 665301.585522193,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 80218.2,
-            "ci95_halfwidth": 4407.742240977418,
+            "mean": 80303.6,
+            "ci95_halfwidth": 3890.347905721872,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 90927462.4,
-            "ci95_halfwidth": 5053701.811550185,
+            "mean": 92089385.6,
+            "ci95_halfwidth": 4472889.267346169,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2109,
-            "ci95_halfwidth": 208.28696317148604,
+            "mean": 2119.8,
+            "ci95_halfwidth": 150.88115445157487,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1552.8,
-            "ci95_halfwidth": 109.22916245325695,
+            "mean": 1572.6,
+            "ci95_halfwidth": 51.70816980864822,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 10424.4,
-            "ci95_halfwidth": 793.8232048546829,
+            "mean": 10407.8,
+            "ci95_halfwidth": 683.3192652509073,
             "n": 5
           },
           "local_salvages": {
@@ -15436,18 +16948,18 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 102489891.2,
-            "ci95_halfwidth": 5863842.586058771,
+            "mean": 102581196.8,
+            "ci95_halfwidth": 5131000.775919788,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 90927462.4,
-            "ci95_halfwidth": 5053701.811550185,
+            "mean": 92089385.6,
+            "ci95_halfwidth": 4472889.267346169,
             "n": 5
           },
           "recovery_s_observed": {
-            "mean": 2.1333333333333333,
-            "ci95_halfwidth": 0.2613333333333333,
+            "mean": 2.066666666666667,
+            "ci95_halfwidth": 0.13066666666666665,
             "n": 15
           },
           "recovery_censored": 0,
@@ -15707,53 +17219,53 @@
         },
         "pld_128_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8674856725422289,
-            "ci95_halfwidth": 0.02488861471447902,
+            "mean": 0.8678367755551621,
+            "ci95_halfwidth": 0.02345698819919432,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 8.670307060055706,
-            "ci95_halfwidth": 1.896484816786636,
+            "mean": 9.277726963069986,
+            "ci95_halfwidth": 1.7290953291036604,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 3.229329715302498,
-            "ci95_halfwidth": 0.105200374415885,
+            "mean": 3.371129949371543,
+            "ci95_halfwidth": 0.13926343154488685,
             "n": 5
           },
           "control_packets": {
-            "mean": 147031.6,
-            "ci95_halfwidth": 5322.9316532250305,
+            "mean": 144090.6,
+            "ci95_halfwidth": 5136.582655004722,
             "n": 5
           },
           "control_bytes": {
-            "mean": 17074572.8,
-            "ci95_halfwidth": 648766.4544968059,
+            "mean": 18219854.4,
+            "ci95_halfwidth": 726371.2196628598,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 78590.6,
-            "ci95_halfwidth": 4704.273159584778,
+            "mean": 77877.2,
+            "ci95_halfwidth": 4796.915501557791,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 18640598.4,
-            "ci95_halfwidth": 1176289.3339418704,
+            "mean": 19469430.4,
+            "ci95_halfwidth": 1237896.2466556795,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2201,
-            "ci95_halfwidth": 164.29839898915628,
+            "mean": 2206.8,
+            "ci95_halfwidth": 150.67671804442782,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1575.4,
-            "ci95_halfwidth": 104.24831780781882,
+            "mean": 1578.4,
+            "ci95_halfwidth": 107.099648594008,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 10956.4,
-            "ci95_halfwidth": 602.8271758991626,
+            "mean": 10833.8,
+            "ci95_halfwidth": 604.4477214494566,
             "n": 5
           },
           "local_salvages": {
@@ -15772,18 +17284,18 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 29863625.6,
-            "ci95_halfwidth": 2007198.8951553868,
+            "mean": 29564921.6,
+            "ci95_halfwidth": 1973975.9376197513,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 18640598.4,
-            "ci95_halfwidth": 1176289.3339418704,
+            "mean": 19469430.4,
+            "ci95_halfwidth": 1237896.2466556795,
             "n": 5
           },
           "recovery_s_observed": {
-            "mean": 2.0,
-            "ci95_halfwidth": 0.0,
+            "mean": 2.2,
+            "ci95_halfwidth": 0.28370877086665236,
             "n": 15
           },
           "recovery_censored": 0,
@@ -16043,53 +17555,53 @@
         },
         "pld_1400_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8570093514308555,
-            "ci95_halfwidth": 0.009123362221979002,
+            "mean": 0.860399341711859,
+            "ci95_halfwidth": 0.023765214112024712,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 15.65865165338813,
-            "ci95_halfwidth": 1.6481918471467838,
+            "mean": 16.15354560326198,
+            "ci95_halfwidth": 1.1970123864261981,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 17.914569850548823,
-            "ci95_halfwidth": 0.8282628801999568,
+            "mean": 17.59465016194568,
+            "ci95_halfwidth": 0.07488910936627448,
             "n": 5
           },
           "control_packets": {
-            "mean": 134851.2,
-            "ci95_halfwidth": 3243.068983061174,
+            "mean": 136909.6,
+            "ci95_halfwidth": 4174.975774147984,
             "n": 5
           },
           "control_bytes": {
-            "mean": 15676439.2,
-            "ci95_halfwidth": 469738.04616288637,
+            "mean": 17409884,
+            "ci95_halfwidth": 679589.5013062591,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 81752.4,
-            "ci95_halfwidth": 6020.657290831372,
+            "mean": 80848.8,
+            "ci95_halfwidth": 4684.57196159246,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 123461920,
-            "ci95_halfwidth": 9178625.3240157,
+            "mean": 123147008,
+            "ci95_halfwidth": 7239991.3525770195,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2083.4,
-            "ci95_halfwidth": 108.159315542213,
+            "mean": 2088.2,
+            "ci95_halfwidth": 157.59124862199675,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1561.4,
-            "ci95_halfwidth": 75.67642800872673,
+            "mean": 1576.4,
+            "ci95_halfwidth": 102.36102412617802,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 10282.2,
-            "ci95_halfwidth": 605.3980586561539,
+            "mean": 10400.2,
+            "ci95_halfwidth": 806.3481561850563,
             "n": 5
           },
           "local_salvages": {
@@ -16108,18 +17620,18 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 135377132.8,
-            "ci95_halfwidth": 10294598.030126892,
+            "mean": 133801430.4,
+            "ci95_halfwidth": 8091178.3711497625,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 123461920,
-            "ci95_halfwidth": 9178625.3240157,
+            "mean": 123147008,
+            "ci95_halfwidth": 7239991.3525770195,
             "n": 5
           },
           "recovery_s_observed": {
-            "mean": 2.1333333333333333,
-            "ci95_halfwidth": 0.2613333333333333,
+            "mean": 2.0,
+            "ci95_halfwidth": 0.0,
             "n": 15
           },
           "recovery_censored": 0,
@@ -16379,53 +17891,53 @@
         },
         "pld_256_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8718625584302341,
-            "ci95_halfwidth": 0.017605483708366,
+            "mean": 0.8680738306955638,
+            "ci95_halfwidth": 0.023350251881253607,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 9.700461536263722,
-            "ci95_halfwidth": 1.9885789386705661,
+            "mean": 9.47003330716677,
+            "ci95_halfwidth": 1.4553219881980088,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 4.669513689974991,
-            "ci95_halfwidth": 0.15960593676573437,
+            "mean": 4.825242429308307,
+            "ci95_halfwidth": 0.1956323163655291,
             "n": 5
           },
           "control_packets": {
-            "mean": 144757.8,
-            "ci95_halfwidth": 5745.815698025602,
+            "mean": 145938.6,
+            "ci95_halfwidth": 6176.3475098415365,
             "n": 5
           },
           "control_bytes": {
-            "mean": 16793311.2,
-            "ci95_halfwidth": 803106.3895106766,
+            "mean": 18467290.4,
+            "ci95_halfwidth": 924852.0809734858,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 79216.6,
-            "ci95_halfwidth": 4714.9825635358775,
+            "mean": 78837.2,
+            "ci95_halfwidth": 4588.439088739158,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 28958419.2,
-            "ci95_halfwidth": 1813235.6829828548,
+            "mean": 29862905.6,
+            "ci95_halfwidth": 1775108.4850806165,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2152.6,
-            "ci95_halfwidth": 131.25108838009686,
+            "mean": 2196.4,
+            "ci95_halfwidth": 114.19318184620305,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1569.2,
-            "ci95_halfwidth": 76.97783429949169,
+            "mean": 1570.4,
+            "ci95_halfwidth": 84.81395550827705,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 10695.6,
-            "ci95_halfwidth": 728.3377609363391,
+            "mean": 10872,
+            "ci95_halfwidth": 777.2170417359619,
             "n": 5
           },
           "local_salvages": {
@@ -16444,13 +17956,13 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 40375750.4,
-            "ci95_halfwidth": 2667928.8713557324,
+            "mean": 40178124.8,
+            "ci95_halfwidth": 2498180.600215334,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 28958419.2,
-            "ci95_halfwidth": 1813235.6829828548,
+            "mean": 29862905.6,
+            "ci95_halfwidth": 1775108.4850806165,
             "n": 5
           },
           "recovery_s_observed": {
@@ -16715,53 +18227,53 @@
         },
         "pld_512_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8586659296269987,
-            "ci95_halfwidth": 0.02666554277028129,
+            "mean": 0.8641789445434157,
+            "ci95_halfwidth": 0.02566145265385162,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 11.337324292309425,
-            "ci95_halfwidth": 1.772863113963432,
+            "mean": 10.865015962801635,
+            "ci95_halfwidth": 1.0338594120194933,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 7.391804424361936,
-            "ci95_halfwidth": 0.3572887537864774,
+            "mean": 7.622197948730047,
+            "ci95_halfwidth": 0.0006759426760102222,
             "n": 5
           },
           "control_packets": {
-            "mean": 141935.2,
-            "ci95_halfwidth": 5363.644246019662,
+            "mean": 145147.2,
+            "ci95_halfwidth": 7045.8710513364795,
             "n": 5
           },
           "control_bytes": {
-            "mean": 16448116.8,
-            "ci95_halfwidth": 671107.1872502964,
+            "mean": 18421952.8,
+            "ci95_halfwidth": 1108751.51624962,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 79004,
-            "ci95_halfwidth": 5527.0047760810185,
+            "mean": 79624.2,
+            "ci95_halfwidth": 4363.528023796964,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 49051446.4,
-            "ci95_halfwidth": 3553421.648145321,
+            "mean": 50537980.8,
+            "ci95_halfwidth": 2808800.189501617,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2148.2,
-            "ci95_halfwidth": 154.9331335429578,
+            "mean": 2189.2,
+            "ci95_halfwidth": 136.3194082052882,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1574.4,
-            "ci95_halfwidth": 98.2194150224893,
+            "mean": 1571.8,
+            "ci95_halfwidth": 108.74481743531503,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 10665.2,
-            "ci95_halfwidth": 544.1940009700952,
+            "mean": 10768.4,
+            "ci95_halfwidth": 796.4878572509186,
             "n": 5
           },
           "local_salvages": {
@@ -16780,18 +18292,18 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 60322073.6,
-            "ci95_halfwidth": 4584482.32744853,
+            "mean": 60935161.6,
+            "ci95_halfwidth": 3522686.5223038257,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 49051446.4,
-            "ci95_halfwidth": 3553421.648145321,
+            "mean": 50537980.8,
+            "ci95_halfwidth": 2808800.189501617,
             "n": 5
           },
           "recovery_s_observed": {
-            "mean": 2.0,
-            "ci95_halfwidth": 0.0,
+            "mean": 2.2,
+            "ci95_halfwidth": 0.392,
             "n": 15
           },
           "recovery_censored": 0,
@@ -17051,53 +18563,53 @@
         },
         "pld_64_CSID_RFC9800": {
           "pdr": {
-            "mean": 0.8681451950845652,
-            "ci95_halfwidth": 0.02507356192232245,
+            "mean": 0.8714559283129292,
+            "ci95_halfwidth": 0.014823770294671561,
             "n": 5
           },
           "mean_delay_ms": {
-            "mean": 8.872981930513633,
-            "ci95_halfwidth": 1.530512844090631,
+            "mean": 8.596202629625726,
+            "ci95_halfwidth": 1.7083178600742892,
             "n": 5
           },
           "p95_delay_ms": {
-            "mean": 2.5637460655790534,
-            "ci95_halfwidth": 0.10036031514008786,
+            "mean": 2.711138045214412,
+            "ci95_halfwidth": 0.12582947289481913,
             "n": 5
           },
           "control_packets": {
-            "mean": 147823,
-            "ci95_halfwidth": 5145.786969866824,
+            "mean": 147661.2,
+            "ci95_halfwidth": 7623.968687789046,
             "n": 5
           },
           "control_bytes": {
-            "mean": 17149845.6,
-            "ci95_halfwidth": 639275.1984320254,
+            "mean": 18700607.2,
+            "ci95_halfwidth": 1071377.588329,
             "n": 5
           },
           "data_tx_packets": {
-            "mean": 77905,
-            "ci95_halfwidth": 5696.327175579436,
+            "mean": 78687.2,
+            "ci95_halfwidth": 5092.127540659191,
             "n": 5
           },
           "data_tx_bytes": {
-            "mean": 13474992,
-            "ci95_halfwidth": 1104943.3469047472,
+            "mean": 14700726.4,
+            "ci95_halfwidth": 1037322.9728763675,
             "n": 5
           },
           "route_oscillations": {
-            "mean": 2182.4,
-            "ci95_halfwidth": 163.89359180931996,
+            "mean": 2195.6,
+            "ci95_halfwidth": 212.00826518831758,
             "n": 5
           },
           "data_stale_misselections": {
-            "mean": 1593.2,
-            "ci95_halfwidth": 110.35918084799287,
+            "mean": 1588.8,
+            "ci95_halfwidth": 111.25631729587313,
             "n": 5
           },
           "fast_failovers": {
-            "mean": 11006.2,
-            "ci95_halfwidth": 492.6155725713915,
+            "mean": 10959.6,
+            "ci95_halfwidth": 644.706860555524,
             "n": 5
           },
           "local_salvages": {
@@ -17116,18 +18628,18 @@
             "n": 5
           },
           "data_tx_prealloc128_bytes": {
-            "mean": 24566761.6,
-            "ci95_halfwidth": 2214823.3095854097,
+            "mean": 24928300.8,
+            "ci95_halfwidth": 1902605.6740893773,
             "n": 5
           },
           "data_tx_csid_rfc9800_bytes": {
-            "mean": 13474992,
-            "ci95_halfwidth": 1104943.3469047472,
+            "mean": 14700726.4,
+            "ci95_halfwidth": 1037322.9728763675,
             "n": 5
           },
           "recovery_s_observed": {
-            "mean": 2.0,
-            "ci95_halfwidth": 0.0,
+            "mean": 2.066666666666667,
+            "ci95_halfwidth": 0.13066666666666665,
             "n": 15
           },
           "recovery_censored": 0,
@@ -17329,6 +18841,33 @@
           "ci95_halfwidth": 1025145.8988311032,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.2800650221383944,
+          "ci95_halfwidth": 0.02451853968511273,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 6.006001067099113,
+          "ci95_halfwidth": 0.7656184846286617,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.152030856468869,
+          "ci95_halfwidth": 0.2848386039239923,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": -10986.3,
+          "ci95_halfwidth": 5814.051435659264,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 5969091.6,
+          "ci95_halfwidth": 914803.2777017697,
+          "n": 10
+        }
       }
     },
     "S2_Cruise_25mps": {
@@ -17437,6 +18976,33 @@
         "control_bytes": {
           "mean": 21388577.6,
           "ci95_halfwidth": 1443781.2476763562,
+          "n": 10
+        }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.3483780518341938,
+          "ci95_halfwidth": 0.022732820077610797,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 7.229569551307945,
+          "ci95_halfwidth": 0.6287145876053123,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.091912637667594,
+          "ci95_halfwidth": 0.30159678029160936,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 43671.8,
+          "ci95_halfwidth": 5767.2896522963165,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 14234151.2,
+          "ci95_halfwidth": 1248686.179752345,
           "n": 10
         }
       }
@@ -17549,6 +19115,33 @@
           "ci95_halfwidth": 1175311.3314590387,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.44509088425766413,
+          "ci95_halfwidth": 0.016591392450627584,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 7.958561373014012,
+          "ci95_halfwidth": 0.9023643439043939,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.3633592742851945,
+          "ci95_halfwidth": 0.2791660555942219,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 89169.3,
+          "ci95_halfwidth": 5723.536553812753,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 20915993.6,
+          "ci95_halfwidth": 1119575.6857573148,
+          "n": 10
+        }
       }
     },
     "S4_Extreme_45mps": {
@@ -17657,6 +19250,33 @@
         "control_bytes": {
           "mean": 33074988.8,
           "ci95_halfwidth": 1847169.033108441,
+          "n": 10
+        }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.4890795291903835,
+          "ci95_halfwidth": 0.00933394804729763,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 9.809317243468033,
+          "ci95_halfwidth": 0.9254177235105299,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.968360866893962,
+          "ci95_halfwidth": 0.22540753128663465,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 123811,
+          "ci95_halfwidth": 8773.813747193906,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 26610222.4,
+          "ci95_halfwidth": 1802374.4136746938,
           "n": 10
         }
       }
@@ -17769,6 +19389,33 @@
           "ci95_halfwidth": 1128127.6528070662,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.3398223819106445,
+          "ci95_halfwidth": 0.02085591401896122,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 7.385787537091249,
+          "ci95_halfwidth": 0.8853408332586894,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.179347326342064,
+          "ci95_halfwidth": 0.28891842660637895,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 38531.9,
+          "ci95_halfwidth": 4476.140752686139,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 13365771.2,
+          "ci95_halfwidth": 945493.1740552109,
+          "n": 10
+        }
       }
     },
     "S6_SingleHubFault_20pct": {
@@ -17877,6 +19524,33 @@
         "control_bytes": {
           "mean": 19505881.2,
           "ci95_halfwidth": 1248503.391636853,
+          "n": 10
+        }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.3242023279684484,
+          "ci95_halfwidth": 0.01743932227122968,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 7.5335830780423265,
+          "ci95_halfwidth": 0.701947805247829,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.044642995938297,
+          "ci95_halfwidth": 0.28981075587265137,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 35376.1,
+          "ci95_halfwidth": 5525.7628222646,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 12925208.2,
+          "ci95_halfwidth": 1096802.1711387099,
           "n": 10
         }
       }
@@ -17989,6 +19663,33 @@
           "ci95_halfwidth": 1728206.2531663524,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.3276023668482837,
+          "ci95_halfwidth": 0.021524912124165466,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 8.181089552338479,
+          "ci95_halfwidth": 0.690605059374707,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.176781573248078,
+          "ci95_halfwidth": 0.3269307232085849,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 39464.6,
+          "ci95_halfwidth": 8203.271461757135,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 13645044.4,
+          "ci95_halfwidth": 1602254.7205971873,
+          "n": 10
+        }
       }
     },
     "S8_RepeatedChurn_10pct": {
@@ -18097,6 +19798,33 @@
         "control_bytes": {
           "mean": 21637679.6,
           "ci95_halfwidth": 1448768.0324881978,
+          "n": 10
+        }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.3513524029334734,
+          "ci95_halfwidth": 0.0235187003064642,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 7.705893292800823,
+          "ci95_halfwidth": 0.7830857803888274,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.186925245025197,
+          "ci95_halfwidth": 0.36599479257873374,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 46866.2,
+          "ci95_halfwidth": 5511.144058168482,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 14642675.8,
+          "ci95_halfwidth": 1255156.1950306538,
           "n": 10
         }
       }
@@ -18209,6 +19937,33 @@
           "ci95_halfwidth": 1821788.735446083,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.35443805181041704,
+          "ci95_halfwidth": 0.021828788205711765,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 8.24122236918988,
+          "ci95_halfwidth": 0.9449248929567934,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.187205559595686,
+          "ci95_halfwidth": 0.3661168598721206,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 50339.9,
+          "ci95_halfwidth": 8436.057216549401,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 15186443,
+          "ci95_halfwidth": 1695267.044922798,
+          "n": 10
+        }
       }
     },
     "S10_HighSpeed_Churn_20pct": {
@@ -18319,6 +20074,33 @@
           "ci95_halfwidth": 1425150.3372705197,
           "n": 10
         }
+      },
+      "Q-FANET": {
+        "pdr": {
+          "mean": 0.4400167223732254,
+          "ci95_halfwidth": 0.014196894643408054,
+          "n": 10
+        },
+        "mean_delay_ms": {
+          "mean": 8.641824676827571,
+          "ci95_halfwidth": 1.2880420510246886,
+          "n": 10
+        },
+        "p95_delay_ms": {
+          "mean": 4.3594054379084035,
+          "ci95_halfwidth": 0.3177389367386243,
+          "n": 10
+        },
+        "control_packets": {
+          "mean": 87090.5,
+          "ci95_halfwidth": 6987.603811576569,
+          "n": 10
+        },
+        "control_bytes": {
+          "mean": 20427990.2,
+          "ci95_halfwidth": 1365755.5941119022,
+          "n": 10
+        }
       }
     }
   },
@@ -18326,19 +20108,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 64,
       "ipv6_baseline_bytes": 104,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 69.23076923076923,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 269.2307692307692,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 100.0,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 115.38461538461539,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 23.076923076923077,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 38.46153846153846,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 53.84615384615385,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 53.84615384615385,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18346,19 +20131,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 128,
       "ipv6_baseline_bytes": 168,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 42.857142857142854,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 166.66666666666666,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 61.904761904761905,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 71.42857142857143,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 14.285714285714286,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 23.80952380952381,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 33.333333333333336,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 33.333333333333336,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18366,19 +20154,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 256,
       "ipv6_baseline_bytes": 296,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 24.324324324324323,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 94.5945945945946,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 35.13513513513514,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 40.54054054054054,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 8.108108108108109,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 13.513513513513514,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 18.91891891891892,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 18.91891891891892,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18386,19 +20177,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 512,
       "ipv6_baseline_bytes": 552,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 13.043478260869565,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 50.72463768115942,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 18.840579710144926,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 21.73913043478261,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 4.3478260869565215,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 7.246376811594203,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 10.144927536231885,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 10.144927536231885,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18406,19 +20200,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 1024,
       "ipv6_baseline_bytes": 1064,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 6.7669172932330826,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 26.31578947368421,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 9.774436090225564,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 11.278195488721805,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 2.255639097744361,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 3.7593984962406015,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 5.2631578947368425,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 5.2631578947368425,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18426,19 +20223,22 @@
     {
       "hops": 3,
       "populated_sids": 4,
-      "adaptive_slots": 6,
+      "adaptive_slots": 7,
+      "adaptive_highchurn_slots": 9,
       "payload_bytes": 1400,
       "ipv6_baseline_bytes": 1440,
       "srh_compacted_128_bytes": 72,
       "srh_compacted_128_pct": 5.0,
       "srh_prealloc_full16_bytes": 280,
       "srh_prealloc_full16_pct": 19.444444444444443,
-      "srh_prealloc_adapt128_bytes": 104,
-      "srh_prealloc_adapt128_pct": 7.222222222222222,
+      "srh_prealloc_adapt128_bytes": 120,
+      "srh_prealloc_adapt128_pct": 8.333333333333334,
       "srh_stride_4b_bytes": 24,
       "srh_stride_4b_pct": 1.6666666666666667,
-      "srh_rfc9800_csid_adapt_bytes": 40,
-      "srh_rfc9800_csid_adapt_pct": 2.7777777777777777,
+      "srh_rfc9800_csid_adapt_bytes": 56,
+      "srh_rfc9800_csid_adapt_pct": 3.888888888888889,
+      "srh_rfc9800_csid_highchurn_bytes": 56,
+      "srh_rfc9800_csid_highchurn_pct": 3.888888888888889,
       "fits_ipv6_min_mtu_1280_adapt128": false,
       "fits_eth_mtu_1500_adapt128": false,
       "fits_eth_mtu_1500_csid": true
@@ -18447,6 +20247,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 64,
       "ipv6_baseline_bytes": 104,
       "srh_compacted_128_bytes": 104,
@@ -18459,6 +20260,8 @@
       "srh_stride_4b_pct": 30.76923076923077,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 53.84615384615385,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 69.23076923076923,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18467,6 +20270,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 128,
       "ipv6_baseline_bytes": 168,
       "srh_compacted_128_bytes": 104,
@@ -18479,6 +20283,8 @@
       "srh_stride_4b_pct": 19.047619047619047,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 33.333333333333336,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 42.857142857142854,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18487,6 +20293,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 256,
       "ipv6_baseline_bytes": 296,
       "srh_compacted_128_bytes": 104,
@@ -18499,6 +20306,8 @@
       "srh_stride_4b_pct": 10.81081081081081,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 18.91891891891892,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 24.324324324324323,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18507,6 +20316,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 512,
       "ipv6_baseline_bytes": 552,
       "srh_compacted_128_bytes": 104,
@@ -18519,6 +20329,8 @@
       "srh_stride_4b_pct": 5.797101449275362,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 10.144927536231885,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 13.043478260869565,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18527,6 +20339,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 1024,
       "ipv6_baseline_bytes": 1064,
       "srh_compacted_128_bytes": 104,
@@ -18539,6 +20352,8 @@
       "srh_stride_4b_pct": 3.007518796992481,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 5.2631578947368425,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 6.7669172932330826,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18547,6 +20362,7 @@
       "hops": 5,
       "populated_sids": 6,
       "adaptive_slots": 8,
+      "adaptive_highchurn_slots": 10,
       "payload_bytes": 1400,
       "ipv6_baseline_bytes": 1440,
       "srh_compacted_128_bytes": 104,
@@ -18559,6 +20375,8 @@
       "srh_stride_4b_pct": 2.2222222222222223,
       "srh_rfc9800_csid_adapt_bytes": 56,
       "srh_rfc9800_csid_adapt_pct": 3.888888888888889,
+      "srh_rfc9800_csid_highchurn_bytes": 72,
+      "srh_rfc9800_csid_highchurn_pct": 5.0,
       "fits_ipv6_min_mtu_1280_adapt128": false,
       "fits_eth_mtu_1500_adapt128": false,
       "fits_eth_mtu_1500_csid": true
@@ -18567,6 +20385,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 64,
       "ipv6_baseline_bytes": 104,
       "srh_compacted_128_bytes": 152,
@@ -18577,8 +20396,10 @@
       "srh_prealloc_adapt128_pct": 176.92307692307693,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 42.30769230769231,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 53.84615384615385,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 69.23076923076923,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 84.61538461538461,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18587,6 +20408,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 128,
       "ipv6_baseline_bytes": 168,
       "srh_compacted_128_bytes": 152,
@@ -18597,8 +20419,10 @@
       "srh_prealloc_adapt128_pct": 109.52380952380952,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 26.19047619047619,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 33.333333333333336,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 42.857142857142854,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 52.38095238095238,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18607,6 +20431,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 256,
       "ipv6_baseline_bytes": 296,
       "srh_compacted_128_bytes": 152,
@@ -18617,8 +20442,10 @@
       "srh_prealloc_adapt128_pct": 62.16216216216216,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 14.864864864864865,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 18.91891891891892,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 24.324324324324323,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 29.72972972972973,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18627,6 +20454,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 512,
       "ipv6_baseline_bytes": 552,
       "srh_compacted_128_bytes": 152,
@@ -18637,8 +20465,10 @@
       "srh_prealloc_adapt128_pct": 33.333333333333336,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 7.971014492753623,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 10.144927536231885,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 13.043478260869565,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 15.942028985507246,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18647,6 +20477,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 1024,
       "ipv6_baseline_bytes": 1064,
       "srh_compacted_128_bytes": 152,
@@ -18657,8 +20488,10 @@
       "srh_prealloc_adapt128_pct": 17.293233082706767,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 4.135338345864661,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 5.2631578947368425,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 6.7669172932330826,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 8.270676691729323,
       "fits_ipv6_min_mtu_1280_adapt128": true,
       "fits_eth_mtu_1500_adapt128": true,
       "fits_eth_mtu_1500_csid": true
@@ -18667,6 +20500,7 @@
       "hops": 8,
       "populated_sids": 9,
       "adaptive_slots": 11,
+      "adaptive_highchurn_slots": 13,
       "payload_bytes": 1400,
       "ipv6_baseline_bytes": 1440,
       "srh_compacted_128_bytes": 152,
@@ -18677,11 +20511,13 @@
       "srh_prealloc_adapt128_pct": 12.777777777777779,
       "srh_stride_4b_bytes": 44,
       "srh_stride_4b_pct": 3.0555555555555554,
-      "srh_rfc9800_csid_adapt_bytes": 56,
-      "srh_rfc9800_csid_adapt_pct": 3.888888888888889,
+      "srh_rfc9800_csid_adapt_bytes": 72,
+      "srh_rfc9800_csid_adapt_pct": 5.0,
+      "srh_rfc9800_csid_highchurn_bytes": 88,
+      "srh_rfc9800_csid_highchurn_pct": 6.111111111111111,
       "fits_ipv6_min_mtu_1280_adapt128": false,
       "fits_eth_mtu_1500_adapt128": false,
-      "fits_eth_mtu_1500_csid": true
+      "fits_eth_mtu_1500_csid": false
     }
   ]
 }
