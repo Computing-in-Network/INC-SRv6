@@ -8,6 +8,7 @@ from .r1_protocols import (
     TunableLinkStateRouter,
     TunableReactiveRouter,
     TunableQRouter,
+    QFANETRouter,
     compute_header_overhead_table,
 )
 
@@ -20,5 +21,6 @@ __all__ = [
     "TunableLinkStateRouter",
     "TunableReactiveRouter",
     "TunableQRouter",
+    "QFANETRouter",
     "compute_header_overhead_table",
 ]

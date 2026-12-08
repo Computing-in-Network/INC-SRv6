@@ -45,8 +45,15 @@ class TestR1Revision(unittest.TestCase):
         p = Packet.originate(0, 9, "DATA", gen=1, budget=0, max_hops=6, payload=512)
         # Pre-allocated 7 slots: 40 + 8 + 16*7 + 512 = 672 B
         self.assertEqual(prealloc_128b_wire_bytes(p), 40 + 8 + 16 * 7 + 512)
-        # RFC 9800 C-SID: 7 uSIDs -> 1st carrier holds 3, 2nd holds 4 -> 2 carriers = 32 B + 8 B SRH = 40 B SRH
-        self.assertEqual(csid_carrier_wire_bytes(p, preallocated=True), 40 + 8 + 32 + 512)
+        # RFC 9800 NEXT-C-SID: each 128-bit carrier holds 32b Block + up to three 32b C-SIDs:
+        # 7 slots -> ceil(7/3) = 3 carriers = 48 B + 8 B SRH = 56 B SRH
+        self.assertEqual(csid_carrier_wire_bytes(p, preallocated=True), 40 + 8 + 48 + 512)
+        # Nominal 8 slots -> ceil(8/3) = 3 carriers = 56 B SRH
+        p8 = Packet.originate(0, 9, "DATA", gen=2, budget=0, max_hops=7, payload=512)
+        self.assertEqual(csid_carrier_wire_bytes(p8, preallocated=True), 40 + 8 + 48 + 512)
+        # High-churn 10 slots -> ceil(10/3) = 4 carriers = 72 B SRH
+        p10 = Packet.originate(0, 9, "DATA", gen=3, budget=0, max_hops=9, payload=512)
+        self.assertEqual(csid_carrier_wire_bytes(p10, preallocated=True), 40 + 8 + 64 + 512)
 
         table = compute_header_overhead_table()
         self.assertTrue(any(r["payload_bytes"] == 64 and r["hops"] == 5 for r in table))
@@ -56,6 +63,13 @@ class TestR1Revision(unittest.TestCase):
         adapt = SimulationR1(top, "INC-SRv6-AdaptiveH", duration=10.0, drain=4.0).run()
         full = SimulationR1(top, "INC-SRv6", duration=10.0, drain=4.0).run()
         self.assertLess(adapt["stats"]["data_tx_prealloc128_bytes"], full["stats"]["data_tx_prealloc128_bytes"])
+
+    def test_qfanet_modern_baseline(self):
+        top = TopologyScaled(1008, "S10_HighSpeed_Churn_20pct", n=40, horizon=14.0, scale_mode="constant_density", num_flows=8)
+        qf = SimulationR1(top, "Q-FANET", duration=10.0, drain=4.0).run()
+        qr = SimulationR1(top, "Q-Routing-L3", duration=10.0, drain=4.0).run()
+        self.assertGreater(qf["pdr"], qr["pdr"])
+        self.assertGreater(qf["control_packets"], 0)
 
     def test_lq_reinforcement_and_oscillation_tracking(self):
         top = TopologyScaled(1005, "S3_HighSpeed_35mps", n=40, horizon=14.0, scale_mode="constant_density", num_flows=8)

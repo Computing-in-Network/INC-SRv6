@@ -113,12 +113,11 @@ class TopologyScaled(Topology):
 def csid_carrier_wire_bytes(packet: Packet, payload_override=None, preallocated=False) -> int:
     """RFC 9800 NEXT-C-SID 128-bit carrier-aligned wire byte size.
 
-    In a 32-bit Locator-Block + 32-bit uSID format, the first 128-bit container
-    holds [32b Block + up to three 32b uSIDs], and each extra 128-bit container
-    holds up to four 32b uSIDs (or three if repeating the block per carrier).
-    Using the conservative domain-aligned packing:
-    - 1st 128-bit container: Locator-Block (32b) + up to 3 uSIDs (96b)
-    - Subsequent 128-bit containers: up to 4 uSIDs (128b) each.
+    Per RFC 9800 Section 4.1 (NEXT-C-SID), advancing across 128-bit containers
+    copies SRH.SegmentList[SL] verbatim into IPv6.DA. Every 128-bit container
+    must therefore begin with the 32-bit Locator-Block, accommodating up to
+    floor((128 - 32) / 32) = 3 compressed 32-bit C-SIDs per carrier:
+        N_carriers = ceil(N_slots / 3).
     """
     pld = packet.payload if payload_override is None else payload_override
     if packet.meta.get("l3_only"):
@@ -126,10 +125,7 @@ def csid_carrier_wire_bytes(packet: Packet, payload_override=None, preallocated=
     slots = len(packet.srh.segment_list) if preallocated else sum(
         v is not None for v in packet.srh.segment_list
     )
-    if slots <= 3:
-        carriers = 1
-    else:
-        carriers = 1 + math.ceil((slots - 3) / 4.0)
+    carriers = max(1, math.ceil(slots / 3.0))
     return 40 + 8 + 16 * carriers + pld + packet.meta.get("body_bytes", 0)
 
 
@@ -149,13 +145,15 @@ def compute_header_overhead_table(payload_sizes=(64, 128, 256, 512, 1024, 1400),
     for hops in hop_counts:
         # Populated entries on final hop = hops + 1 (origin + relays + target)
         n_pop = hops + 1
-        # Adaptive-H pre-allocates min(16, hops + 2) + 1 slots
-        n_adapt_slots = min(16, hops + 2) + 1
+        # Nominal Adaptive-H pre-allocates min(16, max(6, hops + 2)) + 1 slots (8 slots for 5 hops)
+        n_adapt_slots = min(16, max(6, hops + 2)) + 1
+        # High-churn Adaptive-H pre-allocates min(16, max(8, hops + 4)) + 1 slots (10 slots for 5 hops)
+        n_adapt_highchurn_slots = min(16, max(8, hops + 4)) + 1
         # Full static H_max=16 pre-allocates 17 slots
         n_full16_slots = 17
 
         def csid_bytes(num_sids):
-            carriers = 1 if num_sids <= 3 else 1 + math.ceil((num_sids - 3) / 4.0)
+            carriers = max(1, math.ceil(num_sids / 3.0))
             return 8 + 16 * carriers
 
         srh_compacted_128 = 8 + 16 * n_pop
@@ -163,6 +161,7 @@ def compute_header_overhead_table(payload_sizes=(64, 128, 256, 512, 1024, 1400),
         srh_prealloc_adapt128 = 8 + 16 * n_adapt_slots
         srh_stride_4b = 8 + 4 * n_pop
         srh_csid_adapt = csid_bytes(n_adapt_slots)
+        srh_csid_highchurn = csid_bytes(n_adapt_highchurn_slots)
 
         for B in payload_sizes:
             base_ipv6_pkt = 40 + B  # IPv6 + UDP/Payload baseline
@@ -170,6 +169,7 @@ def compute_header_overhead_table(payload_sizes=(64, 128, 256, 512, 1024, 1400),
                 "hops": hops,
                 "populated_sids": n_pop,
                 "adaptive_slots": n_adapt_slots,
+                "adaptive_highchurn_slots": n_adapt_highchurn_slots,
                 "payload_bytes": B,
                 "ipv6_baseline_bytes": base_ipv6_pkt,
                 "srh_compacted_128_bytes": srh_compacted_128,
@@ -182,6 +182,8 @@ def compute_header_overhead_table(payload_sizes=(64, 128, 256, 512, 1024, 1400),
                 "srh_stride_4b_pct": 100.0 * srh_stride_4b / base_ipv6_pkt,
                 "srh_rfc9800_csid_adapt_bytes": srh_csid_adapt,
                 "srh_rfc9800_csid_adapt_pct": 100.0 * srh_csid_adapt / base_ipv6_pkt,
+                "srh_rfc9800_csid_highchurn_bytes": srh_csid_highchurn,
+                "srh_rfc9800_csid_highchurn_pct": 100.0 * srh_csid_highchurn / base_ipv6_pkt,
                 "fits_ipv6_min_mtu_1280_adapt128": (base_ipv6_pkt + srh_prealloc_adapt128) <= 1280,
                 "fits_eth_mtu_1500_adapt128": (base_ipv6_pkt + srh_prealloc_adapt128) <= 1500,
                 "fits_eth_mtu_1500_csid": (base_ipv6_pkt + srh_csid_adapt) <= 1500,
@@ -1161,6 +1163,245 @@ class TunableQRouter(QRouter):
             self.q[d][u] = (1 - self.eta) * old + self.eta * (p.meta["delay"] + p.meta["estimate"])
 
 
+class QFANETRouter(Router):
+    """Q-FANET modern Q-learning+ FANET routing baseline (da Costa et al., Computer Networks 2021).
+
+    Implements GNSS-free Q-FANET mechanisms under identical topological and link-quality
+    observability as INC-SRv6:
+    - Q-learning+ finite-window sample history (recent K=5 observations weighted linearly by recency)
+      to discard obsolete Q-values rapidly under high-speed 3D UAV mobility;
+    - Channel-quality (SINR / passive RSSI fade-margin) and one-hop delay reward shaping & filtering;
+    - Periodic neighbor Q-value summary beacons (0.5 s HELLO) plus per-packet one-hop QFEEDBACK;
+    - Immediate link-failure penalty and local rerouting across surviving loop-free neighbors.
+    """
+
+    def __init__(self, sim, node, cfg=None):
+        super().__init__(sim, node)
+        cfg = cfg or {}
+        self.alpha = cfg.get("alpha", 0.60)
+        self.gamma = cfg.get("gamma", 0.85)
+        self.eps = cfg.get("eps", 0.05)
+        self.q_init = cfg.get("q_init", 0.0)
+        self.window_k = cfg.get("window_k", 5)
+        self.hello_interval = cfg.get("hello_interval", 1.00)
+        self.neighbor_timeout = cfg.get("neighbor_timeout", 3.2 * self.hello_interval)
+        self.q_hist = defaultdict(dict)  # dest -> {neighbor: deque(maxlen=K)}
+        self.q_cache = defaultdict(dict)  # dest -> {neighbor: float}
+        self.sinr_margin_db = {}  # neighbor -> latest passive fade margin (dB)
+        self.hop_delay_s = {}  # neighbor -> EWMA one-hop frame delay (s)
+        self.active_dests = set()  # destinations observed via traffic or neighbor Q-summaries
+        self.seen_pkts = {}  # (src, data_id) -> [last_nhop, tried_set, timestamp]
+
+    def _record_link_metrics(self, u, hop_delay=None):
+        dist = max(1.0, self.sim.topology.distance(u, self.node, self.now))
+        rssi_dbm = -40.0 - 20.0 * math.log10(dist)
+        self.sinr_margin_db[u] = max(0.0, rssi_dbm - (-86.85))
+        if hop_delay is not None and hop_delay >= 0.0:
+            prev_d = self.hop_delay_s.get(u, hop_delay)
+            self.hop_delay_s[u] = 0.5 * prev_d + 0.5 * hop_delay
+
+    def sinr_factor(self, v) -> float:
+        margin = self.sinr_margin_db.get(v, 6.0)
+        return 0.15 if margin <= 1.5 else (1.0 if margin >= 10.0 else margin * 0.1)
+
+    def delay_factor(self, v) -> float:
+        d_s = self.hop_delay_s.get(v, 0.0005)
+        return 1.0 / (1.0 + d_s * 200.0)
+
+    def q_val(self, d, v) -> float:
+        if v == d:
+            return 1.0
+        cmap = self.q_cache.get(d)
+        return cmap.get(v, self.q_init) if cmap else self.q_init
+
+    def _push_q_sample(self, d, v, target_q: float):
+        q_clamped = 0.0 if target_q <= 0.0 else (1.0 if target_q >= 1.0 else target_q)
+        d_cache = self.q_cache[d]
+        d_hist = self.q_hist[d]
+        hist = d_hist.get(v)
+        if hist is None:
+            if q_clamped <= 1e-4:
+                return
+            hist = deque(maxlen=self.window_k)
+            d_hist[v] = hist
+        elif len(hist) == self.window_k and abs(q_clamped - d_cache.get(v, 0.0)) < 0.004:
+            return
+        hist.append(q_clamped)
+        k = len(hist)
+        if k == 5:
+            d_cache[v] = (hist[0] + 2.0 * hist[1] + 3.0 * hist[2] + 4.0 * hist[3] + 5.0 * hist[4]) / 15.0
+        elif k == 3:
+            d_cache[v] = (hist[0] + 2.0 * hist[1] + 3.0 * hist[2]) / 6.0
+        else:
+            num = 0.0
+            for idx, val in enumerate(hist, 1):
+                num += idx * val
+            d_cache[v] = num / (0.5 * k * (k + 1))
+
+    def _update_q_fast(self, d, v, downstream_best: float, gamma_psi: float):
+        cmap = self.q_cache.get(d)
+        old_q = cmap.get(v, self.q_init) if cmap else self.q_init
+        if v == d:
+            sample = 1.0
+        elif downstream_best <= 1e-4:
+            if old_q <= 1e-4:
+                return
+            sample = (1.0 - self.alpha) * old_q
+        else:
+            sample = (1.0 - self.alpha) * old_q + self.alpha * (gamma_psi * downstream_best)
+        self._push_q_sample(d, v, sample)
+
+    def best_q(self, d) -> float:
+        if d == self.node or d in self.table.neighbors:
+            return 1.0
+        cmap = self.q_cache.get(d)
+        if not cmap:
+            return 0.0
+        best = 0.0
+        nbs = self.table.neighbors
+        for v, val in cmap.items():
+            if v in nbs and val > best:
+                best = val
+        return best
+
+    def _purge_neighbor(self, v):
+        self.table.remove(v, self.now)
+        self.sinr_margin_db.pop(v, None)
+        self.hop_delay_s.pop(v, None)
+        for d in list(self.q_hist):
+            self.q_hist[d].pop(v, None)
+            self.q_cache[d].pop(v, None)
+
+    def beacon(self):
+        q_summary = {}
+        for d in list(self.active_dests):
+            best = self.best_q(d)
+            if best > 0.02:
+                q_summary[d] = best
+        if self.node in self.active_dests:
+            q_summary[self.node] = 1.0
+        body_bytes = 4 * len(self.table.neighbors) + 6 * len(q_summary)
+        p = self.control(
+            self.node,
+            "HELLO",
+            {"neighbors": tuple(self.table.neighbors), "q_max": q_summary, "body_bytes": body_bytes},
+        )
+        self.sim.multicast(self.node, p)
+
+    def housekeeping(self):
+        for v, t in list(self.table.neighbors.items()):
+            if self.now - t > self.neighbor_timeout:
+                self._purge_neighbor(v)
+        if len(self.seen_pkts) > 512:
+            cutoff = self.now - 2.0
+            self.seen_pkts = {k: v for k, v in self.seen_pkts.items() if v[2] >= cutoff}
+        if self.now - self.last_hello >= self.hello_interval - 1e-9:
+            self.beacon()
+            self.last_hello = self.now
+
+    def data(self, p, prev_hop=None):
+        d = p.srh.target
+        self.active_dests.add(d)
+        if p.hop_limit <= 0:
+            self.sim.drop(p, "hop_limit")
+            return
+        pkey = (p.src, p.data_id)
+        rec = self.seen_pkts.get(pkey)
+        if rec is not None:
+            # Multi-hop routing loop detected locally without SRH path vector: apply Q-FANET loop penalty
+            last_nh, tried, _ = rec
+            if last_nh is not None:
+                self._push_q_sample(d, last_nh, 0.0)
+            rec[2] = self.now
+        else:
+            tried = set()
+            if prev_hop is not None:
+                tried.add(prev_hop)
+            rec = [None, tried, self.now]
+            self.seen_pkts[pkey] = rec
+
+        if prev_hop is not None:
+            tried.add(prev_hop)
+        c = [v for v in self.table.neighbors if v not in tried]
+        if not c:
+            # Fallback to split-horizon only if all neighbors were tried
+            c = [v for v in self.table.neighbors if v != prev_hop]
+            if not c:
+                self.sim.drop(p, "no_candidate")
+                return
+        if d in self.table.neighbors:
+            v = d
+        else:
+            cmap = self.q_cache.get(d)
+            if cmap and any(cmap.get(x, 0.0) > 1e-3 for x in c):
+                c.sort(
+                    key=lambda x: (
+                        -(cmap.get(x, 0.0) * (0.75 + 0.25 * self.sinr_factor(x) * self.delay_factor(x))),
+                        x,
+                    )
+                )
+                v = self.sim.rng.choice(c) if (len(c) > 1 and self.sim.rng.random() < self.eps) else c[0]
+            else:
+                # Unexplored destination: prefer high-SINR low-delay links with random tie-break
+                c.sort(key=lambda x: (-(self.sinr_factor(x) * self.delay_factor(x)), self.sim.rng.random()))
+                v = c[0]
+        rec[0] = v
+        tried.add(v)
+        p.meta["q_sent"] = self.now
+        p.dst = v
+        p.hop_limit -= 1
+        self.sim.send(self.node, v, p)
+
+    def receive(self, u, p):
+        hop_d = (self.now - p.meta["q_sent"]) if "q_sent" in p.meta else None
+        self._record_link_metrics(u, hop_d)
+        super().receive(u, p)
+        mode = p.srh.flags
+        gamma_psi = self.gamma * (0.70 + 0.30 * self.sinr_factor(u) * self.delay_factor(u))
+        if mode == "HELLO":
+            for twohop in p.meta.get("neighbors", ()):
+                if twohop in self.active_dests and twohop != self.node:
+                    self._update_q_fast(twohop, u, 1.0, gamma_psi)
+            for d, est in p.meta.get("q_max", {}).items():
+                if d != self.node:
+                    self.active_dests.add(d)
+                    self._update_q_fast(d, u, est, gamma_psi)
+            return
+        if mode == "DATA":
+            d = p.srh.target
+            self.active_dests.add(d)
+            if d == self.node:
+                est_d = 1.0
+            else:
+                est_d = self.best_q(d)
+            feedback = self.control(
+                u,
+                "QFEEDBACK",
+                {
+                    "target": d,
+                    "estimate": est_d,
+                    "delay": hop_d if hop_d is not None else 0.0005,
+                    "body_bytes": 20,
+                },
+            )
+            feedback.meta["q_sent"] = self.now
+            self.sim.send(self.node, u, feedback)
+            if d == self.node:
+                self.sim.deliver(p)
+            else:
+                self.data(p, prev_hop=u)
+        elif mode == "QFEEDBACK":
+            d = p.meta["target"]
+            self.active_dests.add(d)
+            self._record_link_metrics(u, p.meta.get("delay"))
+            gamma_psi_fb = self.gamma * (0.70 + 0.30 * self.sinr_factor(u) * self.delay_factor(u))
+            self._update_q_fast(d, u, p.meta["estimate"], gamma_psi_fb)
+
+    def unreachable(self, v, p, rollback):
+        self._purge_neighbor(v)
+        self.sim.drop(p, "next_hop_unreachable")
+
+
 class LegacySRv6EndRouter(Router):
     """Non-INC router for brownfield mixed deployment tests (Section VI Standards Compliance).
 
@@ -1267,6 +1508,8 @@ class SimulationR1(Simulation):
                 routers.append(TunableReactiveRouter(self, u, ant=(protocol == "AntHocNet-L3"), cfg=self.cfg))
             elif protocol == "Q-Routing-L3":
                 routers.append(TunableQRouter(self, u, cfg=self.cfg))
+            elif protocol == "Q-FANET":
+                routers.append(QFANETRouter(self, u, cfg=self.cfg))
             else:
                 raise ValueError(f"Unknown protocol: {protocol}")
         return routers
